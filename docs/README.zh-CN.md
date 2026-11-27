@@ -130,7 +130,7 @@ StudyPop 内置 **Harper 英语语法与拼写引擎**（开箱即用，零延�
 
 ## 6. 下载与快速开始
 
-1. 前往 **[Releases](https://github.com/Bluck2022/HarperWin/releases)** 页面下载 **`StudyPop-v2.2.0-win-x64.zip`** 并解压（或分别下载 `StudyPop.exe` 与 `StudyPopVocab.exe` 放至同一文件夹）。
+1. 前往 **[Releases](https://github.com/Bluck2022/StudyPop/releases)** 页面下载 **`StudyPop-v2.2.0-win-x64.zip`** 并解压（或分别下载 `StudyPop.exe` 与 `StudyPopVocab.exe` 放至同一文件夹）。
 2. 双击运行 **`StudyPop.exe`** 即可使用（绿色免安装，Windows 10/11 64 位）。
 
 ---
@@ -138,8 +138,8 @@ StudyPop 内置 **Harper 英语语法与拼写引擎**（开箱即用，零延�
 ## 7. 从源码编译
 
 ```powershell
-git clone https://github.com/Bluck2022/HarperWin.git
-cd HarperWin
+git clone https://github.com/Bluck2022/StudyPop.git
+cd StudyPop
 cargo build --release --bins
 ```
 

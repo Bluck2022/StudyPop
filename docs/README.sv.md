@@ -74,4 +74,4 @@ Engelska fungerar direkt via den inbyggda **Harper**-motorn. För 21 andra språ
 | `F2` | Godkänn rättstavningsförslag |
 | `Ctrl + Alt + H` | Öppna **StudyPop Inställningar** |
 
-Ladda ner **`StudyPop-v2.2.0-win-x64.zip`** från **[Releases](https://github.com/Bluck2022/HarperWin/releases)**, packa upp och kör `StudyPop.exe`. ([MIT-licens](../LICENSE))
+Ladda ner **`StudyPop-v2.2.0-win-x64.zip`** från **[Releases](https://github.com/Bluck2022/StudyPop/releases)**, packa upp och kör `StudyPop.exe`. ([MIT-licens](../LICENSE))

@@ -142,7 +142,7 @@ Create, rename, or delete nested decks in **ðŸ“‚ Manage Decks** and toggle **`ðŸ
 
 ## 6. Download & Quick Start
 
-1. Go to the **[Releases](https://github.com/Bluck2022/HarperWin/releases)** page and download **`StudyPop-v2.2.0-win-x64.zip`** (or both `StudyPop.exe` and `StudyPopVocab.exe`).
+1. Go to the **[Releases](https://github.com/Bluck2022/StudyPop/releases)** page and download **`StudyPop-v2.2.0-win-x64.zip`** (or both `StudyPop.exe` and `StudyPopVocab.exe`).
 2. Extract both `.exe` files into the same folder.
 3. Double-click **`StudyPop.exe`** to launch (portable, no installer needed; Windows 10/11 x64).
 
@@ -151,8 +151,8 @@ Create, rename, or delete nested decks in **ðŸ“‚ Manage Decks** and toggle **`ðŸ
 ## 7. Build from Source
 
 ```powershell
-git clone https://github.com/Bluck2022/HarperWin.git
-cd HarperWin
+git clone https://github.com/Bluck2022/StudyPop.git
+cd StudyPop
 cargo build --release --bins
 ```
 

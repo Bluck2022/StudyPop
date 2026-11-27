@@ -84,4 +84,4 @@ StudyPop sisältää valmiiksi sisäänrakennetun **Harper-englannin kielioppi- 
 | `F2` | Hyväksy oikolukuehdotus |
 | `Ctrl + Alt + H` | Avaa **StudyPop Asetukset** |
 
-Lataa uusin versio **[Releases](https://github.com/Bluck2022/HarperWin/releases)** -sivulta (`StudyPop-v2.2.0-win-x64.zip`), pura samaan kansioon ja käynnistä `StudyPop.exe`. ([MIT-lisenssi](../LICENSE))
+Lataa uusin versio **[Releases](https://github.com/Bluck2022/StudyPop/releases)** -sivulta (`StudyPop-v2.2.0-win-x64.zip`), pura samaan kansioon ja käynnistä `StudyPop.exe`. ([MIT-lisenssi](../LICENSE))

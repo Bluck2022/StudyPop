@@ -74,4 +74,4 @@ Englisch funktioniert sofort dank der integrierten **Harper**-Engine. Für 21 we
 | `F2` | Korrekturvorschlag übernehmen |
 | `Ctrl + Alt + H` | **StudyPop Einstellungen** öffnen |
 
-Laden Sie **`StudyPop-v2.2.0-win-x64.zip`** unter **[Releases](https://github.com/Bluck2022/HarperWin/releases)** herunter, entpacken Sie beide `.exe`-Dateien in denselben Ordner und starten Sie `StudyPop.exe`. ([MIT-Lizenz](../LICENSE))
+Laden Sie **`StudyPop-v2.2.0-win-x64.zip`** unter **[Releases](https://github.com/Bluck2022/StudyPop/releases)** herunter, entpacken Sie beide `.exe`-Dateien in denselben Ordner und starten Sie `StudyPop.exe`. ([MIT-Lizenz](../LICENSE))

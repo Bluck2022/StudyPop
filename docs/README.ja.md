@@ -74,4 +74,4 @@
 | `F2` | 吹き出しの修正案を適用 |
 | `Ctrl + Alt + H` | **StudyPop 設定**を開く |
 
-**[Releases](https://github.com/Bluck2022/HarperWin/releases)** から **`StudyPop-v2.2.0-win-x64.zip`** をダウンロードして解凍し、`StudyPop.exe` を起動してください。（[MIT ライセンス](../LICENSE)）
+**[Releases](https://github.com/Bluck2022/StudyPop/releases)** から **`StudyPop-v2.2.0-win-x64.zip`** をダウンロードして解凍し、`StudyPop.exe` を起動してください。（[MIT ライセンス](../LICENSE)）

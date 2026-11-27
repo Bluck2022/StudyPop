@@ -74,4 +74,4 @@ Ouvrez **Paramètres** (`Win + I`) → **Heure et langue** → **Langue et régi
 | `F2` | Accepter la suggestion de correction |
 | `Ctrl + Alt + H` | Ouvrir **StudyPop Paramètres** |
 
-Téléchargez **`StudyPop-v2.2.0-win-x64.zip`** sur **[Releases](https://github.com/Bluck2022/HarperWin/releases)**, extrayez les fichiers et lancez `StudyPop.exe`. ([Licence MIT](../LICENSE))
+Téléchargez **`StudyPop-v2.2.0-win-x64.zip`** sur **[Releases](https://github.com/Bluck2022/StudyPop/releases)**, extrayez les fichiers et lancez `StudyPop.exe`. ([Licence MIT](../LICENSE))
