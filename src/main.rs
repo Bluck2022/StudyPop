@@ -153,6 +153,11 @@ struct PendingSuggestion {
     fixed: String,
     changes: Vec<GrammarChange>,
     target_hwnd: usize,
+    use_clipboard_replace: bool,
+    engine_label: String,
+    lang_code: String,
+    elapsed_ms: f64,
+    anchor: (i32, i32, i32),
 }
 
 #[derive(Debug, Clone, Default)]
@@ -172,10 +177,7 @@ pub(crate) enum UiEvent {
         accent: u32,
         duration_ms: u32,
     },
-    ShowBubble {
-        changes: Vec<GrammarChange>,
-        elapsed_ms: f64,
-    },
+    ShowBubble,
     HideBubble,
     ShowLookupLoading {
         text: String,
@@ -567,11 +569,8 @@ unsafe extern "system" fn mouse_hook_proc(code: i32, wparam: WPARAM, lparam: LPA
 
 fn run_auto_typing_check() {
     let a = app();
-    let mode = a
-        .config
-        .lock()
-        .map(|c| c.auto_mode.clone())
-        .unwrap_or_else(|_| "off".to_string());
+    let cfg = a.config.lock().map(|c| c.clone()).unwrap_or_default();
+    let mode = cfg.auto_mode.clone();
     if mode == "off" {
         return;
     }
@@ -583,7 +582,7 @@ fn run_auto_typing_check() {
         .unwrap_or_default();
     let target_u64 = a.typing_target_hwnd.load(Ordering::Relaxed);
 
-    if snapshot.trim().len() < 3 || !snapshot.chars().any(|c| c.is_ascii_alphabetic()) {
+    if snapshot.trim().chars().count() < 3 || !snapshot.chars().any(|c| c.is_alphabetic()) {
         return;
     }
     if mode == "auto" {
@@ -598,12 +597,14 @@ fn run_auto_typing_check() {
         }
     }
 
-    let res = {
+    let multi = {
         let Ok(mut eng) = a.grammar.lock() else {
             return;
         };
-        eng.fix(&snapshot)
+        a.translator
+            .check_grammar_multi(&snapshot, &cfg.grammar_lang, &cfg, &mut eng)
     };
+    let res = multi.fix;
     if !res.changed {
         return;
     }
@@ -650,18 +651,21 @@ fn run_auto_typing_check() {
         }
         a.busy.store(false, Ordering::SeqCst);
     } else {
+        let anchor = get_caret_or_anchor_rect(target_u64 as HWND);
         if let Ok(mut p) = a.pending_sug.lock() {
             *p = Some(PendingSuggestion {
                 original: snapshot,
                 fixed: res.fixed,
-                changes: res.changes.clone(),
+                changes: res.changes,
                 target_hwnd: target_u64 as usize,
+                use_clipboard_replace: false,
+                engine_label: multi.engine,
+                lang_code: cfg.grammar_lang.clone(),
+                elapsed_ms: res.elapsed_ms,
+                anchor,
             });
         }
-        post_ui(UiEvent::ShowBubble {
-            changes: res.changes,
-            elapsed_ms: res.elapsed_ms,
-        });
+        post_ui(UiEvent::ShowBubble);
     }
 }
 
@@ -675,49 +679,126 @@ fn accept_pending_suggestion() {
     }
     let sug = a.pending_sug.lock().ok().and_then(|mut p| p.take());
     if let Some(sug) = sug {
+        post_ui(UiEvent::HideBubble);
         wait_keys_released(300);
         let target = sug.target_hwnd as HWND;
         unsafe {
             if !target.is_null() && GetForegroundWindow() != target {
                 SetForegroundWindow(target);
-                thread::sleep(Duration::from_millis(45));
+                thread::sleep(Duration::from_millis(55));
             }
         }
-        send_text_diff(&sug.original, &sug.fixed);
-        if let Ok(mut b) = a.typing_buf.lock() {
-            if *b == sug.original {
-                *b = sug.fixed.clone();
+        if sug.use_clipboard_replace {
+            let old_clip = get_clipboard_text();
+            set_clipboard_text(&sug.fixed);
+            thread::sleep(Duration::from_millis(25));
+            send_ctrl_combo(VK_V);
+            if let Some(old) = old_clip {
+                thread::sleep(Duration::from_millis(260));
+                set_clipboard_text(&old);
+            }
+        } else {
+            send_text_diff(&sug.original, &sug.fixed);
+            if let Ok(mut b) = a.typing_buf.lock() {
+                if *b == sug.original {
+                    *b = sug.fixed.clone();
+                }
             }
         }
-        post_ui(UiEvent::HideBubble);
-        let preview = sug
-            .changes
-            .iter()
-            .take(3)
-            .map(|c| format!("{} → {}", c.from, c.to))
-            .collect::<Vec<_>>()
-            .join("  |  ");
-        post_ui(UiEvent::ShowToast {
-            title: "✓ 已一键修正".to_string(),
-            body: preview,
-            accent: rgb(16, 185, 129),
-            duration_ms: 2200,
-        });
     }
     a.busy.store(false, Ordering::SeqCst);
+}
+
+fn save_bubble_word_to_vocab() {
+    let a = app();
+    let sug = a.pending_sug.lock().ok().and_then(|p| p.clone());
+    let Some(sug) = sug else {
+        return;
+    };
+    let word = sug
+        .changes
+        .first()
+        .map(|c| c.to.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| sug.fixed.trim().to_string());
+    if word.is_empty() {
+        return;
+    }
+    let cfg = a.config.lock().map(|c| c.clone()).unwrap_or_default();
+    let deck = normalize_deck(&cfg.default_save_deck);
+    let kind = guess_card_kind(&word);
+    let note = if let Some(first) = sug.changes.first() {
+        if !first.from.is_empty() && first.from != first.to {
+            format!("易错纠错：{} → {}", first.from, first.to)
+        } else {
+            String::new()
+        }
+    } else {
+        String::new()
+    };
+    thread::spawn(move || {
+        let a = app();
+        let cfg = a.config.lock().map(|c| c.clone()).unwrap_or_default();
+        let tr = a.translator.translate(&word, "zh-CN", &cfg);
+        let translation = if tr.ok && !tr.translated.is_empty() {
+            tr.translated
+        } else {
+            String::new()
+        };
+        let (phonetic, pos_def) = if kind == "word" {
+            a.translator.lookup_english_dict(&word)
+        } else {
+            (String::new(), String::new())
+        };
+        match upsert_card_in_deck(
+            kind,
+            &word,
+            &translation,
+            &phonetic,
+            &pos_def,
+            &note,
+            "智能纠错",
+            &deck,
+        ) {
+            Ok((_, is_new)) => {
+                post_ui(UiEvent::ShowToast {
+                    title: if is_new {
+                        format!("✓ 已加入「{}」", deck)
+                    } else {
+                        format!("✓ 已更新「{}」中的词条", deck)
+                    },
+                    body: if translation.is_empty() {
+                        word
+                    } else {
+                        format!("{} — {}", word, translation)
+                    },
+                    accent: rgb(16, 185, 129),
+                    duration_ms: 2600,
+                });
+            }
+            Err(e) => {
+                post_ui(UiEvent::ShowToast {
+                    title: "收藏失败".to_string(),
+                    body: e,
+                    accent: rgb(239, 68, 68),
+                    duration_ms: 2600,
+                });
+            }
+        }
+    });
 }
 
 // ---------------------------------------------------------------------------
 // Selection Lookup Popup (Alt+Q / Custom Hotkey) & HarperStudy Launcher
 // ---------------------------------------------------------------------------
 pub(crate) fn launch_study_app() {
-    let exe = app_dir().join("HarperStudy.exe");
+    let exe = app_dir().join("StudyPopVocab.exe");
     if exe.exists() {
         let _ = std::process::Command::new(&exe).spawn();
     } else {
         post_ui(UiEvent::ShowToast {
-            title: "未找到 HarperStudy.exe".to_string(),
-            body: format!("请确保 HarperStudy.exe 位于同一目录：{}", app_dir().display()),
+            title: "未找到 StudyPopVocab.exe".to_string(),
+            body: format!("请确保 StudyPopVocab.exe 位于同一目录：{}", app_dir().display()),
             accent: rgb(245, 158, 11),
             duration_ms: 4000,
         });
@@ -736,8 +817,8 @@ unsafe fn reset_popup_timer(tray_hwnd: HWND, cfg: &AppConfig) {
     }
     KillTimer(tray_hwnd, TIMER_REVIEW_REMINDER);
     if cfg.popup_enabled {
-        let mins = cfg.popup_interval_minutes.clamp(0.1, 1440.0);
-        let ms = ((mins * 60_000.0).round() as u32).max(6_000);
+        let mins = cfg.popup_interval_minutes.max(1.0);
+        let ms = (mins * 60_000.0).round().clamp(60_000.0, 2_147_483_647.0) as u32;
         SetTimer(tray_hwnd, TIMER_REVIEW_REMINDER, ms, None);
     }
 }
@@ -1097,7 +1178,7 @@ unsafe fn create_lookup_popup(hinst: HINSTANCE) -> HWND {
     let hwnd = CreateWindowExW(
         WS_EX_TOPMOST | WS_EX_TOOLWINDOW,
         cls.as_ptr(),
-        to_wide("Harper 划词翻译与收藏").as_ptr(),
+        to_wide("StudyPop 划词翻译与收藏").as_ptr(),
         WS_POPUP,
         100,
         100,
@@ -1116,7 +1197,7 @@ unsafe fn create_lookup_popup(hinst: HINSTANCE) -> HWND {
     let f_out = a.font_tr_out.load(Ordering::Relaxed) as HFONT;
 
     let hdr = CreateWindowExW(
-        0, to_wide("STATIC").as_ptr(), to_wide("Harper 划词查词").as_ptr(),
+        0, to_wide("STATIC").as_ptr(), to_wide("StudyPop 划词查词").as_ptr(),
         WS_CHILD | WS_VISIBLE | SS_LEFT,
         sc(16, s), sc(12, s), sc(298, s), sc(20, s),
         hwnd, ID_LK_HEADER as HMENU, hinst, null(),
@@ -1275,33 +1356,25 @@ fn perform_global_fix() {
         return;
     }
 
-    set_clipboard_text(&res.fixed);
-    thread::sleep(Duration::from_millis(25));
-    send_ctrl_combo(VK_V);
-
-    let mut lines: Vec<String> = res
-        .changes
-        .iter()
-        .take(4)
-        .map(|c| format!("• {}  →  {}", c.from, c.to))
-        .collect();
-    if res.changes.len() > 4 {
-        lines.push(format!("… 共 {} 处修改 (Ctrl+Z 可撤销)", res.changes.len()));
-    } else {
-        lines.push("(按 Ctrl+Z 可随时撤销)".to_string());
-    }
-
-    post_ui(UiEvent::ShowToast {
-        title: format!("✓ 已纠正 {} 处 ({:.1} ms)", res.changes.len(), res.elapsed_ms),
-        body: lines.join("\n"),
-        accent: rgb(16, 185, 129),
-        duration_ms: 3500,
-    });
-
     if let Some(old) = old_clip {
-        thread::sleep(Duration::from_millis(280));
         set_clipboard_text(&old);
     }
+    let fg = unsafe { GetForegroundWindow() };
+    let anchor = get_caret_or_anchor_rect(fg);
+    if let Ok(mut p) = a.pending_sug.lock() {
+        *p = Some(PendingSuggestion {
+            original: text,
+            fixed: res.fixed,
+            changes: res.changes,
+            target_hwnd: fg as usize,
+            use_clipboard_replace: true,
+            engine_label: multi.engine,
+            lang_code: cfg.grammar_lang.clone(),
+            elapsed_ms: res.elapsed_ms,
+            anchor,
+        });
+    }
+    post_ui(UiEvent::ShowBubble);
     a.busy.store(false, Ordering::SeqCst);
 }
 
@@ -2001,7 +2074,7 @@ unsafe fn create_translate_bar(hinst: HINSTANCE) -> HWND {
     let hwnd = CreateWindowExW(
         WS_EX_TOPMOST | WS_EX_TOOLWINDOW,
         cls.as_ptr(),
-        to_wide("Harper 输入翻译").as_ptr(),
+        to_wide("StudyPop 输入翻译").as_ptr(),
         WS_POPUP,
         100,
         100,
@@ -2188,6 +2261,443 @@ unsafe fn show_toast(title: &str, body: &str, duration_ms: u32) {
     SetTimer(hwnd, TIMER_TOAST_HIDE, duration_ms, None);
 }
 
+// ---------------------------------------------------------------------------
+// Stitch-Style Dark Rounded Proofreading Card (Custom Double-Buffered GDI)
+// ---------------------------------------------------------------------------
+struct BubbleUiRects {
+    hover: i32, // 0=none, 1=close, 2=accept, 3=add_word, 4=speak
+    rc_close: RECT,
+    rc_accept: RECT,
+    rc_add_word: RECT,
+    rc_speak: RECT,
+}
+
+fn bubble_ui_state() -> &'static Mutex<BubbleUiRects> {
+    static ST: OnceLock<Mutex<BubbleUiRects>> = OnceLock::new();
+    ST.get_or_init(|| {
+        let z = RECT { left: 0, top: 0, right: 0, bottom: 0 };
+        Mutex::new(BubbleUiRects {
+            hover: 0,
+            rc_close: z,
+            rc_accept: z,
+            rc_add_word: z,
+            rc_speak: z,
+        })
+    })
+}
+
+fn pt_in_r(r: &RECT, x: i32, y: i32) -> bool {
+    x >= r.left && x < r.right && y >= r.top && y < r.bottom
+}
+
+fn friendly_error_kind(kind: &str) -> &'static str {
+    let kl = kind.to_lowercase();
+    if kl.contains("spell") || kl.contains("typo") || kl.contains("拼写") {
+        "拼写错误"
+    } else if kl.contains("agree") || kl.contains("主谓") {
+        "主谓一致"
+    } else if kl.contains("punct") || kl.contains("标点") {
+        "标点错误"
+    } else if kl.contains("cap") || kl.contains("大小写") {
+        "大小写"
+    } else if kl.contains("style") || kl.contains("enhance") || kl.contains("润色") {
+        "表达优化"
+    } else if kl.contains("word") || kl.contains("choice") {
+        "用词建议"
+    } else {
+        "语法建议"
+    }
+}
+
+unsafe fn b_round_rect(hdc: HDC, r: &RECT, rad: i32, fill: u32, border: u32, bw: i32) {
+    let br = CreateSolidBrush(fill);
+    let pen = CreatePen(PS_SOLID as i32, bw, border);
+    let ob = SelectObject(hdc, br as HGDIOBJ);
+    let op = SelectObject(hdc, pen as HGDIOBJ);
+    RoundRect(hdc, r.left, r.top, r.right, r.bottom, rad, rad);
+    SelectObject(hdc, ob);
+    SelectObject(hdc, op);
+    DeleteObject(br as HGDIOBJ);
+    DeleteObject(pen as HGDIOBJ);
+}
+
+unsafe fn b_draw_text(hdc: HDC, text: &str, r: &RECT, font: HFONT, color: u32, flags: u32) {
+    let mut rc = *r;
+    let w = to_wide(text);
+    let of = SelectObject(hdc, font as HGDIOBJ);
+    SetBkMode(hdc, TRANSPARENT as i32);
+    SetTextColor(hdc, color);
+    DrawTextW(hdc, w.as_ptr(), (w.len().saturating_sub(1)) as i32, &mut rc, flags);
+    SelectObject(hdc, of);
+}
+
+unsafe fn b_measure_w(hdc: HDC, text: &str, font: HFONT) -> i32 {
+    if text.is_empty() {
+        return 0;
+    }
+    let w = to_wide(text);
+    let of = SelectObject(hdc, font as HGDIOBJ);
+    let mut sz: SIZE = std::mem::zeroed();
+    GetTextExtentPoint32W(hdc, w.as_ptr(), (w.len().saturating_sub(1)) as i32, &mut sz);
+    SelectObject(hdc, of);
+    sz.cx
+}
+
+unsafe fn b_draw_wavy_underline(hdc: HDC, x1: i32, x2: i32, y: i32, color: u32, s: f32) {
+    let pen = CreatePen(PS_SOLID as i32, sc(1, s).max(1), color);
+    let op = SelectObject(hdc, pen as HGDIOBJ);
+    let step = sc(3, s).max(2);
+    let amp = sc(2, s).max(1);
+    let mut x = x1;
+    let mut up = false;
+    MoveToEx(hdc, x, y, null_mut());
+    while x < x2 {
+        x = (x + step).min(x2);
+        let yy = if up { y - amp } else { y + amp };
+        LineTo(hdc, x, yy);
+        up = !up;
+    }
+    SelectObject(hdc, op);
+    DeleteObject(pen as HGDIOBJ);
+}
+
+unsafe fn paint_stitch_bubble(hwnd: HWND) {
+    let a = app();
+    let mut ps: PAINTSTRUCT = std::mem::zeroed();
+    let hdc_win = BeginPaint(hwnd, &mut ps);
+    let mut rc: RECT = std::mem::zeroed();
+    GetClientRect(hwnd, &mut rc);
+    let cw = (rc.right - rc.left).max(1);
+    let ch = (rc.bottom - rc.top).max(1);
+
+    let mem = CreateCompatibleDC(hdc_win);
+    let bmp = CreateCompatibleBitmap(hdc_win, cw, ch);
+    let obmp = SelectObject(mem, bmp as HGDIOBJ);
+
+    let s = dpi_scale();
+    let pad = sc(16, s);
+
+    // 1. Dark frosted card canvas (#0f1419) + crisp outer border (#2a3644)
+    let bg = CreateSolidBrush(rgb(0x0f, 0x14, 0x19));
+    FillRect(mem, &rc, bg);
+    DeleteObject(bg as HGDIOBJ);
+    let border_pen = CreatePen(PS_SOLID as i32, sc(1, s), rgb(0x2a, 0x36, 0x44));
+    let op = SelectObject(mem, border_pen as HGDIOBJ);
+    let ob = SelectObject(mem, GetStockObject(NULL_BRUSH as i32));
+    Rectangle(mem, 0, 0, cw, ch);
+    SelectObject(mem, op);
+    SelectObject(mem, ob);
+    DeleteObject(border_pen as HGDIOBJ);
+
+    let f_bold = a.font_bold.load(Ordering::Relaxed) as HFONT;
+    let f_ui = a.font_ui.load(Ordering::Relaxed) as HFONT;
+    let f_mono = a.font_mono.load(Ordering::Relaxed) as HFONT;
+    let f_small = a.font_small.load(Ordering::Relaxed) as HFONT;
+
+    let sug = a.pending_sug.lock().ok().and_then(|p| p.clone());
+    let hover = bubble_ui_state().lock().map(|u| u.hover).unwrap_or(0);
+
+    // Header bar
+    let dot_sz = sc(8, s);
+    let dot_r = RECT {
+        left: pad,
+        top: sc(18, s),
+        right: pad + dot_sz,
+        bottom: sc(18, s) + dot_sz,
+    };
+    b_round_rect(mem, &dot_r, dot_sz, rgb(0x10, 0xb9, 0x81), rgb(0x10, 0xb9, 0x81), 1);
+
+    let rc_close = RECT {
+        left: cw - pad - sc(26, s),
+        top: sc(10, s),
+        right: cw - pad,
+        bottom: sc(36, s),
+    };
+    if hover == 1 {
+        b_round_rect(mem, &rc_close, sc(8, s), rgb(0x24, 0x2f, 0x3b), rgb(0x36, 0x45, 0x56), 1);
+    }
+    b_draw_text(
+        mem,
+        "×",
+        &rc_close,
+        f_bold,
+        if hover == 1 { rgb(0xef, 0xf1, 0xf5) } else { rgb(0x8b, 0x98, 0xa8) },
+        DT_CENTER | DT_VCENTER | DT_SINGLELINE,
+    );
+
+    let mut rc_accept = RECT { left: 0, top: 0, right: 0, bottom: 0 };
+    let mut rc_add_word = RECT { left: 0, top: 0, right: 0, bottom: 0 };
+    let mut rc_speak = RECT { left: 0, top: 0, right: 0, bottom: 0 };
+
+    if let Some(sug) = sug {
+        let rc_hdr = RECT {
+            left: dot_r.right + sc(8, s),
+            top: sc(10, s),
+            right: cw - sc(180, s),
+            bottom: sc(34, s),
+        };
+        b_draw_text(
+            mem,
+            "StudyPop 智能纠错",
+            &rc_hdr,
+            f_bold,
+            rgb(0xef, 0xf1, 0xf5),
+            DT_LEFT | DT_VCENTER | DT_SINGLELINE,
+        );
+
+        let meta_txt = format!("{} · {:.1} ms", sug.engine_label, sug.elapsed_ms);
+        let rc_meta = RECT {
+            left: cw - sc(220, s),
+            top: sc(11, s),
+            right: rc_close.left - sc(8, s),
+            bottom: sc(34, s),
+        };
+        b_draw_text(
+            mem,
+            &meta_txt,
+            &rc_meta,
+            f_small,
+            rgb(0x8b, 0x98, 0xa8),
+            DT_RIGHT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS,
+        );
+
+        let first_chg = sug.changes.first();
+        let err_from = first_chg.map(|c| c.from.as_str()).unwrap_or("");
+        let err_to = first_chg.map(|c| c.to.as_str()).unwrap_or("");
+        let err_kind = first_chg.map(|c| friendly_error_kind(&c.kind)).unwrap_or("语法建议");
+
+        // Box 1: Original sentence context with crimson pill + red wavy underline (Stitch style)
+        let rc_orig_box = RECT {
+            left: pad,
+            top: sc(42, s),
+            right: cw - pad,
+            bottom: sc(90, s),
+        };
+        b_round_rect(mem, &rc_orig_box, sc(12, s), rgb(0x17, 0x1e, 0x26), rgb(0x2a, 0x36, 0x44), 1);
+
+        let orig_one_line = sug.original.replace(['\r', '\n'], " ");
+        let inner_l = rc_orig_box.left + sc(12, s);
+        let inner_r = rc_orig_box.right - sc(12, s);
+        let line_top = rc_orig_box.top + sc(10, s);
+        let line_bot = rc_orig_box.bottom - sc(10, s);
+
+        if !err_from.is_empty() {
+            if let Some(byte_pos) = orig_one_line.find(err_from) {
+                let raw_pre = &orig_one_line[..byte_pos];
+                let raw_suf = &orig_one_line[byte_pos + err_from.len()..];
+                // Keep a clean readable window around the error word
+                let pre_chars: Vec<char> = raw_pre.chars().collect();
+                let pre_display: String = if pre_chars.len() > 22 {
+                    format!("…{}", pre_chars[pre_chars.len() - 20..].iter().collect::<String>())
+                } else {
+                    raw_pre.to_string()
+                };
+                let mut x = inner_l;
+                if !pre_display.is_empty() {
+                    let pw = b_measure_w(mem, &pre_display, f_ui).min((inner_r - x) / 2);
+                    let rp = RECT { left: x, top: line_top, right: x + pw, bottom: line_bot };
+                    b_draw_text(mem, &pre_display, &rp, f_ui, rgb(0xcb, 0xd5, 0xe1), DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+                    x += pw + sc(3, s);
+                }
+                let ew = b_measure_w(mem, err_from, f_mono).min((inner_r - x - sc(16, s)).max(sc(40, s)));
+                let pill_pad = sc(6, s);
+                let pill_r = RECT {
+                    left: x,
+                    top: rc_orig_box.top + sc(8, s),
+                    right: (x + ew + pill_pad * 2).min(inner_r),
+                    bottom: rc_orig_box.bottom - sc(8, s),
+                };
+                b_round_rect(mem, &pill_r, sc(7, s), rgb(0x3b, 0x1d, 0x24), rgb(0x7f, 0x1d, 0x1d), 1);
+                let err_txt_r = RECT {
+                    left: pill_r.left + pill_pad,
+                    top: pill_r.top,
+                    right: pill_r.right - pill_pad,
+                    bottom: pill_r.bottom - sc(3, s),
+                };
+                b_draw_text(mem, err_from, &err_txt_r, f_mono, rgb(0xfc, 0xa5, 0xa5), DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+                b_draw_wavy_underline(
+                    mem,
+                    pill_r.left + sc(4, s),
+                    pill_r.right - sc(4, s),
+                    pill_r.bottom - sc(4, s),
+                    rgb(0xf8, 0x71, 0x71),
+                    s,
+                );
+                x = pill_r.right + sc(5, s);
+                if x < inner_r && !raw_suf.is_empty() {
+                    let rs = RECT { left: x, top: line_top, right: inner_r, bottom: line_bot };
+                    b_draw_text(mem, raw_suf, &rs, f_ui, rgb(0xcb, 0xd5, 0xe1), DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+                }
+            } else {
+                let r_all = RECT { left: inner_l, top: line_top, right: inner_r, bottom: line_bot };
+                b_draw_text(mem, &orig_one_line, &r_all, f_ui, rgb(0xcb, 0xd5, 0xe1), DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+            }
+        }
+
+        // Row 2: Error Category Pill + "from -> to" + count badge
+        let row2_top = sc(100, s);
+        let row2_bot = sc(126, s);
+        let badge_w = b_measure_w(mem, err_kind, f_small) + sc(18, s);
+        let rc_badge = RECT {
+            left: pad,
+            top: row2_top,
+            right: pad + badge_w,
+            bottom: row2_bot,
+        };
+        b_round_rect(mem, &rc_badge, sc(7, s), rgb(0x3b, 0x1d, 0x24), rgb(0x7f, 0x1d, 0x1d), 1);
+        b_draw_text(mem, err_kind, &rc_badge, f_small, rgb(0xfc, 0xa5, 0xa5), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+
+        let mut dx = rc_badge.right + sc(10, s);
+        let cnt_reserve = if sug.changes.len() > 1 { sc(76, s) } else { 0 };
+        let diff_max_r = cw - pad - cnt_reserve;
+        if !err_from.is_empty() {
+            let fw = b_measure_w(mem, err_from, f_mono).min((diff_max_r - dx) / 2);
+            let rf = RECT { left: dx, top: row2_top, right: dx + fw, bottom: row2_bot };
+            b_draw_text(mem, err_from, &rf, f_mono, rgb(0x94, 0xa3, 0xb8), DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+            dx += fw + sc(6, s);
+            let arrow = "→";
+            let aw = b_measure_w(mem, arrow, f_ui);
+            let ra = RECT { left: dx, top: row2_top, right: dx + aw, bottom: row2_bot };
+            b_draw_text(mem, arrow, &ra, f_ui, rgb(0x64, 0x74, 0x8b), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+            dx += aw + sc(6, s);
+            let rt = RECT { left: dx, top: row2_top, right: diff_max_r, bottom: row2_bot };
+            b_draw_text(mem, err_to, &rt, f_mono, rgb(0x34, 0xd3, 0x99), DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX);
+        }
+        if sug.changes.len() > 1 {
+            let more_txt = format!("共 {} 处", sug.changes.len());
+            let rc_more = RECT {
+                left: cw - pad - sc(68, s),
+                top: row2_top,
+                right: cw - pad,
+                bottom: row2_bot,
+            };
+            b_round_rect(mem, &rc_more, sc(8, s), rgb(0x0d, 0x33, 0x28), rgb(0x05, 0x96, 0x69), 1);
+            b_draw_text(mem, &more_txt, &rc_more, f_small, rgb(0x6e, 0xe7, 0xb7), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+        }
+
+        // Box 2: Embedded Corrected Sentence Preview Card (Stitch style)
+        let rc_prev = RECT {
+            left: pad,
+            top: sc(134, s),
+            right: cw - pad,
+            bottom: sc(206, s),
+        };
+        b_round_rect(mem, &rc_prev, sc(12, s), rgb(0x1d, 0x26, 0x30), rgb(0x2a, 0x36, 0x44), 1);
+
+        let rc_plbl = RECT {
+            left: rc_prev.left + sc(12, s),
+            top: rc_prev.top + sc(7, s),
+            right: rc_prev.right - sc(12, s),
+            bottom: rc_prev.top + sc(25, s),
+        };
+        b_draw_text(
+            mem,
+            "✦ 修正后建议预览：",
+            &rc_plbl,
+            f_small,
+            rgb(0x34, 0xd3, 0x99),
+            DT_LEFT | DT_VCENTER | DT_SINGLELINE,
+        );
+
+        let fixed_clean = sug.fixed.replace(['\r', '\n'], " ");
+        let fixed_quoted = format!("“{}”", fixed_clean);
+        let rc_pbody = RECT {
+            left: rc_prev.left + sc(12, s),
+            top: rc_prev.top + sc(27, s),
+            right: rc_prev.right - sc(12, s),
+            bottom: rc_prev.bottom - sc(8, s),
+        };
+        b_draw_text(
+            mem,
+            &fixed_quoted,
+            &rc_pbody,
+            f_ui,
+            rgb(0xef, 0xf1, 0xf5),
+            DT_LEFT | DT_TOP | DT_WORDBREAK | DT_END_ELLIPSIS | DT_NOPREFIX,
+        );
+
+        // Bottom Action Bar: [✓ 采纳纠错 (F2)]  [+ 加词 '...' 到单词本]      [🔊]
+        let btn_top = sc(218, s);
+        let btn_bot = sc(254, s);
+
+        rc_accept = RECT {
+            left: pad,
+            top: btn_top,
+            right: pad + sc(142, s),
+            bottom: btn_bot,
+        };
+        let acc_fill = if hover == 2 { rgb(0x05, 0x96, 0x69) } else { rgb(0x10, 0xb9, 0x81) };
+        b_round_rect(mem, &rc_accept, sc(10, s), acc_fill, acc_fill, 1);
+        b_draw_text(
+            mem,
+            "✓ 采纳纠错 (F2)",
+            &rc_accept,
+            f_bold,
+            rgb(0xff, 0xff, 0xff),
+            DT_CENTER | DT_VCENTER | DT_SINGLELINE,
+        );
+
+        rc_speak = RECT {
+            left: cw - pad - sc(38, s),
+            top: btn_top,
+            right: cw - pad,
+            bottom: btn_bot,
+        };
+        let spk_fill = if hover == 4 { rgb(0x0d, 0x33, 0x28) } else { rgb(0x1d, 0x26, 0x30) };
+        let spk_bdr = if hover == 4 { rgb(0x10, 0xb9, 0x81) } else { rgb(0x2a, 0x36, 0x44) };
+        b_round_rect(mem, &rc_speak, sc(10, s), spk_fill, spk_bdr, 1);
+        b_draw_text(
+            mem,
+            "🔊",
+            &rc_speak,
+            f_ui,
+            rgb(0xef, 0xf1, 0xf5),
+            DT_CENTER | DT_VCENTER | DT_SINGLELINE,
+        );
+
+        let add_word_short: String = if !err_to.is_empty() {
+            let trimmed: String = err_to.chars().take(14).collect();
+            if err_to.chars().count() > 14 {
+                format!("+ 加词 '{}…' 到单词本", trimmed)
+            } else {
+                format!("+ 加词 '{}' 到单词本", trimmed)
+            }
+        } else {
+            "+ 加入单词本".to_string()
+        };
+        rc_add_word = RECT {
+            left: rc_accept.right + sc(10, s),
+            top: btn_top,
+            right: (rc_speak.left - sc(10, s)).min(rc_accept.right + sc(230, s)),
+            bottom: btn_bot,
+        };
+        let add_fill = if hover == 3 { rgb(0x24, 0x2f, 0x3b) } else { rgb(0x1d, 0x26, 0x30) };
+        let add_bdr = if hover == 3 { rgb(0x34, 0xd3, 0x99) } else { rgb(0x2a, 0x36, 0x44) };
+        b_round_rect(mem, &rc_add_word, sc(10, s), add_fill, add_bdr, 1);
+        b_draw_text(
+            mem,
+            &add_word_short,
+            &rc_add_word,
+            f_small,
+            rgb(0xcb, 0xd5, 0xe1),
+            DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_END_ELLIPSIS | DT_NOPREFIX,
+        );
+    }
+
+    if let Ok(mut u) = bubble_ui_state().lock() {
+        u.rc_close = rc_close;
+        u.rc_accept = rc_accept;
+        u.rc_add_word = rc_add_word;
+        u.rc_speak = rc_speak;
+    }
+
+    BitBlt(hdc_win, 0, 0, cw, ch, mem, 0, 0, SRCCOPY);
+    SelectObject(mem, obmp);
+    DeleteObject(bmp as HGDIOBJ);
+    DeleteDC(mem);
+    EndPaint(hwnd, &ps);
+}
+
 unsafe extern "system" fn bubble_wndproc(
     hwnd: HWND,
     msg: u32,
@@ -2197,50 +2707,87 @@ unsafe extern "system" fn bubble_wndproc(
     let a = app();
     match msg {
         WM_MOUSEACTIVATE => return MA_NOACTIVATE as isize,
+        WM_ERASEBKGND => return 1,
         WM_PAINT => {
-            let mut ps: PAINTSTRUCT = std::mem::zeroed();
-            let hdc = BeginPaint(hwnd, &mut ps);
-            let mut rc: RECT = std::mem::zeroed();
-            GetClientRect(hwnd, &mut rc);
-            paint_dark_acrylic_hud(hdc, &rc);
-            EndPaint(hwnd, &ps);
+            paint_stitch_bubble(hwnd);
             return 0;
         }
-        WM_CTLCOLORSTATIC => {
-            let hdc = wparam as HDC;
-            SetBkMode(hdc, TRANSPARENT as i32);
-            let id = GetDlgCtrlID(lparam as HWND);
-            if id == ID_BUBBLE_TITLE {
-                SetTextColor(hdc, rgb(239, 241, 245));
-            } else {
-                SetTextColor(hdc, rgb(111, 251, 190));
+        WM_MOUSEMOVE => {
+            let x = (lparam & 0xFFFF) as i16 as i32;
+            let y = ((lparam >> 16) & 0xFFFF) as i16 as i32;
+            let mut changed = false;
+            if let Ok(mut u) = bubble_ui_state().lock() {
+                let z = if pt_in_r(&u.rc_close, x, y) {
+                    1
+                } else if pt_in_r(&u.rc_accept, x, y) {
+                    2
+                } else if pt_in_r(&u.rc_add_word, x, y) {
+                    3
+                } else if pt_in_r(&u.rc_speak, x, y) {
+                    4
+                } else {
+                    0
+                };
+                if z != u.hover {
+                    u.hover = z;
+                    changed = true;
+                }
             }
-            return a.brush_dark_card.load(Ordering::Relaxed) as isize;
+            // Keep card alive while user hovers over it
+            SetTimer(hwnd, TIMER_BUBBLE_HIDE, 18000, None);
+            if changed {
+                InvalidateRect(hwnd, null(), 0);
+            }
+            return 0;
         }
-        WM_DRAWITEM => {
-            let dis = &*(lparam as *const DrawItemStruct);
-            draw_dark_owner_btn(dis, dis.ctl_id as i32 == ID_BUBBLE_ACCEPT, false);
-            return 1;
+        WM_LBUTTONUP => {
+            let x = (lparam & 0xFFFF) as i16 as i32;
+            let y = ((lparam >> 16) & 0xFFFF) as i16 as i32;
+            let action = bubble_ui_state()
+                .lock()
+                .map(|u| {
+                    if pt_in_r(&u.rc_close, x, y) {
+                        1
+                    } else if pt_in_r(&u.rc_accept, x, y) {
+                        2
+                    } else if pt_in_r(&u.rc_add_word, x, y) {
+                        3
+                    } else if pt_in_r(&u.rc_speak, x, y) {
+                        4
+                    } else {
+                        0
+                    }
+                })
+                .unwrap_or(0);
+            match action {
+                1 => {
+                    KillTimer(hwnd, TIMER_BUBBLE_HIDE);
+                    ShowWindow(hwnd, SW_HIDE);
+                    if let Ok(mut p) = a.pending_sug.lock() {
+                        *p = None;
+                    }
+                }
+                2 => {
+                    KillTimer(hwnd, TIMER_BUBBLE_HIDE);
+                    ShowWindow(hwnd, SW_HIDE);
+                    thread::spawn(accept_pending_suggestion);
+                }
+                3 => {
+                    save_bubble_word_to_vocab();
+                }
+                4 => {
+                    if let Some(sug) = a.pending_sug.lock().ok().and_then(|p| p.clone()) {
+                        review_popup::speak_text_with_lang(sug.fixed, sug.lang_code);
+                    }
+                }
+                _ => {}
+            }
+            return 0;
         }
         WM_TIMER => {
             if wparam == TIMER_BUBBLE_HIDE {
                 KillTimer(hwnd, TIMER_BUBBLE_HIDE);
                 ShowWindow(hwnd, SW_HIDE);
-            }
-            return 0;
-        }
-        WM_COMMAND => {
-            let id = (wparam & 0xFFFF) as i32;
-            if id == ID_BUBBLE_ACCEPT {
-                KillTimer(hwnd, TIMER_BUBBLE_HIDE);
-                ShowWindow(hwnd, SW_HIDE);
-                thread::spawn(accept_pending_suggestion);
-            } else if id == ID_BUBBLE_DISMISS {
-                KillTimer(hwnd, TIMER_BUBBLE_HIDE);
-                ShowWindow(hwnd, SW_HIDE);
-                if let Ok(mut p) = a.pending_sug.lock() {
-                    *p = None;
-                }
             }
             return 0;
         }
@@ -2250,15 +2797,15 @@ unsafe extern "system" fn bubble_wndproc(
 }
 
 unsafe fn create_bubble_window(hinst: HINSTANCE) -> HWND {
-    let cls = to_wide("HarperWinBubble");
+    let cls = to_wide("HarperWinStitchBubble");
     let wc = WNDCLASSW {
-        style: CS_HREDRAW | CS_VREDRAW,
+        style: CS_HREDRAW | CS_VREDRAW | CS_DROPSHADOW,
         lpfnWndProc: Some(bubble_wndproc),
         cbClsExtra: 0,
         cbWndExtra: 0,
         hInstance: hinst,
         hIcon: null_mut(),
-        hCursor: LoadCursorW(null_mut(), IDC_ARROW),
+        hCursor: LoadCursorW(null_mut(), IDC_HAND),
         hbrBackground: null_mut(),
         lpszMenuName: null(),
         lpszClassName: cls.as_ptr(),
@@ -2266,8 +2813,8 @@ unsafe fn create_bubble_window(hinst: HINSTANCE) -> HWND {
     RegisterClassW(&wc);
 
     let s = dpi_scale();
-    let w = sc(400, s);
-    let h = sc(162, s);
+    let w = sc(480, s);
+    let h = sc(268, s);
     let hwnd = CreateWindowExW(
         WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE,
         cls.as_ptr(),
@@ -2282,77 +2829,11 @@ unsafe fn create_bubble_window(hinst: HINSTANCE) -> HWND {
         hinst,
         null(),
     );
-    apply_round_window(hwnd, w, h, sc(16, s));
-
-    let a = app();
-    let title = CreateWindowExW(
-        0,
-        to_wide("STATIC").as_ptr(),
-        to_wide("").as_ptr(),
-        WS_CHILD | WS_VISIBLE | SS_LEFT,
-        sc(14, s),
-        sc(10, s),
-        sc(372, s),
-        sc(22, s),
-        hwnd,
-        ID_BUBBLE_TITLE as HMENU,
-        hinst,
-        null(),
-    );
-    set_font(title, a.font_bold.load(Ordering::Relaxed) as HFONT);
-
-    let body = CreateWindowExW(
-        0,
-        to_wide("STATIC").as_ptr(),
-        to_wide("").as_ptr(),
-        WS_CHILD | WS_VISIBLE | SS_LEFT,
-        sc(14, s),
-        sc(38, s),
-        sc(372, s),
-        sc(74, s),
-        hwnd,
-        ID_BUBBLE_BODY as HMENU,
-        hinst,
-        null(),
-    );
-    set_font(body, a.font_mono.load(Ordering::Relaxed) as HFONT);
-
-    let btn_ok = CreateWindowExW(
-        0,
-        to_wide("BUTTON").as_ptr(),
-        to_wide("一键修正 (F2)").as_ptr(),
-        WS_CHILD | WS_VISIBLE | BS_OWNERDRAW as u32,
-        sc(14, s),
-        sc(120, s),
-        sc(124, s),
-        sc(30, s),
-        hwnd,
-        ID_BUBBLE_ACCEPT as HMENU,
-        hinst,
-        null(),
-    );
-    set_font(btn_ok, a.font_bold.load(Ordering::Relaxed) as HFONT);
-
-    let btn_no = CreateWindowExW(
-        0,
-        to_wide("BUTTON").as_ptr(),
-        to_wide("忽略").as_ptr(),
-        WS_CHILD | WS_VISIBLE | BS_OWNERDRAW as u32,
-        sc(146, s),
-        sc(120, s),
-        sc(72, s),
-        sc(30, s),
-        hwnd,
-        ID_BUBBLE_DISMISS as HMENU,
-        hinst,
-        null(),
-    );
-    set_font(btn_no, a.font_ui.load(Ordering::Relaxed) as HFONT);
-
+    review_popup::enable_win11_rounded_corners(hwnd);
     hwnd
 }
 
-unsafe fn show_bubble(changes: &[GrammarChange], elapsed_ms: f64) {
+unsafe fn show_bubble() {
     let a = app();
     let toast = a.toast_hwnd.load(Ordering::Relaxed) as HWND;
     if !toast.is_null() {
@@ -2362,36 +2843,59 @@ unsafe fn show_bubble(changes: &[GrammarChange], elapsed_ms: f64) {
     if hwnd.is_null() {
         return;
     }
-    set_window_text(
-        GetDlgItem(hwnd, ID_BUBBLE_TITLE),
-        &format!("Harper 发现 {} 处英语建议 ({:.1} ms)", changes.len(), elapsed_ms),
-    );
-    let mut lines: Vec<String> = changes
-        .iter()
-        .take(3)
-        .map(|c| format!("• {}  →  {}", c.from, c.to))
-        .collect();
-    if changes.len() > 3 {
-        lines.push(format!("… 等共 {} 处", changes.len()));
+    let anchor = a
+        .pending_sug
+        .lock()
+        .ok()
+        .and_then(|p| p.as_ref().map(|s| s.anchor))
+        .unwrap_or((0, 0, 0));
+    if let Ok(mut u) = bubble_ui_state().lock() {
+        u.hover = 0;
     }
-    set_window_text(GetDlgItem(hwnd, ID_BUBBLE_BODY), &lines.join("\n"));
 
     let s = dpi_scale();
-    let w = sc(400, s);
-    let h = sc(162, s);
-    let sw = GetSystemMetrics(SM_CXSCREEN);
-    let sh = GetSystemMetrics(SM_CYSCREEN);
+    let w = sc(480, s);
+    let h = sc(268, s);
+    let mut work: RECT = std::mem::zeroed();
+    if SystemParametersInfoW(SPI_GETWORKAREA, 0, &mut work as *mut RECT as *mut std::ffi::c_void, 0) == 0 {
+        work = RECT {
+            left: 0,
+            top: 0,
+            right: GetSystemMetrics(SM_CXSCREEN),
+            bottom: GetSystemMetrics(SM_CYSCREEN) - sc(48, s),
+        };
+    }
+
+    let (ax, ay_top, ay_bot) = anchor;
+    let margin = sc(14, s);
+    let (px, py) = if ax > 0 || ay_bot > 0 {
+        let x = (ax - sc(24, s)).clamp(work.left + margin, (work.right - w - margin).max(work.left + margin));
+        let y = if ay_bot + sc(10, s) + h <= work.bottom - margin {
+            ay_bot + sc(10, s)
+        } else if ay_top - sc(10, s) - h >= work.top + margin {
+            ay_top - sc(10, s) - h
+        } else {
+            (work.bottom - h - margin).max(work.top + margin)
+        };
+        (x, y)
+    } else {
+        (
+            (work.right - w - sc(20, s)).max(work.left + margin),
+            (work.bottom - h - sc(20, s)).max(work.top + margin),
+        )
+    };
+
     SetWindowPos(
         hwnd,
         HWND_TOPMOST,
-        sw - w - sc(20, s),
-        sh - h - sc(64, s),
+        px,
+        py,
         w,
         h,
         SWP_NOACTIVATE | SWP_SHOWWINDOW,
     );
-    InvalidateRect(hwnd, null(), 1);
-    SetTimer(hwnd, TIMER_BUBBLE_HIDE, 12000, None);
+    InvalidateRect(hwnd, null(), 0);
+    SetTimer(hwnd, TIMER_BUBBLE_HIDE, 18000, None);
 }
 
 // ---------------------------------------------------------------------------
@@ -2838,7 +3342,7 @@ unsafe extern "system" fn main_wndproc(
                     let min_raw = get_window_text(GetDlgItem(hwnd, ID_EDIT_POPUP_MIN));
                     let cnt_raw = get_window_text(GetDlgItem(hwnd, ID_EDIT_POPUP_CNT));
                     if let (Ok(mins), Ok(cnt)) = (min_raw.trim().parse::<f64>(), cnt_raw.trim().parse::<usize>()) {
-                        if (0.1..=1440.0).contains(&mins) && (1..=100).contains(&cnt) {
+                        if mins.is_finite() && mins >= 1.0 && cnt >= 1 {
                             if let Ok(mut cfg) = a.config.lock() {
                                 cfg.popup_interval_minutes = mins;
                                 cfg.popup_batch_size = cnt;
@@ -2849,22 +3353,22 @@ unsafe extern "system" fn main_wndproc(
                     }
                     let cfg_live = load_config();
                     let decks = cfg_live.effective_popup_decks();
-                    review_popup::trigger_review_popup(cfg_live.popup_batch_size, &decks, true);
+                    review_popup::trigger_review_popup(cfg_live.popup_batch_size, &decks, &cfg_live.popup_mode, true);
                 }
                 ID_BTN_POPUP_APPLY => {
                     let min_raw = get_window_text(GetDlgItem(hwnd, ID_EDIT_POPUP_MIN));
                     let cnt_raw = get_window_text(GetDlgItem(hwnd, ID_EDIT_POPUP_CNT));
                     let mins = match min_raw.trim().parse::<f64>() {
-                        Ok(v) if v.is_finite() && (0.1..=1440.0).contains(&v) => v,
+                        Ok(v) if v.is_finite() && v >= 1.0 => v,
                         _ => {
-                            show_toast("时间格式无效", "请输入 0.1 到 1440 之间的分钟数（如 0.5、15、30）", 3000);
+                            show_toast("时间格式无效", "请输入大于等于 1 的分钟数", 3000);
                             return 0;
                         }
                     };
                     let cnt = match cnt_raw.trim().parse::<usize>() {
-                        Ok(v) if (1..=100).contains(&v) => v,
+                        Ok(v) if v >= 1 => v,
                         _ => {
-                            show_toast("卡片数无效", "请输入 1 到 100 之间的整数", 3000);
+                            show_toast("卡片数无效", "请输入大于等于 1 的整数", 3000);
                             return 0;
                         }
                     };
@@ -3312,11 +3816,8 @@ unsafe fn process_ui_events(tray_hwnd: HWND) {
             } => {
                 show_toast(&title, &body, duration_ms);
             }
-            UiEvent::ShowBubble {
-                changes,
-                elapsed_ms,
-            } => {
-                show_bubble(&changes, elapsed_ms);
+            UiEvent::ShowBubble => {
+                show_bubble();
             }
             UiEvent::HideBubble => {
                 let bh = a.bubble_hwnd.load(Ordering::Relaxed) as HWND;
@@ -3334,9 +3835,9 @@ unsafe fn process_ui_events(tray_hwnd: HWND) {
                         "句子 / 段落"
                     };
                     let hdr = if source.is_empty() {
-                        format!("Harper 划词 · {} · 查询中…", kind_label)
+                        format!("StudyPop 划词 · {} · 查询中…", kind_label)
                     } else {
-                        format!("Harper 划词 · {} · 来源: {} · 查询中…", kind_label, source)
+                        format!("StudyPop 划词 · {} · 来源: {} · 查询中…", kind_label, source)
                     };
                     set_window_text(GetDlgItem(lh, ID_LK_HEADER), &hdr);
                     let orig_preview: String = text.chars().take(120).collect();
@@ -3386,10 +3887,10 @@ unsafe fn process_ui_events(tray_hwnd: HWND) {
                         "句子"
                     };
                     let hdr = if data.source.is_empty() {
-                        format!("Harper 划词 · {} · {:.0}ms", kind_label, elapsed_ms)
+                        format!("StudyPop 划词 · {} · {:.0}ms", kind_label, elapsed_ms)
                     } else {
                         format!(
-                            "Harper 划词 · {} · 来源: {} · {:.0}ms",
+                            "StudyPop 划词 · {} · 来源: {} · {:.0}ms",
                             kind_label, data.source, elapsed_ms
                         )
                     };
@@ -3460,7 +3961,7 @@ unsafe fn process_ui_events(tray_hwnd: HWND) {
             UiEvent::TriggerPopupNow => {
                 let cfg_live = load_config();
                 let decks = cfg_live.effective_popup_decks();
-                review_popup::trigger_review_popup(cfg_live.popup_batch_size, &decks, true);
+                review_popup::trigger_review_popup(cfg_live.popup_batch_size, &decks, &cfg_live.popup_mode, true);
             }
             UiEvent::TranslateResult {
                 seq,
@@ -3565,7 +4066,7 @@ unsafe fn show_tray_menu(hwnd: HWND) {
         MENU_POPUP_NOW => {
             let cfg_live = load_config();
             let decks = cfg_live.effective_popup_decks();
-            review_popup::trigger_review_popup(cfg_live.popup_batch_size, &decks, true);
+            review_popup::trigger_review_popup(cfg_live.popup_batch_size, &decks, &cfg_live.popup_mode, true);
         }
         MENU_OPEN_STUDY => {
             launch_study_app();
@@ -3624,6 +4125,7 @@ unsafe fn show_tray_menu(hwnd: HWND) {
             );
         }
         MENU_EXIT => {
+            control_server::close_control_center_window();
             PostQuitMessage(0);
         }
         _ => {}
@@ -3650,7 +4152,7 @@ unsafe extern "system" fn tray_wndproc(
                 let cfg_live = load_config();
                 if cfg_live.popup_enabled {
                     let decks = cfg_live.effective_popup_decks();
-                    review_popup::trigger_review_popup(cfg_live.popup_batch_size, &decks, false);
+                    review_popup::trigger_review_popup(cfg_live.popup_batch_size, &decks, &cfg_live.popup_mode, false);
                 }
             }
             return 0;
@@ -3690,6 +4192,7 @@ unsafe extern "system" fn tray_wndproc(
             return 0;
         }
         WM_DESTROY => {
+            control_server::close_control_center_window();
             PostQuitMessage(0);
             return 0;
         }
@@ -3878,14 +4381,13 @@ fn main() {
         );
         state.tray_hwnd.store(tray_hwnd as usize as u64, Ordering::Relaxed);
 
-        // Create UI windows
-        let main_hwnd = create_main_window(hinst);
+        // Create UI windows (modern Settings UI is served by control_server; legacy Win32 main window is not created)
         let tr_hwnd = create_translate_bar(hinst);
         let lookup_hwnd = create_lookup_popup(hinst);
         let toast_hwnd = create_toast_window(hinst);
         let bubble_hwnd = create_bubble_window(hinst);
         let _review_popup_hwnd = review_popup::init_review_popup(hinst);
-        state.main_hwnd.store(main_hwnd as usize as u64, Ordering::Relaxed);
+        state.main_hwnd.store(0, Ordering::Relaxed);
         state.tr_hwnd.store(tr_hwnd as usize as u64, Ordering::Relaxed);
         state.lookup_hwnd.store(lookup_hwnd as usize as u64, Ordering::Relaxed);
         state.toast_hwnd.store(toast_hwnd as usize as u64, Ordering::Relaxed);
@@ -3899,7 +4401,7 @@ fn main() {
         nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
         nid.uCallbackMessage = WM_TRAYICON;
         nid.hIcon = state.icon.load(Ordering::Relaxed) as HICON;
-        let tip = to_wide("Harper 英语助手 (划词收藏 · 边写边译 · 定时卡片复习)");
+        let tip = to_wide("StudyPop (多语种纠错 · 实时翻译 · 定时闪卡)");
         let tip_len = tip.len().min(nid.szTip.len());
         nid.szTip[..tip_len].copy_from_slice(&tip[..tip_len]);
         Shell_NotifyIconW(NIM_ADD, &nid);
@@ -3929,7 +4431,7 @@ fn main() {
         }
 
         show_toast(
-            "Harper 英语助手 (纯 Rust 版) 已启动",
+            "StudyPop 已启动",
             &format!("• 选中英文按 {} 划词翻译并加入单词/句子本\n• 按 Ctrl+Alt+T 唤出 11 语种输入翻译悬浮条", lk_hk),
             4800,
         );

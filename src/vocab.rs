@@ -478,6 +478,19 @@ pub fn apply_review(card_id: &str, rating: u8) -> Result<VocabCard, String> {
     Ok(updated)
 }
 
+/// Record an extra practice review during smart-cycle rotation without distorting long-term SRS intervals.
+pub fn record_practice_review(card_id: &str) -> Result<(), String> {
+    let mut store = load_store();
+    let now = now_unix();
+    if let Some(card) = store.cards.iter_mut().find(|c| c.id == card_id) {
+        card.last_reviewed_at = now;
+    }
+    let today = unix_to_ymd(now);
+    *store.daily_reviews.entry(today).or_insert(0) += 1;
+    save_store(&store)?;
+    Ok(())
+}
+
 pub fn count_due_cards() -> usize {
     count_due_cards_in_deck("ALL")
 }
@@ -504,7 +517,7 @@ pub fn count_due_cards_in_decks(selected_decks: &[String]) -> usize {
 
 pub fn export_obsidian_markdown(store: &VocabStore) -> String {
     let mut md = String::new();
-    md.push_str("# Harper 英语单词与句子本\n\n");
+    md.push_str("# StudyPop 单词与句子本\n\n");
     md.push_str(&format!(
         "> 导出日期：{} · 共 {} 条记录\n\n",
         unix_to_ymd(now_unix()),

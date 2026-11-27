@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="assets/harper_win_icon.png" alt="HarperWin Icon" width="96" height="96" />
+<img src="assets/harper_win_icon.png" alt="StudyPop Icon" width="96" height="96" />
 
-# HarperWin & HarperStudy
+# StudyPop
 
 **Suite Windows légère en Rust pur : correction multilingue hors ligne, traduction en direct, voix neuronales naturelles et cartes mémoire SRS locales**
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-0078D4?style=flat-square&logo=windows)
-![Version](https://img.shields.io/badge/Release-v2.1.0-10B981?style=flat-square)
+![Version](https://img.shields.io/badge/Release-v2.2.0-10B981?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-3B82F6?style=flat-square)
 
 **🌐 Langue :**
@@ -26,7 +26,7 @@
 
 ## 1. Ajouter un pack de langue hors ligne (Exemple : Finnois)
 
-L'anglais fonctionne immédiatement grâce au moteur intégré **Harper**. Pour 21 autres langues (**finnois, suédois, allemand, français, espagnol, japonais, chinois, etc.**), HarperWin s'appuie sur **`ISpellChecker`** de Windows — 100 % hors ligne et sans clé API.
+L'anglais fonctionne immédiatement grâce au moteur intégré **Harper**. Pour 21 autres langues (**finnois, suédois, allemand, français, espagnol, japonais, chinois, etc.**), StudyPop s'appuie sur **`ISpellChecker`** de Windows — 100 % hors ligne et sans clé API.
 
 ### Méthode 1 : Installation en un clic (Recommandée — Exemple Finnois)
 
@@ -34,7 +34,7 @@ L'anglais fonctionne immédiatement grâce au moteur intégré **Harper**. Pour 
   <img src="screenshots/finnish-lang-pack.png" alt="Ajouter le pack finnois" width="820" />
 </p>
 
-1. Ouvrez **HarperWin Paramètres** (`Ctrl+Alt+H` ou double-clic sur l'icône de la barre des tâches).
+1. Ouvrez **StudyPop Paramètres** (`Ctrl+Alt+H` ou double-clic sur l'icône de la barre des tâches).
 2. Ouvrez le menu déroulant **Langue** dans la section de correction multilingue.
 3. Cliquez sur le bouton vert **Ajouter pack** à côté de **Finnois (`Suomi`)**, puis acceptez l'invite UAC de Windows (**Oui**).
 4. Windows installe `Language.Basic~~~fi-FI~0.0.1.0` en arrière-plan (15–60 s). Une coche verte **`✓`** confirme que la correction hors ligne est prête !
@@ -45,7 +45,7 @@ Ouvrez **Paramètres** (`Win + I`) → **Heure et langue** → **Langue et régi
 
 ---
 
-## 2. Voix neuronales Edge par langue (Nouveau v2.1.0)
+## 2. Voix neuronales Edge par langue (Nouveau v2.2.0)
 
 <p align="center">
   <img src="screenshots/voice-settings.png" alt="Paramètres vocaux" width="820" />
@@ -59,11 +59,11 @@ Ouvrez **Paramètres** (`Win + I`) → **Heure et langue** → **Langue et régi
 ## 3. Aperçu, Raccourcis & Téléchargement
 
 <p align="center">
-  <img src="screenshots/harperwin-settings.png" alt="HarperWin Paramètres" width="820" />
+  <img src="screenshots/harperwin-settings.png" alt="StudyPop Paramètres" width="820" />
 </p>
 
 <p align="center">
-  <img src="screenshots/harperstudy-review.png" alt="HarperStudy Vocabulaire" width="820" />
+  <img src="screenshots/harperstudy-review.png" alt="StudyPop Vocabulaire" width="820" />
 </p>
 
 | Raccourci | Action |
@@ -72,6 +72,6 @@ Ouvrez **Paramètres** (`Win + I`) → **Heure et langue** → **Langue et régi
 | `Ctrl + Alt + T` | Barre de traduction en direct (`Entrée` pour insérer) |
 | `Ctrl + Alt + G` | Corriger manuellement le texte sélectionné |
 | `F2` | Accepter la suggestion de correction |
-| `Ctrl + Alt + H` | Ouvrir **HarperWin Paramètres** |
+| `Ctrl + Alt + H` | Ouvrir **StudyPop Paramètres** |
 
-Téléchargez **`HarperWin-v2.1.0-win-x64.zip`** sur **[Releases](https://github.com/Bluck2022/HarperWin/releases)**, extrayez les fichiers et lancez `HarperWin.exe`. ([Licence MIT](../LICENSE))
+Téléchargez **`StudyPop-v2.2.0-win-x64.zip`** sur **[Releases](https://github.com/Bluck2022/HarperWin/releases)**, extrayez les fichiers et lancez `StudyPop.exe`. ([Licence MIT](../LICENSE))

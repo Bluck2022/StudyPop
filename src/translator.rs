@@ -475,7 +475,7 @@ impl Translator {
                     changes: Vec::new(),
                     elapsed_ms: 0.0,
                 },
-                engine: format!("Harper 本地离线 ({})", cfg.dialect),
+                engine: format!("StudyPop 本地离线 ({})", cfg.dialect),
                 note: String::new(),
                 missing_lang_code: String::new(),
                 missing_lang_name: String::new(),
@@ -498,7 +498,7 @@ impl Translator {
             let fix = eng.fix(text);
             return MultiCheckResult {
                 fix,
-                engine: format!("Harper 离线英语 ({})", cfg.dialect),
+                engine: format!("StudyPop 离线英语 ({})", cfg.dialect),
                 note: String::new(),
                 missing_lang_code: String::new(),
                 missing_lang_name: String::new(),

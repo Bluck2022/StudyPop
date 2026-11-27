@@ -6,13 +6,14 @@
 use crate::config::load_config;
 use crate::vocab::{
     apply_review, compute_next_schedule, deck_matches_any, format_duration_zh, load_store,
-    now_unix, VocabCard, DEFAULT_DECK,
+    now_unix, record_practice_review, VocabCard, DEFAULT_DECK,
 };
 use crate::win_util::{dpi_scale, sc, to_wide};
 use std::collections::hash_map::DefaultHasher;
 use std::ffi::c_void;
 use std::hash::{Hash, Hasher};
 use std::ptr::{null, null_mut};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::thread;
 use windows_sys::Win32::Foundation::*;
@@ -36,6 +37,7 @@ struct PopupState {
     index: usize,
     flipped: bool,
     preview_mode: bool,
+    practice_cycle: bool,
     hover_zone: i32, // 0=none, 1=close, 2=card, 3=speak, 11..=14=grade 1..4
     // Hit rects computed on paint
     rc_header: RECT,
@@ -65,6 +67,7 @@ impl Default for PopupState {
             index: 0,
             flipped: false,
             preview_mode: false,
+            practice_cycle: false,
             hover_zone: 0,
             rc_header: zero_rect(),
             rc_close: zero_rect(),
@@ -327,6 +330,25 @@ fn play_mp3_file(path: &std::path::Path) -> bool {
     }
 }
 
+/// Public multi-language natural TTS helper reused by the Stitch proofreading card.
+pub fn speak_text_with_lang(text: String, lang_hint: String) {
+    let deck_hint = match lang_hint.to_lowercase().as_str() {
+        "fi" => "芬兰语",
+        "sv" => "瑞典语",
+        "de" => "德语",
+        "fr" => "法语",
+        "es" => "西班牙语",
+        "no" | "nb" => "挪威语",
+        "da" => "丹麦语",
+        "ja" => "日语",
+        "ko" => "韩语",
+        "zh" | "zh-hans" | "zh-cn" => "中文",
+        "en" => "英语",
+        _ => "",
+    };
+    speak_async(text, deck_hint.to_string());
+}
+
 fn speak_async(text: String, deck: String) {
     if text.trim().is_empty() {
         return;
@@ -441,6 +463,7 @@ unsafe fn paint_popup(hwnd: HWND) {
         let cur_idx = st.index + 1;
         let flipped = st.flipped;
         let preview_mode = st.preview_mode;
+        let practice_cycle = st.practice_cycle;
         let hover = st.hover_zone;
 
         // 2. Top Header: Emerald live dot + Deck title (left), pill counter "1 / 3" + "×" (right)
@@ -481,11 +504,14 @@ unsafe fn paint_popup(hwnd: HWND) {
             bottom: rc_header.bottom,
         };
 
-        let deck_name = match card_opt.as_ref() {
+        let mut deck_name = match card_opt.as_ref() {
             Some(c) if !c.deck.is_empty() && c.deck != DEFAULT_DECK => c.deck.clone(),
             Some(c) if c.kind == "sentence" => "默认卡片组 · 句子".to_string(),
             _ => "默认卡片组 · 单词".to_string(),
         };
+        if practice_cycle {
+            deck_name.push_str(" · 轮播巩固");
+        }
         draw_text_box(
             mem_dc,
             &deck_name,
@@ -573,6 +599,8 @@ unsafe fn paint_popup(hwnd: HWND) {
 
         let hint_text = if preview_mode {
             "示例卡片 · 选中英文按 Alt+Q 加入单词本后即可定时复习"
+        } else if practice_cycle {
+            "轮播巩固 · 点「重来」会重新加入待复习 · 空格翻面 · R 朗读"
         } else {
             "点击卡片或按空格翻面 · R 朗读 · Esc 关闭 · 评分同步本地"
         };
@@ -788,7 +816,11 @@ unsafe fn grade_current(hwnd: HWND, rating: u8) {
     if let Ok(mut st) = popup_state().lock() {
         if let Some(card) = st.cards.get(st.index).cloned() {
             if !st.preview_mode {
-                let _ = apply_review(&card.id, rating);
+                if st.practice_cycle && rating != 1 {
+                    let _ = record_practice_review(&card.id);
+                } else {
+                    let _ = apply_review(&card.id, rating);
+                }
             }
             if rating == 1 {
                 // Forgotten card comes back at the end of this round
@@ -945,7 +977,7 @@ pub unsafe fn init_review_popup(hinst: HINSTANCE) -> HWND {
     let hwnd = CreateWindowExW(
         WS_EX_TOPMOST | WS_EX_TOOLWINDOW,
         cls.as_ptr(),
-        to_wide("学习卡片 · HarperStudy").as_ptr(),
+        to_wide("学习卡片 · StudyPop").as_ptr(),
         WS_POPUP,
         0,
         0,
@@ -975,11 +1007,28 @@ pub unsafe fn init_review_popup(hinst: HINSTANCE) -> HWND {
     hwnd
 }
 
+static CYCLE_OFFSET: AtomicUsize = AtomicUsize::new(0);
+
 /// Show a round of review cards in the bottom-right corner above the taskbar.
 /// - `deck_filters`: empty slice for ALL decks, or a list of selected nested deck paths (parents include children).
-/// - `manual`: if true, shows cards even if none are due yet (or sample cards if selected decks are empty).
-/// - `manual`: if false (scheduled timer), only pops up when due cards exist in `deck_filters`!
-pub unsafe fn trigger_review_popup(batch_size: usize, deck_filters: &[String], manual: bool) -> bool {
+/// - `popup_mode`: `"smart"` (due first, then rotating cycle from selected decks) or `"due_only"` (strict SRS).
+/// - `manual`: if true, always pops up (falling back to selected deck cards or sample cards).
+pub unsafe fn trigger_review_popup(
+    batch_size: usize,
+    deck_filters: &[String],
+    popup_mode: &str,
+    manual: bool,
+) -> bool {
+    // On scheduled ticks, do not clobber an already-visible popup while the user is studying it.
+    if !manual {
+        if let Ok(st) = popup_state().lock() {
+            let cur_hwnd = st.hwnd as HWND;
+            if !cur_hwnd.is_null() && IsWindowVisible(cur_hwnd) != 0 {
+                return false;
+            }
+        }
+    }
+
     let store = load_store();
     let now = now_unix();
     let pool: Vec<VocabCard> = store
@@ -995,44 +1044,58 @@ pub unsafe fn trigger_review_popup(batch_size: usize, deck_filters: &[String], m
         .collect();
     due.sort_by_key(|c| c.due_at);
 
+    let take_n = batch_size.max(1);
     let mut preview_mode = false;
+    let mut practice_cycle = false;
     let selected: Vec<VocabCard> = if !due.is_empty() {
-        due.into_iter().take(batch_size.max(1)).collect()
-    } else if manual {
-        if !pool.is_empty() {
-            let mut all = pool;
-            all.sort_by_key(|c| c.due_at);
-            all.into_iter().take(batch_size.max(1)).collect()
-        } else {
-            preview_mode = true;
-            vec![
-                VocabCard {
-                    kind: "word".to_string(),
-                    text: "abandon".to_string(),
-                    phonetic: "/əˈbændən/".to_string(),
-                    translation: "放弃；抛弃；遗弃".to_string(),
-                    pos_def: "[verb] cease to support or look after".to_string(),
-                    source: "示例卡片".to_string(),
-                    ..Default::default()
-                },
-                VocabCard {
-                    kind: "word".to_string(),
-                    text: "ephemeral".to_string(),
-                    phonetic: "/ɪˈfem.ər.əl/".to_string(),
-                    translation: "短暂的；瞬息的".to_string(),
-                    pos_def: "[adjective] lasting for a very short time".to_string(),
-                    source: "示例卡片".to_string(),
-                    ..Default::default()
-                },
-                VocabCard {
-                    kind: "sentence".to_string(),
-                    text: "I appreciate your prompt response.".to_string(),
-                    translation: "非常感谢您及时的回复。".to_string(),
-                    source: "示例卡片".to_string(),
-                    ..Default::default()
-                },
-            ]
+        due.into_iter().take(take_n).collect()
+    } else if !pool.is_empty() && (manual || popup_mode != "due_only") {
+        // Smart rotating cycle: prioritize least-recently reviewed, then rotate smoothly across rounds
+        practice_cycle = true;
+        let mut all = pool;
+        all.sort_by(|a, b| {
+            a.last_reviewed_at
+                .cmp(&b.last_reviewed_at)
+                .then(a.due_at.cmp(&b.due_at))
+                .then(a.id.cmp(&b.id))
+        });
+        let len = all.len();
+        let count = take_n.min(len);
+        let start = CYCLE_OFFSET.fetch_add(count, Ordering::Relaxed) % len;
+        let mut out = Vec::with_capacity(count);
+        for i in 0..count {
+            out.push(all[(start + i) % len].clone());
         }
+        out
+    } else if manual {
+        preview_mode = true;
+        vec![
+            VocabCard {
+                kind: "word".to_string(),
+                text: "abandon".to_string(),
+                phonetic: "/əˈbændən/".to_string(),
+                translation: "放弃；抛弃；遗弃".to_string(),
+                pos_def: "[verb] cease to support or look after".to_string(),
+                source: "示例卡片".to_string(),
+                ..Default::default()
+            },
+            VocabCard {
+                kind: "word".to_string(),
+                text: "ephemeral".to_string(),
+                phonetic: "/ɪˈfem.ər.əl/".to_string(),
+                translation: "短暂的；瞬息的".to_string(),
+                pos_def: "[adjective] lasting for a very short time".to_string(),
+                source: "示例卡片".to_string(),
+                ..Default::default()
+            },
+            VocabCard {
+                kind: "sentence".to_string(),
+                text: "I appreciate your prompt response.".to_string(),
+                translation: "非常感谢您及时的回复。".to_string(),
+                source: "示例卡片".to_string(),
+                ..Default::default()
+            },
+        ]
     } else {
         return false;
     };
@@ -1045,6 +1108,7 @@ pub unsafe fn trigger_review_popup(batch_size: usize, deck_filters: &[String], m
         st.index = 0;
         st.flipped = false;
         st.preview_mode = preview_mode;
+        st.practice_cycle = practice_cycle;
         st.hover_zone = 0;
         st.hwnd as HWND
     };

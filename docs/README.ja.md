@@ -1,13 +1,13 @@
 <div align="center">
 
-<img src="assets/harper_win_icon.png" alt="HarperWin Icon" width="96" height="96" />
+<img src="assets/harper_win_icon.png" alt="StudyPop Icon" width="96" height="96" />
 
-# HarperWin & HarperStudy
+# StudyPop
 
 **純 Rust 製 Windows 向け軽量ツール：多言語オフライン校正・リアルタイム入力翻訳・自然なニューラル音声・ローカル単語帳スイート**
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-0078D4?style=flat-square&logo=windows)
-![Version](https://img.shields.io/badge/Release-v2.1.0-10B981?style=flat-square)
+![Version](https://img.shields.io/badge/Release-v2.2.0-10B981?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-3B82F6?style=flat-square)
 
 **🌐 言語：**
@@ -34,7 +34,7 @@
   <img src="screenshots/finnish-lang-pack.png" alt="フィンランド語言語パックの追加" width="820" />
 </p>
 
-1. **HarperWin 設定**を開きます（トレイアイコンをダブルクリック、または `Ctrl+Alt+H`）。
+1. **StudyPop 設定**を開きます（トレイアイコンをダブルクリック、または `Ctrl+Alt+H`）。
 2. 下部カード右上の **校正言語** ドロップダウンを開きます。
 3. 英語 ✓ のすぐ下にある **フィンランド語 (`Suomi`)** の横の緑色 **言語パック追加** ボタンをクリックし、Windows の管理者確認（UAC）で **はい** を選択します。
 4. バックグラウンドで `Language.Basic~~~fi-FI~0.0.1.0` が自動インストールされ（約 15〜60 秒）、緑色の **`✓`** が表示されればオフライン校正が使えます！
@@ -45,7 +45,7 @@
 
 ---
 
-## 2. 言語別 Edge 自然ニューラル音声（v2.1.0 新機能）
+## 2. 言語別 Edge 自然ニューラル音声（v2.2.0 新機能）
 
 <p align="center">
   <img src="screenshots/voice-settings.png" alt="音声設定" width="820" />
@@ -59,11 +59,11 @@
 ## 3. 画面プレビュー・ショートカット・ダウンロード
 
 <p align="center">
-  <img src="screenshots/harperwin-settings.png" alt="HarperWin 設定" width="820" />
+  <img src="screenshots/harperwin-settings.png" alt="StudyPop 設定" width="820" />
 </p>
 
 <p align="center">
-  <img src="screenshots/harperstudy-review.png" alt="HarperStudy 単語帳" width="820" />
+  <img src="screenshots/harperstudy-review.png" alt="StudyPop 単語帳" width="820" />
 </p>
 
 | ショートカット | 機能 |
@@ -72,6 +72,6 @@
 | `Ctrl + Alt + T` | 入力翻訳バーを開く（`Enter` で確定入力） |
 | `Ctrl + Alt + G` | 選択テキストを手動校正 |
 | `F2` | 吹き出しの修正案を適用 |
-| `Ctrl + Alt + H` | **HarperWin 設定**を開く |
+| `Ctrl + Alt + H` | **StudyPop 設定**を開く |
 
-**[Releases](https://github.com/Bluck2022/HarperWin/releases)** から **`HarperWin-v2.1.0-win-x64.zip`** をダウンロードして解凍し、`HarperWin.exe` を起動してください。（[MIT ライセンス](../LICENSE)）
+**[Releases](https://github.com/Bluck2022/HarperWin/releases)** から **`StudyPop-v2.2.0-win-x64.zip`** をダウンロードして解凍し、`StudyPop.exe` を起動してください。（[MIT ライセンス](../LICENSE)）

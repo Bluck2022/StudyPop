@@ -6,23 +6,110 @@ use crate::config::{load_config, save_config, save_user_words};
 use crate::vocab::{
     create_deck, deck_matches, deck_matches_any, list_all_decks, load_store, normalize_deck,
 };
+use crate::win_util::get_window_text;
 use crate::{app, post_ui, UiEvent};
 use serde_json::{json, Value};
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::Path;
 use std::process::Command;
-use std::sync::atomic::{AtomicU16, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU16, Ordering};
 use std::thread;
 use std::time::Duration;
+use windows_sys::Win32::Foundation::{BOOL, HWND, LPARAM};
 use windows_sys::Win32::System::ProcessStatus::{GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS};
 use windows_sys::Win32::System::Threading::GetCurrentProcess;
+use windows_sys::Win32::UI::WindowsAndMessaging::{
+    EnumWindows, GetClassNameW, IsIconic, IsWindowVisible, PostMessageW, SetForegroundWindow,
+    ShowWindow, SW_RESTORE, SW_SHOW, WM_CLOSE,
+};
 
 const CONTROL_HTML: &str = include_str!("../web/control_center.html");
 const APP_FAVICON: &[u8] = include_bytes!("../assets/harper_win.ico");
 pub const DEFAULT_CONTROL_PORT: u16 = 18766;
 
 static BOUND_PORT: AtomicU16 = AtomicU16::new(DEFAULT_CONTROL_PORT);
+static SHUTTING_DOWN: AtomicBool = AtomicBool::new(false);
+
+const SETTINGS_WIN_TITLES: &[&str] = &[
+    "StudyPop 设置",
+    "StudyPop Settings",
+    "StudyPop Asetukset",
+    "StudyPop Inställningar",
+    "StudyPop Einstellungen",
+    "StudyPop Paramètres",
+    "StudyPop Ajustes",
+    "StudyPop 設定",
+];
+
+fn is_settings_app_title(title: &str) -> bool {
+    let t = title.trim();
+    SETTINGS_WIN_TITLES.iter().any(|&exact| t == exact)
+}
+
+fn is_browser_app_window(hwnd: HWND) -> bool {
+    unsafe {
+        if IsWindowVisible(hwnd) == 0 {
+            return false;
+        }
+        let mut cls = [0u16; 64];
+        let len = GetClassNameW(hwnd, cls.as_mut_ptr(), cls.len() as i32);
+        if len <= 0 {
+            return false;
+        }
+        let name = String::from_utf16_lossy(&cls[..len as usize]);
+        name == "Chrome_WidgetWin_1"
+    }
+}
+
+unsafe extern "system" fn enum_close_settings_proc(hwnd: HWND, _lparam: LPARAM) -> BOOL {
+    if is_browser_app_window(hwnd) {
+        let title = get_window_text(hwnd);
+        if is_settings_app_title(&title) {
+            PostMessageW(hwnd, WM_CLOSE, 0, 0);
+        }
+    }
+    1
+}
+
+unsafe extern "system" fn enum_focus_settings_proc(hwnd: HWND, lparam: LPARAM) -> BOOL {
+    if is_browser_app_window(hwnd) {
+        let title = get_window_text(hwnd);
+        if is_settings_app_title(&title) {
+            if IsIconic(hwnd) != 0 {
+                ShowWindow(hwnd, SW_RESTORE);
+            } else {
+                ShowWindow(hwnd, SW_SHOW);
+            }
+            SetForegroundWindow(hwnd);
+            if lparam != 0 {
+                *(lparam as *mut bool) = true;
+            }
+            return 0;
+        }
+    }
+    1
+}
+
+/// Immediately close any open HarperWin Settings `--app=` browser window when exiting from tray.
+pub fn close_control_center_window() {
+    SHUTTING_DOWN.store(true, Ordering::SeqCst);
+    unsafe {
+        EnumWindows(Some(enum_close_settings_proc), 0);
+    }
+}
+
+/// If a Settings window is already open (or minimized in taskbar), restore & focus it instead of opening a duplicate.
+fn focus_existing_settings_window() -> bool {
+    let mut found = false;
+    unsafe {
+        EnumWindows(
+            Some(enum_focus_settings_proc),
+            (&mut found as *mut bool) as LPARAM,
+        );
+    }
+    found
+}
 
 pub fn start_control_server() -> u16 {
     let listener = match TcpListener::bind(("127.0.0.1", DEFAULT_CONTROL_PORT))
@@ -46,6 +133,9 @@ pub fn start_control_server() -> u16 {
 }
 
 pub fn open_control_center_window() {
+    if focus_existing_settings_window() {
+        return;
+    }
     let port = BOUND_PORT.load(Ordering::Relaxed);
     open_control_center_port(port);
 }
@@ -117,12 +207,16 @@ fn current_memory_mb() -> f64 {
 }
 
 fn build_state_json() -> Value {
+    if SHUTTING_DOWN.load(Ordering::SeqCst) {
+        return json!({ "ok": false, "shutdown": true });
+    }
     let a = app();
     // Sync popup_decks, ui_lang, tts_voices & tts_rate from disk config.json so edits made in HarperStudy reflect live!
     let disk_cfg = load_config();
     let cfg = if let Ok(mut c) = a.config.lock() {
         c.popup_decks = disk_cfg.popup_decks;
         c.popup_deck = disk_cfg.popup_deck;
+        c.popup_mode = disk_cfg.popup_mode;
         c.ui_lang = disk_cfg.ui_lang;
         c.tts_voices = disk_cfg.tts_voices;
         c.tts_rate = disk_cfg.tts_rate;
@@ -293,15 +387,22 @@ fn handle_client(mut stream: TcpStream) {
                     need_timer_reset = true;
                 }
                 if let Some(mins) = v.get("popup_interval_minutes").and_then(|x| x.as_f64()) {
-                    if mins.is_finite() && (0.1..=1440.0).contains(&mins) {
+                    if mins.is_finite() && mins >= 1.0 {
                         cfg.popup_interval_minutes = mins;
                         need_timer_reset = true;
                     }
                 }
                 if let Some(cnt) = v.get("popup_batch_size").and_then(|x| x.as_u64()) {
-                    if (1..=100).contains(&cnt) {
+                    if cnt >= 1 {
                         cfg.popup_batch_size = cnt as usize;
                     }
+                }
+                if let Some(pm) = v.get("popup_mode").and_then(|x| x.as_str()) {
+                    cfg.popup_mode = if pm == "due_only" {
+                        "due_only".to_string()
+                    } else {
+                        "smart".to_string()
+                    };
                 }
                 if let Some(arr) = v.get("popup_decks").and_then(|x| x.as_array()) {
                     let mut clean = Vec::new();

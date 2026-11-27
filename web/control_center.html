@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>HarperWin 设置</title>
+<title>StudyPop 设置</title>
 <link rel="icon" type="image/x-icon" href="/favicon.ico" />
 <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
 <style>
@@ -1056,8 +1056,8 @@ body.dark .seg-btn:hover {
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <div class="brand-logo"><img src="/favicon.ico" alt="HarperWin" style="width:100%;height:100%;object-fit:cover;border-radius:10px;display:block;" /></div>
-      <span class="brand-title" data-i18n="appTitle">HarperWin 设置</span>
+      <div class="brand-logo"><img src="/favicon.ico" alt="StudyPop" style="width:100%;height:100%;object-fit:cover;border-radius:10px;display:block;" /></div>
+      <span class="brand-title" data-i18n="appTitle">StudyPop 设置</span>
     </div>
     <div class="hk-bar">
       <span class="hk-pill accent" id="topHkLookup">Alt+Q 划词</span>
@@ -1110,7 +1110,7 @@ body.dark .seg-btn:hover {
       <button class="action-tile" id="btnOpenStudy">
         <span class="tile-left">
           <span class="tile-ico">📚</span>
-          <span class="tile-name" data-i18n="tileStudy">HarperStudy 单词本</span>
+          <span class="tile-name" data-i18n="tileStudy">StudyPop 单词本</span>
         </span>
         <span class="tag-pill emerald" id="dueTileBadge">单词本</span>
       </button>
@@ -1130,7 +1130,10 @@ body.dark .seg-btn:hover {
       <div class="card-title-wrap">
         <span class="card-accent"></span>
         <span class="card-title" data-i18n="card2Title">定时右下角闪卡复习引擎</span>
-        <span class="tag-pill blue" data-i18n="localSrs">本地独立记忆调度</span>
+        <div class="dialect-group" id="popupModeGroup" style="padding:3px;">
+          <button class="dialect-btn active" data-pmode="smart" type="button" data-i18n="pmSmart" title="优先弹出到期卡片，刷完后按定时轮播巩固所选卡片组">🔁 智能循环</button>
+          <button class="dialect-btn" data-pmode="due_only" type="button" data-i18n="pmDueOnly" title="严格按记忆曲线，仅当有待复习卡片时弹出">📅 仅到期</button>
+        </div>
       </div>
       <label class="toggle-label">
         <span data-i18n="popupToggle">定时右下角弹出复习</span>
@@ -1143,15 +1146,12 @@ body.dark .seg-btn:hover {
 
     <div class="stepper-grid">
       <div class="stepper-box">
-        <div>
-          <div class="stepper-title" data-i18n="intervalTitle">弹出间隔频率</div>
-          <div class="stepper-sub" data-i18n="intervalSub">支持 0.1 ~ 1440 分钟自定义</div>
-        </div>
+        <div class="stepper-title" data-i18n="intervalTitle">弹出间隔频率</div>
         <div class="stepper-ctrl">
           <span class="unit-txt" data-i18n="every">每隔</span>
           <div class="stepper-pill">
             <button class="step-btn" type="button" id="minMinus">−</button>
-            <input class="step-input" id="inpPopupMin" type="text" value="30" />
+            <input class="step-input" id="inpPopupMin" type="text" value="1" />
             <button class="step-btn" type="button" id="minPlus">+</button>
           </div>
           <span class="unit-txt" data-i18n="mins">分钟</span>
@@ -1159,10 +1159,7 @@ body.dark .seg-btn:hover {
       </div>
 
       <div class="stepper-box">
-        <div>
-          <div class="stepper-title" data-i18n="batchTitle">单次闪卡数量</div>
-          <div class="stepper-sub" data-i18n="batchSub">支持 1 ~ 100 张自由设定</div>
-        </div>
+        <div class="stepper-title" data-i18n="batchTitle">单次闪卡数量</div>
         <div class="stepper-ctrl">
           <span class="unit-txt" data-i18n="each">每次</span>
           <div class="stepper-pill">
@@ -1190,7 +1187,7 @@ body.dark .seg-btn:hover {
       <div class="btn-group">
         <button class="btn" id="btnOpenVoice" type="button" data-i18n="voiceSettings">🎙 发音声音</button>
         <button class="btn" id="btnPopupNow" type="button" data-i18n="btnPopupNow">✨ 立即弹出一轮卡片预览</button>
-        <button class="btn btn-primary" id="btnPopupApply" type="button" data-i18n="btnPopupApply">应用定时配置</button>
+        <button class="btn" id="btnPopupApply" type="button" data-i18n="btnPopupApply">应用定时配置</button>
       </div>
     </div>
   </section>
@@ -1298,7 +1295,7 @@ body.dark .seg-btn:hover {
     </div>
     <div class="field">
       <label>输入专有名词或技术缩写（多个单词用空格或换行分隔，加入后不再误报拼写错误）</label>
-      <textarea id="inpWords" rows="4" placeholder="例如：HarperWin Obsidian DeepSeek Rustacean"></textarea>
+      <textarea id="inpWords" rows="4" placeholder="例如：StudyPop Obsidian DeepSeek Rustacean"></textarea>
     </div>
     <div class="btn-group" style="justify-content:flex-end;">
       <button class="btn btn-ghost" type="button" onclick="closeModal('wordsModal')">取消</button>
@@ -1315,7 +1312,7 @@ body.dark .seg-btn:hover {
       <button class="icon-btn" type="button" onclick="closeModal('voiceModal')">✕</button>
     </div>
     <div style="font-size:12px;color:var(--text-muted);line-height:1.5;">
-      默认自动为每种语言优选 Microsoft Edge <b>Online (Natural)</b> 自然语音，并实时同步到 HarperStudy 单词本；你也可以按语言分别挑选喜欢的发音人并点击试听。
+      默认自动为每种语言优选 Microsoft Edge <b>Online (Natural)</b> 自然语音，并实时同步到 StudyPop 单词本；你也可以按语言分别挑选喜欢的发音人并点击试听。
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:10px;background:var(--surface-low);border:1px solid var(--border-soft);">
       <span style="font-size:13px;font-weight:600;">朗读语速</span>
@@ -1350,10 +1347,11 @@ let state = {
 
 const I18N = {
   zh: {
-    appTitle: "HarperWin 设置", hkLookup: "划词", hkTr: "Ctrl+Alt+T 翻译", hkFix: "Ctrl+Alt+G 纠错", hkAccept: "F2 采纳",
-    card1Title: "快捷启动与多语种联动", autoStart: "开机启动", tileTr: "输入翻译悬浮条", tileStudy: "HarperStudy 单词本", tileApi: "翻译 / 大模型 API", btnCfg: "配置",
+    appTitle: "StudyPop 设置", hkLookup: "划词", hkTr: "Ctrl+Alt+T 翻译", hkFix: "Ctrl+Alt+G 纠错", hkAccept: "F2 采纳",
+    card1Title: "快捷启动与多语种联动", autoStart: "开机启动", tileTr: "输入翻译悬浮条", tileStudy: "StudyPop 单词本", tileApi: "翻译 / 大模型 API", btnCfg: "配置",
     provFree: "翻译引擎：免费极速 Keep-Alive", provLlm: "翻译引擎：LLM",
     card2Title: "定时右下角闪卡复习引擎", localSrs: "本地独立记忆调度", popupToggle: "定时右下角弹出复习",
+    pmSmart: "🔁 智能循环", pmDueOnly: "📅 仅到期", pmSmartHint: "到点自动轮播巩固", pmDueHint: "已学完，到期再弹",
     intervalTitle: "弹出间隔频率", intervalSub: "支持 0.1 ~ 1440 分钟自定义", every: "每隔", mins: "分钟",
     batchTitle: "单次闪卡数量", batchSub: "支持 1 ~ 100 张自由设定", each: "每次", cardsUnit: "张",
     popupDeckLbl: "📂 弹出学习卡片组：", btnChooseDecks: "📂 选择卡片组 ▾", allDecks: "全部卡片组", onlyDueDecks: "仅选有待复习", dueShort: "待复习", totalShort: "共", cardsWord: "张",
@@ -1364,10 +1362,11 @@ const I18N = {
     dialectLbl: "英语方言：", autoSelLbl: "Ctrl+Alt+G 未选中时自动全选", btnAddWords: "➕ 添加白名单单词"
   },
   en: {
-    appTitle: "HarperWin Settings", hkLookup: "Lookup", hkTr: "Ctrl+Alt+T Translate", hkFix: "Ctrl+Alt+G Fix", hkAccept: "F2 Accept",
-    card1Title: "Quick Launch & Translation", autoStart: "Launch at Startup", tileTr: "Translate HUD", tileStudy: "HarperStudy Vocab", tileApi: "Translate / LLM API", btnCfg: "Setup",
+    appTitle: "StudyPop Settings", hkLookup: "Lookup", hkTr: "Ctrl+Alt+T Translate", hkFix: "Ctrl+Alt+G Fix", hkAccept: "F2 Accept",
+    card1Title: "Quick Launch & Translation", autoStart: "Launch at Startup", tileTr: "Translate HUD", tileStudy: "StudyPop Vocab", tileApi: "Translate / LLM API", btnCfg: "Setup",
     provFree: "Engine: Free Keep-Alive", provLlm: "Engine: LLM",
     card2Title: "Scheduled Flashcard Popup", localSrs: "Local SRS Engine", popupToggle: "Enable Timed Popup",
+    pmSmart: "🔁 Smart Cycle", pmDueOnly: "📅 Due Only", pmSmartHint: "auto-cycles selected decks", pmDueHint: "all done, waits until due",
     intervalTitle: "Popup Interval", intervalSub: "Custom 0.1 ~ 1440 minutes", every: "Every", mins: "min",
     batchTitle: "Cards per Popup", batchSub: "Custom 1 ~ 100 cards", each: "Show", cardsUnit: "cards",
     popupDeckLbl: "📂 Popup Study Decks:", btnChooseDecks: "📂 Select Decks ▾", allDecks: "All Decks", onlyDueDecks: "Due Only", dueShort: "due", totalShort: "total", cardsWord: "",
@@ -1378,8 +1377,8 @@ const I18N = {
     dialectLbl: "English Dialect:", autoSelLbl: "Auto select-all on Ctrl+Alt+G", btnAddWords: "➕ Custom Dictionary"
   },
   fi: {
-    appTitle: "HarperWin Asetukset", hkLookup: "Haku", hkTr: "Ctrl+Alt+T Käännä", hkFix: "Ctrl+Alt+G Korjaa", hkAccept: "F2 Hyväksy",
-    card1Title: "Pikakäynnistys ja kielet", autoStart: "Käynnistä kirjautuessa", tileTr: "Käännöspalkki", tileStudy: "HarperStudy Sanasto", tileApi: "Käännös / LLM API", btnCfg: "Asetukset",
+    appTitle: "StudyPop Asetukset", hkLookup: "Haku", hkTr: "Ctrl+Alt+T Käännä", hkFix: "Ctrl+Alt+G Korjaa", hkAccept: "F2 Hyväksy",
+    card1Title: "Pikakäynnistys ja kielet", autoStart: "Käynnistä kirjautuessa", tileTr: "Käännöspalkki", tileStudy: "StudyPop Sanasto", tileApi: "Käännös / LLM API", btnCfg: "Asetukset",
     provFree: "Moottori: Ilmainen", provLlm: "Moottori: LLM",
     card2Title: "Ajastettu korttikertaus", localSrs: "Paikallinen SRS", popupToggle: "Ota ajastettu ponnahdus käyttöön",
     intervalTitle: "Ponnahdusväli", intervalSub: "0.1 ~ 1440 minuuttia", every: "Joka", mins: "min",
@@ -1392,8 +1391,8 @@ const I18N = {
     dialectLbl: "Englannin murre:", autoSelLbl: "Valitse kaikki Ctrl+Alt+G:llä", btnAddWords: "➕ Oma sanakirja"
   },
   sv: {
-    appTitle: "HarperWin Inställningar", hkLookup: "Slå upp", hkTr: "Ctrl+Alt+T Översätt", hkFix: "Ctrl+Alt+G Rätta", hkAccept: "F2 Godkänn",
-    card1Title: "Snabbstart & Språk", autoStart: "Starta med Windows", tileTr: "Översättningsfält", tileStudy: "HarperStudy Ordlista", tileApi: "Översättning / LLM API", btnCfg: "Ställ in",
+    appTitle: "StudyPop Inställningar", hkLookup: "Slå upp", hkTr: "Ctrl+Alt+T Översätt", hkFix: "Ctrl+Alt+G Rätta", hkAccept: "F2 Godkänn",
+    card1Title: "Snabbstart & Språk", autoStart: "Starta med Windows", tileTr: "Översättningsfält", tileStudy: "StudyPop Ordlista", tileApi: "Översättning / LLM API", btnCfg: "Ställ in",
     provFree: "Motor: Gratis", provLlm: "Motor: LLM",
     card2Title: "Schemalagd kortrepetition", localSrs: "Lokal SRS", popupToggle: "Aktivera popup-repetition",
     intervalTitle: "Intervall", intervalSub: "0.1 ~ 1440 minuter", every: "Var", mins: "min",
@@ -1406,8 +1405,8 @@ const I18N = {
     dialectLbl: "Engelsk dialekt:", autoSelLbl: "Markera allt vid Ctrl+Alt+G", btnAddWords: "➕ Egen ordlista"
   },
   de: {
-    appTitle: "HarperWin Einstellungen", hkLookup: "Nachschlagen", hkTr: "Ctrl+Alt+T Übersetzen", hkFix: "Ctrl+Alt+G Prüfen", hkAccept: "F2 Übernehmen",
-    card1Title: "Schnellstart & Sprachen", autoStart: "Mit Windows starten", tileTr: "Übersetzungsleiste", tileStudy: "HarperStudy Vokabeln", tileApi: "Übersetzung / LLM API", btnCfg: "Setup",
+    appTitle: "StudyPop Einstellungen", hkLookup: "Nachschlagen", hkTr: "Ctrl+Alt+T Übersetzen", hkFix: "Ctrl+Alt+G Prüfen", hkAccept: "F2 Übernehmen",
+    card1Title: "Schnellstart & Sprachen", autoStart: "Mit Windows starten", tileTr: "Übersetzungsleiste", tileStudy: "StudyPop Vokabeln", tileApi: "Übersetzung / LLM API", btnCfg: "Setup",
     provFree: "Engine: Kostenlos", provLlm: "Engine: LLM",
     card2Title: "Zeitgesteuerte Lernkarten", localSrs: "Lokales SRS", popupToggle: "Popup-Wiederholung aktivieren",
     intervalTitle: "Intervall", intervalSub: "0.1 ~ 1440 Minuten", every: "Alle", mins: "Min.",
@@ -1420,8 +1419,8 @@ const I18N = {
     dialectLbl: "Englischer Dialekt:", autoSelLbl: "Alles markieren bei Ctrl+Alt+G", btnAddWords: "➕ Eigenes Wörterbuch"
   },
   fr: {
-    appTitle: "HarperWin Paramètres", hkLookup: "Chercher", hkTr: "Ctrl+Alt+T Traduire", hkFix: "Ctrl+Alt+G Corriger", hkAccept: "F2 Accepter",
-    card1Title: "Accès rapide & Langues", autoStart: "Démarrer avec Windows", tileTr: "Barre de traduction", tileStudy: "Vocabulaire HarperStudy", tileApi: "API Traduction / LLM", btnCfg: "Config",
+    appTitle: "StudyPop Paramètres", hkLookup: "Chercher", hkTr: "Ctrl+Alt+T Traduire", hkFix: "Ctrl+Alt+G Corriger", hkAccept: "F2 Accepter",
+    card1Title: "Accès rapide & Langues", autoStart: "Démarrer avec Windows", tileTr: "Barre de traduction", tileStudy: "Vocabulaire StudyPop", tileApi: "API Traduction / LLM", btnCfg: "Config",
     provFree: "Moteur : Gratuit", provLlm: "Moteur : LLM",
     card2Title: "Rappel par cartes mémoire", localSrs: "SRS local", popupToggle: "Activer les rappels",
     intervalTitle: "Intervalle", intervalSub: "0.1 ~ 1440 minutes", every: "Toutes les", mins: "min",
@@ -1434,8 +1433,8 @@ const I18N = {
     dialectLbl: "Dialecte anglais :", autoSelLbl: "Tout sélectionner sur Ctrl+Alt+G", btnAddWords: "➕ Dictionnaire perso"
   },
   es: {
-    appTitle: "HarperWin Ajustes", hkLookup: "Buscar", hkTr: "Ctrl+Alt+T Traducir", hkFix: "Ctrl+Alt+G Corregir", hkAccept: "F2 Aceptar",
-    card1Title: "Inicio rápido e idiomas", autoStart: "Iniciar con Windows", tileTr: "Barra de traducción", tileStudy: "Vocabulario HarperStudy", tileApi: "API Traducción / LLM", btnCfg: "Ajustes",
+    appTitle: "StudyPop Ajustes", hkLookup: "Buscar", hkTr: "Ctrl+Alt+T Traducir", hkFix: "Ctrl+Alt+G Corregir", hkAccept: "F2 Aceptar",
+    card1Title: "Inicio rápido e idiomas", autoStart: "Iniciar con Windows", tileTr: "Barra de traducción", tileStudy: "Vocabulario StudyPop", tileApi: "API Traducción / LLM", btnCfg: "Ajustes",
     provFree: "Motor: Gratuito", provLlm: "Motor: LLM",
     card2Title: "Tarjetas programadas", localSrs: "SRS local", popupToggle: "Activar ventana programada",
     intervalTitle: "Intervalo", intervalSub: "0.1 ~ 1440 minutos", every: "Cada", mins: "min",
@@ -1448,8 +1447,8 @@ const I18N = {
     dialectLbl: "Dialecto inglés:", autoSelLbl: "Seleccionar todo con Ctrl+Alt+G", btnAddWords: "➕ Diccionario propio"
   },
   ja: {
-    appTitle: "HarperWin 設定", hkLookup: "検索", hkTr: "Ctrl+Alt+T 翻訳", hkFix: "Ctrl+Alt+G 校正", hkAccept: "F2 適用",
-    card1Title: "クイック起動・多言語連携", autoStart: "スタートアップ起動", tileTr: "入力翻訳バー", tileStudy: "HarperStudy 単語帳", tileApi: "翻訳 / LLM API", btnCfg: "設定",
+    appTitle: "StudyPop 設定", hkLookup: "検索", hkTr: "Ctrl+Alt+T 翻訳", hkFix: "Ctrl+Alt+G 校正", hkAccept: "F2 適用",
+    card1Title: "クイック起動・多言語連携", autoStart: "スタートアップ起動", tileTr: "入力翻訳バー", tileStudy: "StudyPop 単語帳", tileApi: "翻訳 / LLM API", btnCfg: "設定",
     provFree: "エンジン: 無料高速", provLlm: "エンジン: LLM",
     card2Title: "定時フラッシュカード復習", localSrs: "ローカルSRS", popupToggle: "定時ポップアップを有効化",
     intervalTitle: "表示間隔", intervalSub: "0.1 ~ 1440 分で指定", every: "毎", mins: "分",
@@ -1533,7 +1532,7 @@ async function api(path, method = "GET", body = null) {
 
 function fmtMin(v) {
   const n = Number(v);
-  if (!isFinite(n)) return "30";
+  if (!isFinite(n)) return "1";
   return Math.abs(n - Math.round(n)) < 1e-6 ? String(Math.round(n)) : n.toFixed(1);
 }
 
@@ -1563,8 +1562,15 @@ function renderState(data) {
   const pTotal = data.popup_total_cards ?? total;
   document.getElementById("dueTileBadge").textContent =
     due > 0 ? `${due} ${t("dueShort")}` : `${t("totalShort")} ${total} ${t("cardsWord")}`.trim();
-  document.getElementById("vocabSummary").textContent =
-    `${pDue} ${t("dueShort")} / ${t("totalShort")} ${pTotal} ${t("cardsWord")}`.trim();
+  const pMode = c.popup_mode === "due_only" ? "due_only" : "smart";
+  document.querySelectorAll("#popupModeGroup .dialect-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.pmode === pMode);
+  });
+  let sumText = `${pDue} ${t("dueShort")} / ${t("totalShort")} ${pTotal} ${t("cardsWord")}`.trim();
+  if (pDue === 0 && pTotal > 0) {
+    sumText += ` · ${pMode === "due_only" ? t("pmDueHint") : t("pmSmartHint")}`;
+  }
+  document.getElementById("vocabSummary").textContent = sumText;
 
   // Populate nested deck selectors (multi-select popup folder tree + default save deck)
   const decks = data.decks || ["默认卡片组"];
@@ -1592,8 +1598,11 @@ function renderState(data) {
   selSave.value = c.default_save_deck && decks.includes(c.default_save_deck) ? c.default_save_deck : "默认卡片组";
 
   document.getElementById("chkPopupEnabled").checked = !!c.popup_enabled;
-  document.getElementById("inpPopupMin").value = fmtMin(c.popup_interval_minutes ?? 30);
-  document.getElementById("inpPopupCnt").value = String(c.popup_batch_size ?? 5);
+  if (!state.popupDirty) {
+    document.getElementById("inpPopupMin").value = fmtMin(c.popup_interval_minutes ?? 1);
+    document.getElementById("inpPopupCnt").value = String(c.popup_batch_size ?? 5);
+  }
+  syncPopupDirtyState();
 
   document.querySelectorAll("#modeSegment .seg-btn").forEach(b => {
     b.classList.toggle("active", b.dataset.mode === (c.auto_mode || "bubble"));
@@ -1623,12 +1632,24 @@ function renderState(data) {
   document.getElementById("inpModel").value = c.llm_model || "deepseek-chat";
 }
 
+let stateFailCount = 0;
 async function refreshState() {
   try {
     const data = await api("/api/state");
+    if (data && data.shutdown) {
+      window.close();
+      return;
+    }
+    stateFailCount = 0;
     renderState(data);
   } catch (e) {
-    console.error(e);
+    stateFailCount += 1;
+    // If HarperWin tray backend has exited, auto-close this Settings window too
+    if (stateFailCount >= 2) {
+      window.close();
+      return;
+    }
+    setTimeout(refreshState, 500);
   }
 }
 
@@ -1784,7 +1805,7 @@ document.getElementById("btnOpenTr").addEventListener("click", async () => {
 });
 document.getElementById("btnOpenStudy").addEventListener("click", async () => {
   await api("/api/action/open-study", "POST", {});
-  showToast("正在打开 HarperStudy 单词本…");
+  showToast("正在打开 StudyPop 单词本…");
 });
 document.getElementById("btnOpenApi").addEventListener("click", () => openModal("apiModal"));
 
@@ -1796,6 +1817,18 @@ document.getElementById("chkAutoStart").addEventListener("change", (e) => {
 });
 
 // Card 2 scheduled popup controls
+document.querySelectorAll("#popupModeGroup .dialect-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const pm = btn.dataset.pmode;
+    saveConfigPatch(
+      { popup_mode: pm },
+      pm === "due_only"
+        ? "已切换为「仅到期才弹」（严格记忆曲线）"
+        : "已切换为「智能循环弹出」（优先到期，刷完自动轮播巩固）"
+    );
+  });
+});
+
 document.getElementById("chkPopupEnabled").addEventListener("change", (e) => {
   saveConfigPatch(
     { popup_enabled: e.target.checked },
@@ -1803,44 +1836,73 @@ document.getElementById("chkPopupEnabled").addEventListener("change", (e) => {
   );
 });
 
+function syncPopupDirtyState() {
+  const c = state.config || {};
+  const savedMin = Number(c.popup_interval_minutes ?? 1);
+  const savedCnt = Number(c.popup_batch_size ?? 5);
+  const curMin = parseFloat(document.getElementById("inpPopupMin").value);
+  const curCnt = parseInt(document.getElementById("inpPopupCnt").value, 10);
+  const dirty =
+    !isFinite(curMin) ||
+    !Number.isInteger(curCnt) ||
+    Math.abs(curMin - savedMin) > 1e-4 ||
+    curCnt !== savedCnt;
+  state.popupDirty = dirty;
+  const btn = document.getElementById("btnPopupApply");
+  if (btn) btn.classList.toggle("btn-primary", dirty);
+}
+
+document.getElementById("inpPopupMin").addEventListener("input", syncPopupDirtyState);
+document.getElementById("inpPopupCnt").addEventListener("input", syncPopupDirtyState);
+
 document.getElementById("minMinus").addEventListener("click", () => {
   const el = document.getElementById("inpPopupMin");
-  let v = parseFloat(el.value) || 30;
-  v = v <= 1 ? Math.max(0.1, +(v - 0.5).toFixed(1)) : Math.max(1, Math.round(v - 5));
+  let v = parseFloat(el.value);
+  if (!isFinite(v)) v = 1;
+  if (v <= 10) v = Math.max(1, Math.round(v - 1));
+  else v = Math.max(10, Math.round(v - 5));
   el.value = fmtMin(v);
+  syncPopupDirtyState();
 });
 document.getElementById("minPlus").addEventListener("click", () => {
   const el = document.getElementById("inpPopupMin");
-  let v = parseFloat(el.value) || 30;
-  v = v < 1 ? 1 : Math.min(1440, Math.round(v + 5));
+  let v = parseFloat(el.value);
+  if (!isFinite(v) || v < 1) v = 1;
+  else if (v < 10) v = Math.round(v + 1);
+  else v = Math.round(v + 5);
   el.value = fmtMin(v);
+  syncPopupDirtyState();
 });
 document.getElementById("cntMinus").addEventListener("click", () => {
   const el = document.getElementById("inpPopupCnt");
   const v = Math.max(1, (parseInt(el.value, 10) || 5) - 1);
   el.value = String(v);
+  syncPopupDirtyState();
 });
 document.getElementById("cntPlus").addEventListener("click", () => {
   const el = document.getElementById("inpPopupCnt");
-  const v = Math.min(100, (parseInt(el.value, 10) || 5) + 1);
+  const v = Math.max(1, (parseInt(el.value, 10) || 5) + 1);
   el.value = String(v);
+  syncPopupDirtyState();
 });
 
 async function applyPopupSettings(andLaunch) {
   const mins = parseFloat(document.getElementById("inpPopupMin").value);
   const cnt = parseInt(document.getElementById("inpPopupCnt").value, 10);
-  if (!isFinite(mins) || mins < 0.1 || mins > 1440) {
-    showToast("请输入 0.1 ~ 1440 之间的分钟数");
+  if (!isFinite(mins) || mins < 1) {
+    showToast("请输入大于等于 1 的分钟数");
     return;
   }
-  if (!Number.isInteger(cnt) || cnt < 1 || cnt > 100) {
-    showToast("请输入 1 ~ 100 之间的卡片张数");
+  if (!Number.isInteger(cnt) || cnt < 1) {
+    showToast("请输入大于等于 1 的整数张数");
     return;
   }
+  state.popupDirty = false;
   await saveConfigPatch(
     { popup_interval_minutes: mins, popup_batch_size: cnt },
     andLaunch ? null : `定时配置已生效：每 ${fmtMin(mins)} 分钟弹出 ${cnt} 张`
   );
+  syncPopupDirtyState();
   if (andLaunch) {
     await api("/api/action/popup-now", "POST", {});
     showToast("已在桌面右下角弹出一轮复习卡片");

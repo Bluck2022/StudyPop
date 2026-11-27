@@ -190,8 +190,12 @@ pub fn vk_to_ascii_char(vk_code: u32, scan_code: u32, fg_hwnd: HWND) -> Option<c
         );
         if ret == 1 {
             let code = buf[0];
-            if (32..=126).contains(&code) {
-                return char::from_u32(code as u32);
+            if code >= 32 && code != 127 {
+                if let Some(ch) = char::from_u32(code as u32) {
+                    if !ch.is_control() {
+                        return Some(ch);
+                    }
+                }
             }
         }
         None

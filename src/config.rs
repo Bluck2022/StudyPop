@@ -27,6 +27,7 @@ pub struct AppConfig {
     pub popup_batch_size: usize,
     pub popup_deck: String,        // Legacy single deck ("ALL" or path)
     pub popup_decks: Vec<String>,  // Multi-select decks (empty = ALL decks)
+    pub popup_mode: String,        // "smart" (due first, then cycle practice) | "due_only" (strict SRS)
     pub tts_voices: BTreeMap<String, String>, // Per-language preferred voice name (empty = auto Edge Natural)
     pub tts_rate: f64,             // Speech rate (0.6 ~ 1.5, default 0.95)
 }
@@ -70,10 +71,11 @@ impl Default for AppConfig {
             lookup_hotkey: "Alt+Q".to_string(),
             default_save_deck: "默认卡片组".to_string(),
             popup_enabled: true,
-            popup_interval_minutes: 30.0,
+            popup_interval_minutes: 1.0,
             popup_batch_size: 5,
             popup_deck: "ALL".to_string(),
             popup_decks: Vec::new(),
+            popup_mode: "smart".to_string(),
             tts_voices: BTreeMap::new(),
             tts_rate: 0.95,
         }
@@ -288,7 +290,7 @@ const KEY_READ: u32 = 0x20019;
 const KEY_SET_VALUE: u32 = 0x0002;
 const REG_SZ: u32 = 1;
 const RUN_SUBKEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
-const RUN_VALUE_NAME: &str = "HarperWin";
+const RUN_VALUE_NAME: &str = "StudyPop";
 
 pub fn is_auto_start_enabled() -> bool {
     use std::ffi::c_void;

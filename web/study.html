@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>HarperStudy 单词本</title>
+<title>StudyPop 单词本</title>
 <link rel="icon" type="image/x-icon" href="/favicon.ico" />
 <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
 <style>
@@ -409,9 +409,9 @@
     <div class="topbar-inner">
       <div class="brand-group">
         <div class="brand">
-          <div class="logo">H</div>
-          <span>HarperStudy</span>
-          <span class="ver-pill mono">v2.0</span>
+          <div class="logo">S</div>
+          <span>StudyPop</span>
+          <span class="ver-pill mono">v2.2</span>
         </div>
         <nav class="nav-pill">
           <button id="tab-review" class="active" onclick="switchTab('review')">
@@ -581,7 +581,7 @@
     </section>
 
     <footer class="page-foot mono">
-      <span>HarperStudy 独立间隔重复记忆系统 · Pure Rust Local Engine</span>
+      <span>StudyPop 独立间隔重复记忆系统 · Pure Rust Local Engine</span>
       <span id="foot-summary">0 Cards · 100% Local</span>
     </footer>
   </main>
@@ -662,7 +662,7 @@ let currentTab = 'review';
 
 const HS_I18N = {
   zh: {
-    pageTitle: 'HarperStudy 单词本', addCard: '+ 添加词条', tabReview: '闪卡复习', tabRecall: '拼写与完形回忆', tabLibrary: '单词与句子本',
+    pageTitle: 'StudyPop 单词本', addCard: '+ 添加词条', tabReview: '闪卡复习', tabRecall: '拼写与完形回忆', tabLibrary: '单词与句子本',
     kpiDue: '🕒 今日待复习', kpiWords: '📖 单词本', kpiCap: '总容量', kpiWordsSub: '收录核心词汇',
     kpiSents: '❝ 句子本', kpiCtx: '语境库', kpiSentsSub: '语境沉浸例句', kpiMastered: '✓ 已掌握', kpiMasteredSub: '稳固记忆 (≥21天)',
     hmTitle: '12周记忆与复习热力', manageDecks: '📂 管理卡片组', allDecks: '全部卡片组',
@@ -670,7 +670,7 @@ const HS_I18N = {
     kbdHint: '按空格翻转 · 1-4 评级 · R 朗读', r1: '重来', r2: '困难', r3: '良好', r4: '简单', speak: '🔊 朗读', voiceSettings: '🎙 发音'
   },
   en: {
-    pageTitle: 'HarperStudy Vocabulary', addCard: '+ Add Card', tabReview: 'Flashcards', tabRecall: 'Spelling & Cloze', tabLibrary: 'Library',
+    pageTitle: 'StudyPop Vocabulary', addCard: '+ Add Card', tabReview: 'Flashcards', tabRecall: 'Spelling & Cloze', tabLibrary: 'Library',
     kpiDue: '🕒 Due Today', kpiWords: '📖 Words', kpiCap: 'Total', kpiWordsSub: 'Core vocabulary',
     kpiSents: '❝ Sentences', kpiCtx: 'Context', kpiSentsSub: 'Example sentences', kpiMastered: '✓ Mastered', kpiMasteredSub: 'Long-term (≥21d)',
     hmTitle: '12-Week Review Heatmap', manageDecks: '📂 Manage Decks', allDecks: 'All Decks',
@@ -678,7 +678,7 @@ const HS_I18N = {
     kbdHint: 'Space flip · 1-4 rate · R speak', r1: 'Again', r2: 'Hard', r3: 'Good', r4: 'Easy', speak: '🔊 Speak', voiceSettings: '🎙 Voices'
   },
   fi: {
-    pageTitle: 'HarperStudy Sanasto', addCard: '+ Lisää kortti', tabReview: 'Kertaus', tabRecall: 'Kirjoitus & Aukko', tabLibrary: 'Sanakirja',
+    pageTitle: 'StudyPop Sanasto', addCard: '+ Lisää kortti', tabReview: 'Kertaus', tabRecall: 'Kirjoitus & Aukko', tabLibrary: 'Sanakirja',
     kpiDue: '🕒 Tänään', kpiWords: '📖 Sanat', kpiCap: 'Yht.', kpiWordsSub: 'Keskeiset sanat',
     kpiSents: '❝ Lauseet', kpiCtx: 'Konteksti', kpiSentsSub: 'Esimerkkilauseet', kpiMastered: '✓ Hallittu', kpiMasteredSub: 'Pitkä muisti (≥21pv)',
     hmTitle: '12 viikon aktiivisuus', manageDecks: '📂 Hallitse pakkoja', allDecks: 'Kaikki pakat',
@@ -686,7 +686,7 @@ const HS_I18N = {
     kbdHint: 'Välilyönti käännä · 1-4 arvioi · R puhu', r1: 'Uudelleen', r2: 'Vaikea', r3: 'Hyvä', r4: 'Helppo', speak: '🔊 Puhu', voiceSettings: '🎙 Äänet'
   },
   sv: {
-    pageTitle: 'HarperStudy Ordlista', addCard: '+ Lägg till', tabReview: 'Flashcards', tabRecall: 'Stavning & Lucktext', tabLibrary: 'Bibliotek',
+    pageTitle: 'StudyPop Ordlista', addCard: '+ Lägg till', tabReview: 'Flashcards', tabRecall: 'Stavning & Lucktext', tabLibrary: 'Bibliotek',
     kpiDue: '🕒 Att repetera', kpiWords: '📖 Ord', kpiCap: 'Totalt', kpiWordsSub: 'Viktiga ord',
     kpiSents: '❝ Meningar', kpiCtx: 'Kontext', kpiSentsSub: 'Exempelmeningar', kpiMastered: '✓ Bemästrad', kpiMasteredSub: 'Långtidsminne (≥21d)',
     hmTitle: '12 veckors aktivitet', manageDecks: '📂 Hantera lekar', allDecks: 'Alla kortlekar',
@@ -694,7 +694,7 @@ const HS_I18N = {
     kbdHint: 'Mellanslag vänd · 1-4 betyg · R läs', r1: 'Igen', r2: 'Svår', r3: 'Bra', r4: 'Lätt', speak: '🔊 Läs', voiceSettings: '🎙 Röster'
   },
   de: {
-    pageTitle: 'HarperStudy Vokabeln', addCard: '+ Neue Karte', tabReview: 'Lernkarten', tabRecall: 'Schreiben & Lücke', tabLibrary: 'Bibliothek',
+    pageTitle: 'StudyPop Vokabeln', addCard: '+ Neue Karte', tabReview: 'Lernkarten', tabRecall: 'Schreiben & Lücke', tabLibrary: 'Bibliothek',
     kpiDue: '🕒 Heute fällig', kpiWords: '📖 Wörter', kpiCap: 'Gesamt', kpiWordsSub: 'Kernwortschatz',
     kpiSents: '❝ Sätze', kpiCtx: 'Kontext', kpiSentsSub: 'Beispielsätze', kpiMastered: '✓ Gemeistert', kpiMasteredSub: 'Langzeit (≥21T)',
     hmTitle: '12-Wochen-Verlauf', manageDecks: '📂 Stapel verwalten', allDecks: 'Alle Stapel',
@@ -702,7 +702,7 @@ const HS_I18N = {
     kbdHint: 'Leertaste drehen · 1-4 bewerten · R sprechen', r1: 'Nochmal', r2: 'Schwer', r3: 'Gut', r4: 'Einfach', speak: '🔊 Vorlesen', voiceSettings: '🎙 Stimmen'
   },
   fr: {
-    pageTitle: 'HarperStudy Vocabulaire', addCard: '+ Ajouter', tabReview: 'Cartes', tabRecall: 'Dictée & Texte à trous', tabLibrary: 'Bibliothèque',
+    pageTitle: 'StudyPop Vocabulaire', addCard: '+ Ajouter', tabReview: 'Cartes', tabRecall: 'Dictée & Texte à trous', tabLibrary: 'Bibliothèque',
     kpiDue: '🕒 À revoir', kpiWords: '📖 Mots', kpiCap: 'Total', kpiWordsSub: 'Vocabulaire clé',
     kpiSents: '❝ Phrases', kpiCtx: 'Contexte', kpiSentsSub: 'Phrases d’exemple', kpiMastered: '✓ Maîtrisé', kpiMasteredSub: 'Long terme (≥21j)',
     hmTitle: 'Activité sur 12 semaines', manageDecks: '📂 Gérer paquets', allDecks: 'Tous les paquets',
@@ -710,7 +710,7 @@ const HS_I18N = {
     kbdHint: 'Espace retourner · 1-4 noter · R lire', r1: 'Revoir', r2: 'Difficile', r3: 'Bien', r4: 'Facile', speak: '🔊 Lire', voiceSettings: '🎙 Voix'
   },
   es: {
-    pageTitle: 'HarperStudy Vocabulario', addCard: '+ Añadir', tabReview: 'Tarjetas', tabRecall: 'Ortografía y Huecos', tabLibrary: 'Biblioteca',
+    pageTitle: 'StudyPop Vocabulario', addCard: '+ Añadir', tabReview: 'Tarjetas', tabRecall: 'Ortografía y Huecos', tabLibrary: 'Biblioteca',
     kpiDue: '🕒 Pendientes', kpiWords: '📖 Palabras', kpiCap: 'Total', kpiWordsSub: 'Vocabulario clave',
     kpiSents: '❝ Frases', kpiCtx: 'Contexto', kpiSentsSub: 'Frases de ejemplo', kpiMastered: '✓ Dominado', kpiMasteredSub: 'Largo plazo (≥21d)',
     hmTitle: 'Mapa de 12 semanas', manageDecks: '📂 Gestionar mazos', allDecks: 'Todos los mazos',
@@ -718,7 +718,7 @@ const HS_I18N = {
     kbdHint: 'Espacio girar · 1-4 puntuar · R leer', r1: 'Otra vez', r2: 'Difícil', r3: 'Bien', r4: 'Fácil', speak: '🔊 Leer', voiceSettings: '🎙 Voces'
   },
   ja: {
-    pageTitle: 'HarperStudy 単語帳', addCard: '+ 追加', tabReview: 'フラッシュカード', tabRecall: 'スペル・穴埋め', tabLibrary: '単語・例文一覧',
+    pageTitle: 'StudyPop 単語帳', addCard: '+ 追加', tabReview: 'フラッシュカード', tabRecall: 'スペル・穴埋め', tabLibrary: '単語・例文一覧',
     kpiDue: '🕒 今日の復習', kpiWords: '📖 単語', kpiCap: '総数', kpiWordsSub: '収録単語',
     kpiSents: '❝ 例文', kpiCtx: '文脈', kpiSentsSub: '収録例文', kpiMastered: '✓ 習得済み', kpiMasteredSub: '定着 (≥21日)',
     hmTitle: '12週間の学習ヒートマップ', manageDecks: '📂 デッキ管理', allDecks: 'すべてのデッキ',

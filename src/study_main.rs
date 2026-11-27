@@ -426,7 +426,7 @@ fn handle_client(mut stream: TcpStream, shutdown: Arc<AtomicBool>, last_ping: Ar
                 "200 OK",
                 "text/markdown; charset=utf-8",
                 md.as_bytes(),
-                Some("attachment; filename=\"harper-vocab-obsidian.md\""),
+                Some("attachment; filename=\"studypop-vocab-obsidian.md\""),
             );
         }
         ("GET", "/api/export/csv") | ("GET", "/api/export/anki") => {
@@ -437,7 +437,7 @@ fn handle_client(mut stream: TcpStream, shutdown: Arc<AtomicBool>, last_ping: Ar
                 "200 OK",
                 "text/csv; charset=utf-8",
                 csv.as_bytes(),
-                Some("attachment; filename=\"harper-vocab.csv\""),
+                Some("attachment; filename=\"studypop-vocab.csv\""),
             );
         }
         _ => {
