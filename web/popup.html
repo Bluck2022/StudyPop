@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>StudyPop 学习卡片</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+<style>
+:root {
+  --bg: #0f1419;
+  --surface: #171e26;
+  --surface-low: #1d2630;
+  --border: #2a3644;
+  --text: #eff1f5;
+  --sec: #b6c2cf;
+  --muted: #8b98a8;
+  --primary: #10b981;
+  --primary-bright: #34d399;
+  --primary-soft: rgba(16, 185, 129, 0.14);
+  --font-sans: "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%; background: var(--bg); color: var(--text);
+  font-family: var(--font-sans); overflow: hidden; user-select: none;
+}
+.mono { font-family: var(--font-mono); }
+.app { height: 100%; display: flex; flex-direction: column; padding: 12px 14px; gap: 10px; }
+.top-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.top-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--primary); flex-shrink: 0; }
+.deck-lbl { font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chip { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--primary-soft); color: var(--primary-bright); white-space: nowrap; }
+.chip.mandala { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; }
+.chip.err { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+.chip.sent { background: rgba(59, 130, 246, 0.18); color: #93c5fd; }
+.chip.code { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+.top-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.cnt-pill { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--surface-low); border: 1px solid var(--border); color: var(--sec); }
+.ico-btn { border: 1px solid var(--border); background: var(--surface-low); color: var(--sec); border-radius: 8px; height: 28px; padding: 0 8px; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+.ico-btn:hover { border-color: var(--primary-bright); color: var(--text); }
+
+.card-stage {
+  flex: 1; min-height: 0; overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+  padding: 16px 18px; display: flex; flex-direction: column; cursor: pointer; position: relative;
+}
+.card-inner-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.sp-card-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; width: 100%; }
+.fc-word { font-size: 32px; font-weight: 800; letter-spacing: -0.02em; word-break: break-word; }
+.fc-word.is-sent { font-size: 20px; font-weight: 600; line-height: 1.5; }
+.fc-ipa { font-size: 13.5px; color: var(--primary-bright); }
+.fc-hairline { width: 70%; height: 1px; background: var(--border); margin: 4px 0; }
+.fc-meaning { font-size: 19px; font-weight: 700; color: #6ffbbe; line-height: 1.5; word-break: break-word; }
+.fc-gloss { font-size: 13px; color: var(--sec); }
+.fc-note-box { width: 100%; background: var(--surface-low); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 12.5px; color: var(--sec); text-align: left; }
+.sp-meaning-sub { font-size: 15px; font-weight: 600; color: #6ffbbe; margin-top: 4px; line-height: 1.55; }
+.sp-caption { font-size: 14px; font-weight: 600; color: var(--sec); }
+.sp-flip-hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.sp-pill-emerald { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--primary-soft); color: var(--primary-bright); }
+.sp-pill-outline { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(248, 250, 252, 0.12); color: #f8fafc; border: 1px solid rgba(248,250,252,0.25); }
+.sp-mandala-stage { position: relative; width: 100%; max-height: 360px; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: #0a0e13; border: 1px solid var(--border); padding: 8px; overflow: hidden; }
+.sp-mandala-img { max-width: 100%; max-height: 340px; object-fit: contain; border-radius: 8px; display: block; }
+.sp-zoom-btn { position: absolute; right: 10px; bottom: 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(15,20,25,0.72); color: #fff; border-radius: 8px; padding: 4px 8px; cursor: pointer; font-size: 12px; }
+.sp-mandala-bar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.sp-mini-btn { border: 1px solid var(--border); background: var(--surface-low); color: var(--text); border-radius: 9px; padding: 5px 11px; font-size: 12px; font-weight: 600; cursor: pointer; }
+.sp-mini-btn:hover:not(:disabled) { border-color: var(--primary-bright); color: var(--primary-bright); }
+.sp-mini-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.sp-action-btn { border: none; background: var(--primary); color: #04241a; font-weight: 700; font-size: 13px; padding: 8px 18px; border-radius: 10px; cursor: pointer; }
+.sp-action-btn:hover { background: var(--primary-bright); }
+.sp-empty-media { padding: 28px 16px; border: 1.5px dashed var(--border); border-radius: 12px; color: var(--muted); font-size: 13px; width: 100%; }
+.sp-img-inline img { max-width: 100%; max-height: 220px; object-fit: contain; border-radius: 10px; border: 1px solid var(--border); cursor: zoom-in; }
+
+/* Occlusion */
+.sp-occ-wrap { position: relative; display: inline-block; max-width: 100%; line-height: 0; }
+.sp-occ-box { position: absolute; background: rgba(16, 185, 129, 0.92); border: 2px solid #6ffbbe; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #06281e; font-size: 12px; font-weight: 800; transition: all 0.16s; }
+.sp-occ-box.revealed { background: rgba(16, 185, 129, 0.12); border-color: rgba(52, 211, 153, 0.65); }
+
+/* Cloze / Typing / TF / ErrorBook / MCQ / Ordering / Matching */
+.sp-q-title { font-size: 17px; font-weight: 600; line-height: 1.55; color: var(--text); width: 100%; }
+.sp-cloze-text { font-size: 20px; line-height: 1.7; font-weight: 500; word-break: break-word; }
+.sp-cloze-blank { display: inline-block; padding: 1px 10px; border-radius: 8px; background: var(--primary-soft); border: 1.5px dashed var(--primary-bright); color: var(--primary-bright); font-weight: 700; }
+.sp-cloze-reveal { display: inline-block; padding: 1px 9px; border-radius: 8px; background: rgba(16, 185, 129, 0.25); color: #6ffbbe; font-weight: 800; }
+.sp-type-input { width: 100%; padding: 10px 14px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface-low); color: var(--text); font-size: 15px; text-align: center; outline: none; }
+.sp-type-input:focus { border-color: var(--primary-bright); }
+.sp-diff-box { font-size: 20px; font-weight: 700; letter-spacing: 0.03em; }
+.sp-diff-ok { color: #34d399; }
+.sp-diff-err { color: #f87171; text-decoration: line-through; margin-right: 1px; }
+.sp-diff-exp { color: #fbbf24; }
+.sp-diff-miss { color: #6ffbbe; }
+.sp-tf-btns { display: flex; gap: 12px; margin-top: 6px; }
+.sp-tf-btn { padding: 10px 26px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface-low); color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer; }
+.sp-tf-btn:hover { border-color: var(--primary-bright); }
+.sp-tf-btn.is-ans { background: rgba(16,185,129,0.2); border-color: #10b981; color: #6ffbbe; }
+.sp-tf-verdict { font-size: 13.5px; padding: 6px 12px; border-radius: 9px; background: var(--surface-low); }
+.sp-tf-verdict.ok { color: #6ffbbe; }
+.sp-tf-verdict.err { color: #fca5a5; }
+.sp-err-box { width: 100%; background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(248, 113, 113, 0.35); color: #fecaca; border-radius: 10px; padding: 8px 12px; font-size: 13px; text-align: left; }
+
+.sp-opt-list { width: 100%; display: flex; flex-direction: column; gap: 7px; text-align: left; }
+.sp-opt-btn, .sp-order-row {
+  width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+  border-radius: 11px; border: 1.5px solid var(--border); background: var(--surface-low);
+  color: var(--text); font-size: 13.5px; font-family: inherit; cursor: pointer; text-align: left; transition: all 0.12s;
+}
+.sp-opt-btn:hover { border-color: var(--primary-bright); }
+.sp-opt-btn.opt-selected { border-color: var(--primary-bright); background: var(--primary-soft); }
+.sp-opt-btn.opt-correct, .sp-order-row.opt-correct { border-color: #10b981; background: rgba(16,185,129,0.2); color: #6ffbbe; }
+.sp-opt-btn.opt-missed { border-color: #f59e0b; background: rgba(245,158,11,0.16); color: #fde68a; }
+.sp-opt-btn.opt-wrong, .sp-order-row.opt-wrong, .sp-match-item.opt-wrong { border-color: #ef4444; background: rgba(239,68,68,0.18); color: #fca5a5; }
+.sp-opt-tag { min-width: 24px; height: 24px; border-radius: 7px; background: rgba(255,255,255,0.08); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+.sp-opt-txt { flex: 1; line-height: 1.45; }
+.sp-opt-mark { font-weight: 800; font-size: 12.5px; flex-shrink: 0; }
+.sp-order-ops { display: flex; gap: 4px; flex-shrink: 0; }
+
+.sp-match-grid { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sp-match-col { display: flex; flex-direction: column; gap: 7px; }
+.sp-match-item {
+  width: 100%; display: flex; align-items: center; gap: 8px; padding: 9px 11px;
+  border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface-low);
+  color: var(--text); font-size: 13px; text-align: left; cursor: pointer; font-family: inherit;
+}
+.sp-match-item.active { border-color: #38bdf8; background: rgba(56,189,248,0.16); }
+.sp-match-item.matched { border-color: #10b981; background: rgba(16,185,129,0.18); color: #6ffbbe; cursor: default; }
+
+/* Math Typography */
+.sp-math-card-q { font-size: 19px; line-height: 1.75; color: var(--text); width: 100%; }
+.sp-math-card-a { font-size: 18px; line-height: 1.75; color: #6ffbbe; width: 100%; }
+.sp-math-inline { font-family: "Cambria Math", "Times New Roman", serif; font-size: 1.08em; padding: 0 2px; }
+.sp-math-display { font-family: "Cambria Math", "Times New Roman", serif; font-size: 1.24em; padding: 8px 12px; margin: 6px 0; border-radius: 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); overflow-x: auto; }
+.sp-mfrac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; font-size: 0.9em; line-height: 1.15; }
+.sp-mnum { border-bottom: 1.5px solid currentColor; padding: 0 4px 1px; }
+.sp-mden { padding: 1px 4px 0; }
+.sp-msqrt { display: inline-flex; align-items: stretch; vertical-align: middle; }
+.sp-mrad { font-size: 1.15em; line-height: 1; margin-right: 1px; }
+.sp-mrad-body { border-top: 1.5px solid currentColor; padding: 1px 3px 0; }
+.sp-mroot-idx { font-size: 0.68em; margin-right: -3px; }
+.sp-mbigop { font-size: 1.3em; vertical-align: -2px; margin-right: 2px; }
+.sp-mover { text-decoration: overline; }
+.sp-mvec { border-top: 1.5px solid currentColor; display: inline-block; line-height: 1.05; }
+.sp-mtext { font-family: var(--font-sans); font-size: 0.9em; }
+.sp-math-mat { display: inline-flex; align-items: center; vertical-align: middle; gap: 3px; }
+.sp-math-mat table { border-collapse: collapse; }
+.sp-math-mat td { padding: 2px 6px; text-align: center; }
+.sp-math-br { font-size: 2em; font-weight: 300; line-height: 1; }
+
+/* Code Block */
+.sp-code-box { width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #0b1017; overflow: hidden; text-align: left; user-select: text; }
+.sp-code-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; background: #131b26; border-bottom: 1px solid var(--border); font-size: 11.5px; color: var(--muted); }
+.sp-copy-btn { border: 1px solid var(--border); background: var(--surface-low); color: var(--sec); border-radius: 6px; padding: 2px 8px; font-size: 11px; cursor: pointer; }
+.sp-code-body { padding: 10px 12px; font-size: 13px; line-height: 1.6; overflow-x: auto; max-height: 240px; }
+.sp-code-ln { display: flex; gap: 12px; white-space: pre; }
+.sp-ln-no { color: #526071; min-width: 22px; text-align: right; user-select: none; }
+.tok-kw { color: #c084fc; font-weight: 700; }
+.tok-str { color: #86efac; }
+.tok-num { color: #fbbf24; }
+.tok-cmt { color: #64748b; font-style: italic; }
+.tok-fn { color: #60a5fa; }
+.tok-dec { color: #f472b6; }
+.tok-blank { background: rgba(16,185,129,0.25); color: #6ffbbe; padding: 0 4px; border-radius: 4px; font-weight: 700; }
+
+/* Audio / Video / Scenario */
+.sp-audio-box { width: 100%; padding: 14px; border-radius: 14px; background: var(--surface-low); border: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; }
+.sp-video-wrap { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.sp-video-el { width: 100%; max-height: 310px; border-radius: 12px; background: #000; border: 1px solid var(--border); }
+.sp-media-bar { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+.sp-spd-btn { border: 1px solid var(--border); background: var(--surface); color: var(--sec); border-radius: 7px; padding: 3px 9px; font-size: 11.5px; cursor: pointer; }
+.sp-spd-btn.active { border-color: var(--primary-bright); color: var(--primary-bright); background: var(--primary-soft); }
+.sp-scenario-box { width: 100%; background: rgba(59,130,246,0.12); border: 1px solid rgba(96,165,250,0.35); color: #dbeafe; border-radius: 12px; padding: 11px 14px; text-align: left; font-size: 13.5px; line-height: 1.6; }
+.sp-scenario-ans { width: 100%; background: rgba(16,185,129,0.12); border: 1px solid rgba(52,211,153,0.35); color: #d1fae5; border-radius: 12px; padding: 11px 14px; text-align: left; font-size: 14px; line-height: 1.6; }
+
+/* Rating Buttons */
+.rate-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.rate-btn { border-radius: 12px; padding: 8px 4px; cursor: pointer; border: 1px solid transparent; display: flex; flex-direction: column; align-items: center; gap: 2px; font-family: inherit; }
+.rate-btn .rt { font-size: 13px; font-weight: 700; }
+.rate-btn .rs { font-size: 10.5px; opacity: 0.85; }
+.r1 { background: #3b1d24; border-color: #7f1d1d; color: #fca5a5; }
+.r2 { background: #362916; border-color: #92400e; color: #fcd34d; }
+.r3 { background: #1a2b4a; border-color: #1d4ed8; color: #93c5fd; }
+.r4 { background: #0d3328; border-color: #059669; color: #6ee7b7; }
+.rate-btn:hover { filter: brightness(1.16); }
+.foot-hint { text-align: center; font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top-bar">
+    <div class="top-left">
+      <span class="live-dot"></span>
+      <span class="deck-lbl" id="popDeck">StudyPop</span>
+      <span class="chip" id="popKindChip">卡片</span>
+    </div>
+    <div class="top-right">
+      <span class="cnt-pill mono" id="popCounter">1 / 1</span>
+      <button class="ico-btn" id="btnExpand" onclick="toggleExpand()" title="放大并居中显示">⤢ 放大</button>
+      <button class="ico-btn" onclick="window.close()" title="关闭 (Esc)">✕</button>
+    </div>
+  </div>
+
+  <div class="card-stage" id="cardStage" onclick="onStageClick(event)">
+    <div class="card-inner-top">
+      <span style="font-size:11.5px;color:var(--muted);" id="popSubTag"></span>
+      <button class="ico-btn" id="btnSpeak" onclick="event.stopPropagation(); speakCurrent()" title="朗读 (R)">🔊 朗读</button>
+    </div>
+    <div id="cardMount" style="flex:1;display:flex;width:100%;"></div>
+  </div>
+
+  <div class="rate-grid" id="rateGrid">
+    <button class="rate-btn r1" onclick="grade(1)"><span class="rt" id="rt1">Again · 1</span><span class="rs mono" id="pv1"></span></button>
+    <button class="rate-btn r2" onclick="grade(2)"><span class="rt" id="rt2">Hard · 2</span><span class="rs mono" id="pv2"></span></button>
+    <button class="rate-btn r3" onclick="grade(3)"><span class="rt" id="rt3">Good · 3</span><span class="rs mono" id="pv3"></span></button>
+    <button class="rate-btn r4" onclick="grade(4)"><span class="rt" id="rt4">Easy · 4</span><span class="rs mono" id="pv4"></span></button>
+  </div>
+  <div class="foot-hint" id="footHint">Click or Space to flip · 1-4 rate · R speak · Esc close</div>
+</div>
+
+<script src="/shared/card_renderer.js"></script>
+<script>
+const POP_I18N = {
+  zh: { title: 'StudyPop 学习卡片', expand: '⤢ 放大', restore: '⤡ 还原', speak: '🔊 朗读', cycle: '轮播巩固', src: '来源：', r1: '重来 · 1', r2: '困难 · 2', r3: '良好 · 3', r4: '简单 · 4', hint: '点击卡片或按空格翻面 · 1-4 评级 · R 朗读 · Esc 关闭' },
+  en: { title: 'StudyPop Flashcards', expand: '⤢ Expand', restore: '⤡ Restore', speak: '🔊 Speak', cycle: 'Cycle', src: 'Source: ', r1: 'Again · 1', r2: 'Hard · 2', r3: 'Good · 3', r4: 'Easy · 4', hint: 'Click or Space to flip · 1-4 rate · R speak · Esc close' },
+  fi: { title: 'StudyPop Kertaus', expand: '⤢ Laajenna', restore: '⤡ Palauta', speak: '🔊 Puhu', cycle: 'Kierto', src: 'Lähde: ', r1: 'Uudelleen · 1', r2: 'Vaikea · 2', r3: 'Hyvä · 3', r4: 'Helppo · 4', hint: 'Space käännä · 1-4 arvioi · R puhu · Esc sulje' },
+  sv: { title: 'StudyPop Kort', expand: '⤢ Förstora', restore: '⤡ Återställ', speak: '🔊 Läs', cycle: 'Cykel', src: 'Källa: ', r1: 'Igen · 1', r2: 'Svår · 2', r3: 'Bra · 3', r4: 'Lätt · 4', hint: 'Space vänd · 1-4 betyg · R läs · Esc stäng' },
+  de: { title: 'StudyPop Lernkarten', expand: '⤢ Groß', restore: '⤡ Klein', speak: '🔊 Lesen', cycle: 'Zyklus', src: 'Quelle: ', r1: 'Nochmal · 1', r2: 'Schwer · 2', r3: 'Gut · 3', r4: 'Einfach · 4', hint: 'Space drehen · 1-4 bewerten · R lesen · Esc schließen' },
+  fr: { title: 'StudyPop Cartes', expand: '⤢ Agrandir', restore: '⤡ Réduire', speak: '🔊 Lire', cycle: 'Cycle', src: 'Source : ', r1: 'Revoir · 1', r2: 'Difficile · 2', r3: 'Bien · 3', r4: 'Facile · 4', hint: 'Espace retourner · 1-4 noter · R lire · Esc fermer' },
+  es: { title: 'StudyPop Tarjetas', expand: '⤢ Ampliar', restore: '⤡ Reducir', speak: '🔊 Leer', cycle: 'Ciclo', src: 'Fuente: ', r1: 'Otra vez · 1', r2: 'Difícil · 2', r3: 'Bien · 3', r4: 'Fácil · 4', hint: 'Espacio girar · 1-4 puntuar · R leer · Esc cerrar' },
+  ja: { title: 'StudyPop フラッシュカード', expand: '⤢ 拡大', restore: '⤡ 戻す', speak: '🔊 音声', cycle: 'ループ', src: '出典：', r1: 'もう一度 · 1', r2: '難しい · 2', r3: '普通 · 3', r4: '簡単 · 4', hint: 'Space 反転 · 1-4 評価 · R 音声 · Esc 閉じる' }
+};
+let POP_LANG = 'en';
+function pt(k) { return (POP_I18N[POP_LANG] || POP_I18N.en)[k] || POP_I18N.en[k] || k; }
+function applyPopLang(lang) {
+  POP_LANG = POP_I18N[lang] ? lang : 'en';
+  StudyPopCards.setLang(POP_LANG);
+  document.title = pt('title');
+  document.getElementById('btnExpand').textContent = SESSION.expanded ? pt('restore') : pt('expand');
+  document.getElementById('btnSpeak').textContent = pt('speak');
+  document.getElementById('rt1').textContent = pt('r1');
+  document.getElementById('rt2').textContent = pt('r2');
+  document.getElementById('rt3').textContent = pt('r3');
+  document.getElementById('rt4').textContent = pt('r4');
+  document.getElementById('footHint').textContent = pt('hint');
+}
+
+let SESSION = { cards: [], previews: {}, practice_cycle: false, preview_mode: false, effective_ui_lang: 'en', tts_voices: {}, tts_rate: 0.95, grammar_lang: 'auto', expanded: false };
+let IDX = 0;
+let CARD_STATE = resetCardState();
+let glanceTimer = null;
+
+function resetCardState() {
+  return {
+    flipped: false,
+    imagePeekFront: false,
+    revealedBoxes: new Set(),
+    typedVal: '',
+    tfPicked: null,
+    mcqPicked: new Set(),
+    mcqSubmitted: false,
+    orderArr: null,
+    orderChecked: false,
+    matchRightOrder: null,
+    matchedSet: new Set(),
+    matchSelLeft: null,
+    matchWrong: ''
+  };
+}
+
+function clearGlance() {
+  if (glanceTimer) { clearTimeout(glanceTimer); glanceTimer = null; }
+}
+
+async function loadSession() {
+  try {
+    const data = await fetch('/api/popup/session').then(r => r.json());
+    if (!data || !data.cards || data.cards.length === 0) {
+      window.close();
+      return;
+    }
+    SESSION = Object.assign(SESSION, data);
+    applyPopLang(SESSION.effective_ui_lang || (navigator.language || 'en').slice(0, 2));
+    IDX = 0;
+    CARD_STATE = resetCardState();
+    renderCurrent();
+  } catch {
+    window.close();
+  }
+}
+
+function renderCurrent() {
+  clearGlance();
+  if (IDX >= SESSION.cards.length) {
+    window.close();
+    return;
+  }
+  const c = SESSION.cards[IDX];
+  const meta = StudyPopCards.getKindMeta(c.kind);
+  document.getElementById('popDeck').textContent = StudyPopCards.displayDeck(c.deck || '默认卡片组') + (SESSION.practice_cycle ? ' · ' + pt('cycle') : '');
+  const chip = document.getElementById('popKindChip');
+  chip.innerHTML = meta.html || StudyPopCards.escHtml(meta.label);
+  chip.className = 'chip ' + meta.cls;
+  document.getElementById('popCounter').textContent = `${IDX + 1} / ${SESSION.cards.length}`;
+  document.getElementById('popSubTag').textContent = c.source ? `${pt('src')}${c.source}` : '';
+  document.getElementById('btnSpeak').style.display = c.text ? 'inline-flex' : 'none';
+
+  const pv = (SESSION.previews && SESSION.previews[c.id]) || ['', '', '', ''];
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('pv' + i).textContent = CARD_STATE.flipped ? pv[i - 1] : '';
+  }
+
+  const mount = document.getElementById('cardMount');
+  mount.innerHTML = StudyPopCards.renderCardBody(c, CARD_STATE, {
+    toggleImagePeek: 'toggleImagePeek',
+    toggleOcc: 'toggleOccBox',
+    pickTf: 'pickTf',
+    pickMcq: 'pickMcq',
+    submitMcq: 'submitMcq',
+    moveOrder: 'moveOrder',
+    checkOrder: 'checkOrder',
+    pickMatch: 'pickMatch',
+    onTypeInput: 'onTypeInput',
+    flip: 'flipCard',
+    speak: 'speakCurrent'
+  });
+
+  if ((c.kind === 'typing' || c.kind === 'code') && !CARD_STATE.flipped) {
+    setTimeout(() => { const inp = document.getElementById('sp-type-inp'); if (inp) inp.focus(); }, 30);
+  }
+  if ((c.kind === 'image_card' || c.kind === 'mandala') && !CARD_STATE.flipped && c.mandala_glance_sec > 0) {
+    glanceTimer = setTimeout(() => {
+      if (!CARD_STATE.flipped) flipCard();
+    }, c.mandala_glance_sec * 1000);
+  }
+}
+
+function onStageClick(e) {
+  if (e.target.closest('button, input, textarea, audio, video')) return;
+  flipCard();
+}
+function flipCard() {
+  CARD_STATE.flipped = !CARD_STATE.flipped;
+  renderCurrent();
+}
+function toggleImagePeek() {
+  CARD_STATE.imagePeekFront = !CARD_STATE.imagePeekFront;
+  renderCurrent();
+}
+function toggleOccBox(id) {
+  if (CARD_STATE.revealedBoxes.has(id)) CARD_STATE.revealedBoxes.delete(id);
+  else CARD_STATE.revealedBoxes.add(id);
+  renderCurrent();
+}
+function pickTf(val) {
+  CARD_STATE.tfPicked = val;
+  CARD_STATE.flipped = true;
+  renderCurrent();
+}
+function pickMcq(idx, isMulti) {
+  if (CARD_STATE.mcqSubmitted || CARD_STATE.flipped) return;
+  if (isMulti) {
+    if (CARD_STATE.mcqPicked.has(idx)) CARD_STATE.mcqPicked.delete(idx);
+    else CARD_STATE.mcqPicked.add(idx);
+  } else {
+    CARD_STATE.mcqPicked = new Set([idx]);
+    CARD_STATE.mcqSubmitted = true;
+    CARD_STATE.flipped = true;
+  }
+  renderCurrent();
+}
+function submitMcq() {
+  CARD_STATE.mcqSubmitted = true;
+  CARD_STATE.flipped = true;
+  renderCurrent();
+}
+function moveOrder(pos, delta) {
+  const arr = CARD_STATE.orderArr;
+  if (!Array.isArray(arr)) return;
+  const np = pos + delta;
+  if (np < 0 || np >= arr.length) return;
+  [arr[pos], arr[np]] = [arr[np], arr[pos]];
+  renderCurrent();
+}
+function checkOrder() {
+  CARD_STATE.orderChecked = true;
+  CARD_STATE.flipped = true;
+  renderCurrent();
+}
+function pickMatch(side, idx) {
+  const c = SESSION.cards[IDX];
+  if (!c || CARD_STATE.flipped || CARD_STATE.matchedSet.has(idx)) return;
+  if (side === 'L') {
+    CARD_STATE.matchSelLeft = idx;
+    CARD_STATE.matchWrong = '';
+    renderCurrent();
+  } else {
+    if (CARD_STATE.matchSelLeft === null || CARD_STATE.matchSelLeft === undefined) return;
+    if (CARD_STATE.matchSelLeft === idx) {
+      CARD_STATE.matchedSet.add(idx);
+      CARD_STATE.matchSelLeft = null;
+      CARD_STATE.matchWrong = '';
+      if (CARD_STATE.matchedSet.size >= (c.match_pairs || []).length) {
+        CARD_STATE.flipped = true;
+      }
+      renderCurrent();
+    } else {
+      CARD_STATE.matchWrong = 'R' + idx;
+      renderCurrent();
+      setTimeout(() => { CARD_STATE.matchWrong = ''; renderCurrent(); }, 450);
+    }
+  }
+}
+function onTypeInput(v) { CARD_STATE.typedVal = v; }
+
+async function grade(rating) {
+  clearGlance();
+  const c = SESSION.cards[IDX];
+  if (!c) { window.close(); return; }
+  if (!SESSION.preview_mode) {
+    await fetch('/api/popup/grade', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ id: c.id, rating, practice_cycle: !!SESSION.practice_cycle })
+    }).catch(() => {});
+  }
+  if (rating === 1) SESSION.cards.push(c);
+  IDX++;
+  CARD_STATE = resetCardState();
+  renderCurrent();
+}
+
+async function toggleExpand() {
+  SESSION.expanded = !SESSION.expanded;
+  document.getElementById('btnExpand').textContent = SESSION.expanded ? pt('restore') : pt('expand');
+  await fetch('/api/popup/resize', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ mode: SESSION.expanded ? 'focus' : 'auto' })
+  }).catch(() => {});
+}
+
+function speakCurrent() {
+  const c = SESSION.cards[IDX];
+  if (!c || !c.text || !('speechSynthesis' in window)) return;
+  const vs = window.speechSynthesis.getVoices() || [];
+  const dl = String(c.deck || '').toLowerCase();
+  let lang = 'en';
+  if (/芬兰|suomi|finnish/.test(dl)) lang = 'fi';
+  else if (/瑞典|svenska|swedish/.test(dl)) lang = 'sv';
+  else if (/德语|deutsch|german/.test(dl)) lang = 'de';
+  else if (/法语|français|french/.test(dl)) lang = 'fr';
+  else if (/西班牙|español|spanish/.test(dl)) lang = 'es';
+  else if (/[\u3040-\u30ff]/.test(c.text)) lang = 'ja';
+  else if (/[\uac00-\ud7af]/.test(c.text)) lang = 'ko';
+  else if (/[\u4e00-\u9fff]/.test(c.text)) lang = 'zh';
+  const saved = (SESSION.tts_voices || {})[lang];
+  let voice = saved ? vs.find(v => v.name === saved) : null;
+  if (!voice) {
+    const matched = vs.filter(v => (v.lang || '').toLowerCase().startsWith(lang + '-'));
+    voice = matched.find(v => /Online\s*\(Natural\)|Natural|Neural/i.test(v.name)) || matched[0] || null;
+  }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(c.text);
+  if (voice) { u.voice = voice; u.lang = voice.lang; }
+  u.rate = Number(SESSION.tts_rate) || 0.95;
+  window.speechSynthesis.speak(u);
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const lb = document.getElementById('sp-lightbox');
+    if (lb && lb.style.display === 'flex') { lb.style.display = 'none'; return; }
+    window.close();
+    return;
+  }
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+  if (e.code === 'Space') { e.preventDefault(); flipCard(); }
+  else if (e.key.toLowerCase() === 'r') speakCurrent();
+  else if (['1','2','3','4'].includes(e.key)) grade(parseInt(e.key, 10));
+});
+
+loadSession();
+</script>
+</body>
+</html>

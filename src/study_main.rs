@@ -7,9 +7,9 @@ use crate::config::{effective_ui_lang, load_config, save_config};
 
 use crate::vocab::{
     apply_review, compute_next_schedule, create_deck, deck_matches, delete_deck, export_anki_csv,
-    export_obsidian_markdown, format_duration_zh, list_all_decks, load_store, normalize_deck,
-    now_unix, rename_deck, save_store, unix_to_ymd, upsert_card, upsert_card_in_deck,
-    DEFAULT_DECK,
+    export_obsidian_markdown, format_duration_lang, list_all_decks, load_store, normalize_deck,
+    now_unix, read_media_file, rename_deck, save_media_data_url, save_rich_card, save_store,
+    unix_to_ymd, upsert_card, upsert_card_in_deck, RichCardPayload, DEFAULT_DECK,
 };
 use serde_json::{json, Value};
 use std::collections::HashMap;
@@ -23,6 +23,7 @@ use std::thread;
 use std::time::Duration;
 
 const STUDY_HTML: &str = include_str!("../web/study.html");
+const CARD_RENDERER_JS: &str = include_str!("../web/card_renderer.js");
 const STUDY_FAVICON: &[u8] = include_bytes!("../assets/harper_study.ico");
 const DEFAULT_PORT: u16 = 18765;
 
@@ -104,7 +105,7 @@ fn open_app_window(port: u16) {
         .ok()
         .and_then(|p| p.parent().map(|d| d.to_path_buf()))
         .unwrap_or_else(|| std::path::PathBuf::from("."));
-    let profile_dir = base_dir.join("ui_profile_study_v2");
+    let profile_dir = base_dir.join("ui_profile_study");
     prepare_clean_profile(&profile_dir);
     let user_data_arg = format!("--user-data-dir={}", profile_dir.display());
 
@@ -144,9 +145,9 @@ fn open_app_window(port: u16) {
 }
 
 fn handle_client(mut stream: TcpStream, shutdown: Arc<AtomicBool>, last_ping: Arc<AtomicI64>) {
-    let _ = stream.set_read_timeout(Some(Duration::from_secs(3)));
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(30)));
     let mut buf = Vec::with_capacity(4096);
-    let mut tmp = [0u8; 4096];
+    let mut tmp = [0u8; 8192];
 
     // Read headers + optional body
     let header_end;
@@ -176,15 +177,18 @@ fn handle_client(mut stream: TcpStream, shutdown: Arc<AtomicBool>, last_ping: Ar
     let path = full_path.split('?').next().unwrap_or("/").to_string();
 
     let mut content_len: usize = 0;
+    let mut range_hdr: Option<String> = None;
     for line in lines {
         if let Some((k, v)) = line.split_once(':') {
             if k.trim().eq_ignore_ascii_case("content-length") {
                 content_len = v.trim().parse().unwrap_or(0);
+            } else if k.trim().eq_ignore_ascii_case("range") {
+                range_hdr = Some(v.trim().to_string());
             }
         }
     }
 
-    while buf.len() < header_end + content_len && buf.len() < 2_000_000 {
+    while buf.len() < header_end + content_len && buf.len() < 80_000_000 {
         match stream.read(&mut tmp) {
             Ok(0) | Err(_) => break,
             Ok(n) => buf.extend_from_slice(&tmp[..n]),
@@ -195,12 +199,46 @@ fn handle_client(mut stream: TcpStream, shutdown: Arc<AtomicBool>, last_ping: Ar
 
     last_ping.store(now_unix(), Ordering::Relaxed);
 
+    if method == "GET" && path.starts_with("/media/") {
+        let name = &path["/media/".len()..];
+        if let Some((ct, data)) = read_media_file(name) {
+            send_media_with_range(&mut stream, ct, &data, range_hdr.as_deref());
+        } else {
+            send_response(&mut stream, "404 Not Found", "text/plain", b"not found", None);
+        }
+        return;
+    }
+
     match (method.as_str(), path.as_str()) {
         ("GET", "/") | ("GET", "/index.html") => {
             send_response(&mut stream, "200 OK", "text/html; charset=utf-8", STUDY_HTML.as_bytes(), None);
         }
+        ("GET", "/shared/card_renderer.js") => {
+            send_response(&mut stream, "200 OK", "application/javascript; charset=utf-8", CARD_RENDERER_JS.as_bytes(), None);
+        }
         ("GET", "/favicon.ico") => {
             send_response(&mut stream, "200 OK", "image/x-icon", STUDY_FAVICON, None);
+        }
+        ("POST", "/api/media/upload") => {
+            let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+            let data_url = v.get("data_url").and_then(|x| x.as_str()).unwrap_or("");
+            match save_media_data_url(data_url) {
+                Ok(fname) => send_json(
+                    &mut stream,
+                    "200 OK",
+                    &json!({ "ok": true, "filename": fname, "url": format!("/media/{}", fname) }),
+                ),
+                Err(e) => send_json(&mut stream, "400 Bad Request", &json!({ "ok": false, "error": e })),
+            }
+        }
+        ("POST", "/api/cards/rich") => {
+            match serde_json::from_str::<RichCardPayload>(&body_str) {
+                Ok(payload) => match save_rich_card(payload) {
+                    Ok(cards) => send_json(&mut stream, "200 OK", &json!({ "ok": true, "cards": cards, "count": cards.len() })),
+                    Err(e) => send_json(&mut stream, "400 Bad Request", &json!({ "ok": false, "error": e })),
+                },
+                Err(e) => send_json(&mut stream, "400 Bad Request", &json!({ "ok": false, "error": format!("JSON 解析失败: {}", e) })),
+            }
         }
         ("GET", "/api/ping") => {
             send_json(&mut stream, "200 OK", &json!({ "ok": true }));
@@ -222,16 +260,16 @@ fn handle_client(mut stream: TcpStream, shutdown: Arc<AtomicBool>, last_ping: Ar
             let store = load_store();
             let now = now_unix();
             let today = unix_to_ymd(now);
+            let cfg = load_config();
+            let eff_ui_lang = effective_ui_lang(&cfg.ui_lang);
             let mut previews: HashMap<String, Vec<String>> = HashMap::new();
             for c in &store.cards {
                 let pv: Vec<String> = (1..=4)
-                    .map(|r| format_duration_zh(compute_next_schedule(c, r).0))
+                    .map(|r| format_duration_lang(compute_next_schedule(c, r).0, eff_ui_lang))
                     .collect();
                 previews.insert(c.id.clone(), pv);
             }
             let decks = list_all_decks(&store);
-            let cfg = load_config();
-            let eff_ui_lang = effective_ui_lang(&cfg.ui_lang);
             let popup_decks = cfg.effective_popup_decks();
             send_json(
                 &mut stream,
@@ -453,6 +491,40 @@ fn find_bytes(haystack: &[u8], needle: &[u8]) -> Option<usize> {
 fn send_json(stream: &mut TcpStream, status: &str, v: &Value) {
     let body = v.to_string();
     send_response(stream, status, "application/json; charset=utf-8", body.as_bytes(), None);
+}
+
+fn send_media_with_range(stream: &mut TcpStream, content_type: &str, data: &[u8], range: Option<&str>) {
+    let total = data.len();
+    if let Some(r) = range {
+        if let Some(spec) = r.strip_prefix("bytes=") {
+            if let Some((s_str, e_str)) = spec.split_once('-') {
+                let start: usize = s_str.trim().parse().unwrap_or(0);
+                let end: usize = if e_str.trim().is_empty() {
+                    total.saturating_sub(1)
+                } else {
+                    e_str.trim().parse().unwrap_or(total.saturating_sub(1)).min(total.saturating_sub(1))
+                };
+                if start < total && start <= end {
+                    let slice = &data[start..=end];
+                    let header = format!(
+                        "HTTP/1.1 206 Partial Content\r\nContent-Type: {}\r\nAccept-Ranges: bytes\r\nContent-Range: bytes {}-{}/{}\r\nContent-Length: {}\r\nCache-Control: public, max-age=86400\r\nConnection: close\r\n\r\n",
+                        content_type, start, end, total, slice.len()
+                    );
+                    let _ = stream.write_all(header.as_bytes());
+                    let _ = stream.write_all(slice);
+                    let _ = stream.flush();
+                    return;
+                }
+            }
+        }
+    }
+    let header = format!(
+        "HTTP/1.1 200 OK\r\nContent-Type: {}\r\nAccept-Ranges: bytes\r\nContent-Length: {}\r\nCache-Control: public, max-age=86400\r\nConnection: close\r\n\r\n",
+        content_type, total
+    );
+    let _ = stream.write_all(header.as_bytes());
+    let _ = stream.write_all(data);
+    let _ = stream.flush();
 }
 
 fn send_response(

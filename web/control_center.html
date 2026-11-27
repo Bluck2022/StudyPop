@@ -1060,7 +1060,7 @@ body.dark .seg-btn:hover {
       <span class="brand-title" data-i18n="appTitle">StudyPop 设置</span>
     </div>
     <div class="hk-bar">
-      <span class="hk-pill accent" id="topHkLookup">Alt+Q 划词</span>
+      <span class="hk-pill accent" id="topHkLookup">Ctrl+Q 划词</span>
       <span class="hk-pill" data-i18n="hkTr">Ctrl+Alt+T 翻译</span>
       <span class="hk-pill" data-i18n="hkFix">Ctrl+Alt+G 纠错</span>
       <span class="hk-pill" data-i18n="hkAccept">F2 采纳</span>
@@ -1182,6 +1182,15 @@ body.dark .seg-btn:hover {
       <div class="deck-tree-pop" id="popupDeckMenu"></div>
     </div>
 
+    <div class="row-between" style="padding:2px 2px 0;">
+      <span style="font-size:12.5px;font-weight:600;color:var(--text-sec);" data-i18n="popPosLbl">📐 弹窗位置与尺寸：</span>
+      <div class="dialect-group" id="popupPosGroup" style="padding:3px;">
+        <button class="dialect-btn active" data-ppos="auto" type="button" data-i18n="posAuto">✨ 智能自适应</button>
+        <button class="dialect-btn" data-ppos="bottom_right" type="button" data-i18n="posBr">↘ 始终右下角</button>
+        <button class="dialect-btn" data-ppos="center" type="button" data-i18n="posCenter">◎ 始终居中</button>
+      </div>
+    </div>
+
     <div class="row-between">
       <div class="brand-sub" id="vocabSummary">…</div>
       <div class="btn-group">
@@ -1220,7 +1229,7 @@ body.dark .seg-btn:hover {
     <div class="hk-recorder">
       <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
         <span style="font-size:13px;font-weight:600;" data-i18n="lookupHkLbl">划词收藏热键：</span>
-        <span class="hk-keycap" id="hkDisplay">Alt+Q</span>
+        <span class="hk-keycap" id="hkDisplay">Ctrl+Q</span>
         <span style="font-size:12.5px;font-weight:600;color:var(--text-sec);margin-left:6px;" data-i18n="saveDeckLbl">默认存入：</span>
         <select class="deck-select" id="selSaveDeck" style="min-width:140px;max-width:190px;"></select>
         <button class="btn btn-ghost" id="btnQuickNewDeck" type="button" style="padding:5px 8px;font-size:12px;" data-i18n="btnNewDeck">+ 新建组</button>
@@ -1260,28 +1269,28 @@ body.dark .seg-btn:hover {
 <div class="modal-backdrop" id="apiModal">
   <div class="modal">
     <div class="card-head">
-      <span class="card-title">输入翻译引擎与大模型配置</span>
+      <span class="card-title" data-i18n="apiTitle">输入翻译引擎与大模型配置</span>
       <button class="icon-btn" type="button" onclick="closeModal('apiModal')">✕</button>
     </div>
     <div class="segmented" style="grid-template-columns:1fr 1fr;" id="provSeg">
-      <button class="seg-btn active" data-prov="auto" type="button">免费极速翻译 (Keep-Alive)</button>
-      <button class="seg-btn" data-prov="openai" type="button">自定义大模型 API</button>
+      <button class="seg-btn active" data-prov="auto" type="button" data-i18n="apiFree">免费极速翻译 (Keep-Alive)</button>
+      <button class="seg-btn" data-prov="openai" type="button" data-i18n="apiLlm">自定义大模型 API</button>
     </div>
     <div class="field">
-      <label>API Base URL（如 https://api.deepseek.com/v1 或本地 Ollama）</label>
+      <label data-i18n="apiUrlLbl">API Base URL（如 https://api.deepseek.com/v1 或本地 Ollama）</label>
       <input id="inpBaseUrl" type="text" placeholder="https://api.deepseek.com/v1" />
     </div>
     <div class="field">
-      <label>API Key（本地 Ollama 可留空）</label>
+      <label data-i18n="apiKeyLbl">API Key（本地 Ollama 可留空）</label>
       <input id="inpApiKey" type="password" placeholder="sk-..." />
     </div>
     <div class="field">
-      <label>模型名称（如 deepseek-chat / gpt-4o-mini / qwen2.5）</label>
+      <label data-i18n="apiModelLbl">模型名称（如 deepseek-chat / gpt-4o-mini / qwen2.5）</label>
       <input id="inpModel" type="text" placeholder="deepseek-chat" />
     </div>
     <div class="btn-group" style="justify-content:flex-end;">
-      <button class="btn btn-ghost" type="button" onclick="closeModal('apiModal')">取消</button>
-      <button class="btn btn-primary" type="button" id="btnSaveApi">保存翻译设置</button>
+      <button class="btn btn-ghost" type="button" onclick="closeModal('apiModal')" data-i18n="cancel">取消</button>
+      <button class="btn btn-primary" type="button" id="btnSaveApi" data-i18n="apiSave">保存翻译设置</button>
     </div>
   </div>
 </div>
@@ -1290,16 +1299,16 @@ body.dark .seg-btn:hover {
 <div class="modal-backdrop" id="wordsModal">
   <div class="modal">
     <div class="card-head">
-      <span class="card-title">添加自定义白名单单词</span>
+      <span class="card-title" data-i18n="wordsTitle">添加自定义白名单单词</span>
       <button class="icon-btn" type="button" onclick="closeModal('wordsModal')">✕</button>
     </div>
     <div class="field">
-      <label>输入专有名词或技术缩写（多个单词用空格或换行分隔，加入后不再误报拼写错误）</label>
-      <textarea id="inpWords" rows="4" placeholder="例如：StudyPop Obsidian DeepSeek Rustacean"></textarea>
+      <label data-i18n="wordsLbl">输入专有名词或技术缩写（多个单词用空格或换行分隔，加入后不再误报拼写错误）</label>
+      <textarea id="inpWords" rows="4" data-i18n-ph="wordsPh" placeholder="StudyPop Obsidian DeepSeek Rustacean"></textarea>
     </div>
     <div class="btn-group" style="justify-content:flex-end;">
-      <button class="btn btn-ghost" type="button" onclick="closeModal('wordsModal')">取消</button>
-      <button class="btn btn-primary" type="button" id="btnSaveWords">保存到词典</button>
+      <button class="btn btn-ghost" type="button" onclick="closeModal('wordsModal')" data-i18n="cancel">取消</button>
+      <button class="btn btn-primary" type="button" id="btnSaveWords" data-i18n="wordsSave">保存到词典</button>
     </div>
   </div>
 </div>
@@ -1308,14 +1317,14 @@ body.dark .seg-btn:hover {
 <div class="modal-backdrop" id="voiceModal">
   <div class="modal" style="max-width:600px;">
     <div class="card-head">
-      <span class="card-title">🎙 多语种自然发音设置（Edge 神经语音）</span>
+      <span class="card-title" data-i18n="voiceTitle">🎙 多语种自然发音设置（Edge 神经语音）</span>
       <button class="icon-btn" type="button" onclick="closeModal('voiceModal')">✕</button>
     </div>
-    <div style="font-size:12px;color:var(--text-muted);line-height:1.5;">
-      默认自动为每种语言优选 Microsoft Edge <b>Online (Natural)</b> 自然语音，并实时同步到 StudyPop 单词本；你也可以按语言分别挑选喜欢的发音人并点击试听。
+    <div style="font-size:12px;color:var(--text-muted);line-height:1.5;" data-i18n="voiceDesc">
+      默认自动为每种语言优选 Microsoft Edge Online (Natural) 自然语音，并实时同步到 StudyPop 单词本；你也可以按语言分别挑选喜欢的发音人并点击试听。
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:10px;background:var(--surface-low);border:1px solid var(--border-soft);">
-      <span style="font-size:13px;font-weight:600;">朗读语速</span>
+      <span style="font-size:13px;font-weight:600;" data-i18n="voiceRateLbl">朗读语速</span>
       <div style="display:flex;align-items:center;gap:10px;flex:1;max-width:290px;">
         <input id="ctrlVoiceRate" type="range" min="0.7" max="1.3" step="0.05" value="0.95" style="flex:1;accent-color:#10b981;cursor:pointer;" />
         <span id="ctrlVoiceRateVal" style="font-family:var(--font-mono);font-size:12.5px;font-weight:700;min-width:42px;text-align:right;">0.95x</span>
@@ -1323,8 +1332,8 @@ body.dark .seg-btn:hover {
     </div>
     <div id="ctrlVoiceList" style="display:flex;flex-direction:column;gap:8px;max-height:330px;overflow-y:auto;padding-right:4px;"></div>
     <div class="row-between">
-      <button class="btn btn-ghost" type="button" id="btnResetVoices">恢复全部自动推荐</button>
-      <button class="btn btn-primary" type="button" onclick="closeModal('voiceModal')">完成</button>
+      <button class="btn btn-ghost" type="button" id="btnResetVoices" data-i18n="voiceReset">恢复全部自动推荐</button>
+      <button class="btn btn-primary" type="button" onclick="closeModal('voiceModal')" data-i18n="done">完成</button>
     </div>
   </div>
 </div>
@@ -1462,9 +1471,105 @@ const I18N = {
   }
 };
 
+const EXTRA_I18N = {
+  zh: {
+    defDeck: "默认卡片组", popPosLbl: "📐 弹窗位置与尺寸：", posAuto: "✨ 智能自适应", posBr: "↘ 始终右下角", posCenter: "◎ 始终居中",
+    apiTitle: "输入翻译引擎与大模型配置", apiFree: "免费极速翻译 (Keep-Alive)", apiLlm: "自定义大模型 API",
+    apiUrlLbl: "API Base URL（如 https://api.deepseek.com/v1 或本地 Ollama）", apiKeyLbl: "API Key（本地 Ollama 可留空）",
+    apiModelLbl: "模型名称（如 deepseek-chat / gpt-4o-mini / qwen2.5）", apiSave: "保存翻译设置",
+    wordsTitle: "添加自定义白名单单词", wordsLbl: "输入专有名词或技术缩写（空格或换行分隔，加入后不再误报拼写错误）",
+    wordsPh: "例如：StudyPop Obsidian DeepSeek Rustacean", wordsSave: "保存到词典",
+    voiceTitle: "🎙 多语种自然发音设置（Edge 神经语音）",
+    voiceDesc: "默认自动为每种语言优选 Microsoft Edge Online (Natural) 自然语音，并实时同步到 StudyPop 单词本；你也可以按语言分别挑选喜欢的发音人并试听。",
+    voiceRateLbl: "朗读语速", voiceReset: "恢复全部自动推荐", voiceAuto: "✨ 自动推荐", voiceOffline: "离线 · ", voiceSysDef: "系统默认", voicePreview: "▶ 试听",
+    cancel: "取消", done: "完成", savedOk: "已保存", hkWait: "等待按键…", hkPrompt: "请按下组合键 (Esc取消)", hkNeedMod: "需带 Ctrl/Alt/Shift 或 F1-F12",
+    promptNewDeck: "新建卡片组（支持 :: 嵌套子组，如 英语::Unit 1）：", toastPopupNow: "已弹出一轮复习卡片", toastApiSaved: "翻译引擎配置已保存", toastVoiceReset: "已恢复全部自动推荐发音"
+  },
+  en: {
+    defDeck: "Default Deck", popPosLbl: "📐 Popup Size & Position:", posAuto: "✨ Smart Auto", posBr: "↘ Bottom-Right", posCenter: "◎ Centered",
+    apiTitle: "Translation Engine & LLM API", apiFree: "Free Fast Translate (Keep-Alive)", apiLlm: "Custom LLM API (OpenAI-compatible)",
+    apiUrlLbl: "API Base URL (e.g. https://api.deepseek.com/v1 or local Ollama)", apiKeyLbl: "API Key (leave empty for local Ollama)",
+    apiModelLbl: "Model Name (e.g. deepseek-chat / gpt-4o-mini / qwen2.5)", apiSave: "Save API Settings",
+    wordsTitle: "Custom Whitelist Dictionary", wordsLbl: "Enter proper nouns or abbreviations (separated by spaces or new lines) to ignore during spell-check:",
+    wordsPh: "e.g. StudyPop Obsidian DeepSeek Rustacean", wordsSave: "Save to Dictionary",
+    voiceTitle: "🎙 Multi-Language Natural Voices (Edge Neural)",
+    voiceDesc: "Automatically selects Microsoft Edge Online (Natural) voices per language and syncs with StudyPop Vocab. You can pick any preferred voice and preview it below.",
+    voiceRateLbl: "Speech Rate", voiceReset: "Reset All to Auto", voiceAuto: "✨ Auto Best", voiceOffline: "Offline · ", voiceSysDef: "System Default", voicePreview: "▶ Test",
+    cancel: "Cancel", done: "Done", savedOk: "Saved", hkWait: "Listening…", hkPrompt: "Press shortcut (Esc cancels)", hkNeedMod: "Use Ctrl/Alt/Shift or F1-F12",
+    promptNewDeck: "New deck name (supports :: nested decks, e.g. English::Unit 1):", toastPopupNow: "Review popup launched", toastApiSaved: "Translation API settings saved", toastVoiceReset: "Reset all voices to Auto"
+  },
+  fi: {
+    defDeck: "Oletuspakka", popPosLbl: "📐 Ponnahdusikkunan koko & sijainti:", posAuto: "✨ Automaattinen", posBr: "↘ Oikea alakulma", posCenter: "◎ Keskitetty",
+    apiTitle: "Käännösmoottori & LLM API", apiFree: "Ilmainen pikakäännös", apiLlm: "Oma LLM API",
+    apiUrlLbl: "API Base URL", apiKeyLbl: "API Key", apiModelLbl: "Mallin nimi", apiSave: "Tallenna",
+    wordsTitle: "Oma sanakirja", wordsLbl: "Syötä sanat välilyönnillä tai rivinvaihdolla eroteltuna:", wordsPh: "StudyPop Obsidian", wordsSave: "Tallenna",
+    voiceTitle: "🎙 Luonnolliset puheäänet", voiceDesc: "Valitsee automaattisesti Microsoft Edge Online (Natural) -äänet jokaiselle kielelle.",
+    voiceRateLbl: "Puhenopeus", voiceReset: "Palauta oletukset", voiceAuto: "✨ Automaattinen", voiceOffline: "Paikallinen · ", voiceSysDef: "Järjestelmä", voicePreview: "▶ Kuuntele",
+    cancel: "Peruuta", done: "Valmis", savedOk: "Tallennettu", hkWait: "Odotetaan…", hkPrompt: "Paina näppäinyhdistelmää (Esc)", hkNeedMod: "Käytä Ctrl/Alt/Shift tai F1-F12",
+    promptNewDeck: "Uuden pakan nimi (esim. Suomi::Osa 1):", toastPopupNow: "Kertausikkuna avattu", toastApiSaved: "API-asetukset tallennettu", toastVoiceReset: "Äänet palautettu automaattisiksi"
+  },
+  sv: {
+    defDeck: "Standardlek", popPosLbl: "📐 Popup-storlek & position:", posAuto: "✨ Smart auto", posBr: "↘ Nedre högra", posCenter: "◎ Centrerad",
+    apiTitle: "Översättningsmotor & LLM API", apiFree: "Gratis snabböversättning", apiLlm: "Anpassat LLM API",
+    apiUrlLbl: "API Base URL", apiKeyLbl: "API Key", apiModelLbl: "Modellnamn", apiSave: "Spara",
+    wordsTitle: "Egen ordlista", wordsLbl: "Ange egna ord separerade med mellanslag eller radbrytning:", wordsPh: "StudyPop Obsidian", wordsSave: "Spara",
+    voiceTitle: "🎙 Naturliga röster", voiceDesc: "Väljer automatiskt Microsoft Edge Online (Natural)-röster per språk.",
+    voiceRateLbl: "Talhastighet", voiceReset: "Återställ alla", voiceAuto: "✨ Auto", voiceOffline: "Offline · ", voiceSysDef: "Systemstandard", voicePreview: "▶ Testa",
+    cancel: "Avbryt", done: "Klar", savedOk: "Sparat", hkWait: "Väntar…", hkPrompt: "Tryck genväg (Esc avbryter)", hkNeedMod: "Använd Ctrl/Alt/Shift eller F1-F12",
+    promptNewDeck: "Nytt namn på kortlek (t.ex. Svenska::Del 1):", toastPopupNow: "Repetitionskort öppnade", toastApiSaved: "API-inställningar sparade", toastVoiceReset: "Alla röster återställda"
+  },
+  de: {
+    defDeck: "Standardstapel", popPosLbl: "📐 Popup-Größe & Position:", posAuto: "✨ Automatisch", posBr: "↘ Unten rechts", posCenter: "◎ Zentriert",
+    apiTitle: "Übersetzung & LLM API", apiFree: "Kostenlose Schnellübersetzung", apiLlm: "Eigene LLM API",
+    apiUrlLbl: "API Base URL", apiKeyLbl: "API Key", apiModelLbl: "Modellname", apiSave: "Speichern",
+    wordsTitle: "Eigenes Wörterbuch", wordsLbl: "Wörter mit Leerzeichen oder Zeilenumbruch eingeben:", wordsPh: "StudyPop Obsidian", wordsSave: "Speichern",
+    voiceTitle: "🎙 Natürliche Stimmen", voiceDesc: "Wählt automatisch Microsoft Edge Online (Natural)-Stimmen pro Sprache.",
+    voiceRateLbl: "Sprechgeschwindigkeit", voiceReset: "Alle zurücksetzen", voiceAuto: "✨ Auto", voiceOffline: "Offline · ", voiceSysDef: "Systemstandard", voicePreview: "▶ Test",
+    cancel: "Abbrechen", done: "Fertig", savedOk: "Gespeichert", hkWait: "Warte…", hkPrompt: "Tastenkombination drücken (Esc)", hkNeedMod: "Ctrl/Alt/Shift oder F1-F12",
+    promptNewDeck: "Neuer Stapelname (z. B. Deutsch::Teil 1):", toastPopupNow: "Lernkarten geöffnet", toastApiSaved: "API-Einstellungen gespeichert", toastVoiceReset: "Stimmen zurückgesetzt"
+  },
+  fr: {
+    defDeck: "Paquet par défaut", popPosLbl: "📐 Taille et position :", posAuto: "✨ Auto intelligent", posBr: "↘ En bas à droite", posCenter: "◎ Centré",
+    apiTitle: "Moteur de traduction & LLM API", apiFree: "Traduction gratuite rapide", apiLlm: "API LLM personnalisée",
+    apiUrlLbl: "API Base URL", apiKeyLbl: "Clé API", apiModelLbl: "Nom du modèle", apiSave: "Enregistrer",
+    wordsTitle: "Dictionnaire personnalisé", wordsLbl: "Saisissez des mots séparés par des espaces ou retours à la ligne :", wordsPh: "StudyPop Obsidian", wordsSave: "Enregistrer",
+    voiceTitle: "🎙 Voix naturelles (Edge)", voiceDesc: "Sélectionne automatiquement les voix Microsoft Edge Online (Natural) par langue.",
+    voiceRateLbl: "Vitesse", voiceReset: "Tout réinitialiser", voiceAuto: "✨ Auto", voiceOffline: "Hors ligne · ", voiceSysDef: "Système", voicePreview: "▶ Tester",
+    cancel: "Annuler", done: "Terminé", savedOk: "Enregistré", hkWait: "Écoute…", hkPrompt: "Appuyez sur le raccourci (Esc)", hkNeedMod: "Ctrl/Alt/Shift ou F1-F12",
+    promptNewDeck: "Nouveau paquet (ex. Français::Unité 1) :", toastPopupNow: "Cartes ouvertes", toastApiSaved: "API enregistrée", toastVoiceReset: "Voix réinitialisées"
+  },
+  es: {
+    defDeck: "Mazo por defecto", popPosLbl: "📐 Tamaño y posición:", posAuto: "✨ Automático", posBr: "↘ Abajo derecha", posCenter: "◎ Centrado",
+    apiTitle: "Motor de traducción y LLM API", apiFree: "Traducción rápida gratuita", apiLlm: "API LLM personalizada",
+    apiUrlLbl: "API Base URL", apiKeyLbl: "API Key", apiModelLbl: "Nombre del modelo", apiSave: "Guardar",
+    wordsTitle: "Diccionario personalizado", wordsLbl: "Introduce palabras separadas por espacios o saltos de línea:", wordsPh: "StudyPop Obsidian", wordsSave: "Guardar",
+    voiceTitle: "🎙 Voces naturales (Edge)", voiceDesc: "Selecciona automáticamente voces Microsoft Edge Online (Natural) para cada idioma.",
+    voiceRateLbl: "Velocidad", voiceReset: "Restablecer todo", voiceAuto: "✨ Auto", voiceOffline: "Sin conexión · ", voiceSysDef: "Sistema", voicePreview: "▶ Probar",
+    cancel: "Cancelar", done: "Listo", savedOk: "Guardado", hkWait: "Escuchando…", hkPrompt: "Pulsa el atajo (Esc cancela)", hkNeedMod: "Usa Ctrl/Alt/Shift o F1-F12",
+    promptNewDeck: "Nuevo mazo (ej. Español::Unidad 1):", toastPopupNow: "Tarjetas abiertas", toastApiSaved: "Configuración API guardada", toastVoiceReset: "Voces restablecidas"
+  },
+  ja: {
+    defDeck: "デフォルトデッキ", popPosLbl: "📐 ポップアップサイズ・位置：", posAuto: "✨ 自動調整", posBr: "↘ 常に右下", posCenter: "◎ 常に中央",
+    apiTitle: "翻訳エンジン・LLM API 設定", apiFree: "無料高速翻訳 (Keep-Alive)", apiLlm: "カスタム LLM API",
+    apiUrlLbl: "API Base URL", apiKeyLbl: "API Key（ローカル Ollama は空欄可）", apiModelLbl: "モデル名", apiSave: "保存",
+    wordsTitle: "ユーザー辞書に追加", wordsLbl: "スペースまたは改行区切りで単語を入力：", wordsPh: "StudyPop Obsidian", wordsSave: "保存",
+    voiceTitle: "🎙 多言語ナチュラル音声設定（Edge）", voiceDesc: "言語ごとに Microsoft Edge Online (Natural) 音声を自動選択します。",
+    voiceRateLbl: "読み上げ速度", voiceReset: "すべて自動に戻す", voiceAuto: "✨ 自動推奨", voiceOffline: "オフライン · ", voiceSysDef: "システム既定", voicePreview: "▶ 試聴",
+    cancel: "キャンセル", done: "完了", savedOk: "保存しました", hkWait: "入力待ち…", hkPrompt: "キーを押してください (Esc取消)", hkNeedMod: "Ctrl/Alt/Shift または F1-F12",
+    promptNewDeck: "新しいデッキ名（例：英語::Unit 1）：", toastPopupNow: "カードを表示しました", toastApiSaved: "API設定を保存しました", toastVoiceReset: "音声を自動設定に戻しました"
+  }
+};
+
 function t(key) {
   const dict = I18N[state.uiLang] || I18N.en;
-  return dict[key] ?? I18N.en[key] ?? key;
+  const ext = EXTRA_I18N[state.uiLang] || EXTRA_I18N.en;
+  return dict[key] ?? ext[key] ?? I18N.en[key] ?? EXTRA_I18N.en[key] ?? key;
+}
+
+function displayDeckName(d) {
+  const s = String(d || "默认卡片组");
+  if (s === "默认卡片组") return t("defDeck");
+  return s.replace(/^默认卡片组::/, t("defDeck") + "::");
 }
 
 function applyUiLang(langCode) {
@@ -1474,39 +1579,44 @@ function applyUiLang(langCode) {
     const k = el.getAttribute("data-i18n");
     if (k) el.textContent = t(k);
   });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => {
+    const k = el.getAttribute("data-i18n-ph");
+    if (k) el.setAttribute("placeholder", t(k));
+  });
 }
 
 // Reordered strictly: English -> Finnish -> Swedish -> German -> ...
 const GRAMMAR_LANGS = [
-  { code: "auto", label: "自动识别" },
-  { code: "en", label: "英语 English" },
-  { code: "fi", label: "芬兰语 Suomi" },
-  { code: "sv", label: "瑞典语 Svenska" },
-  { code: "de", label: "德语 Deutsch" },
-  { code: "no", label: "挪威语 Norsk" },
-  { code: "da", label: "丹麦语 Dansk" },
-  { code: "fr", label: "法语 Français" },
-  { code: "es", label: "西班牙语 Español" },
-  { code: "it", label: "意大利语 Italiano" },
-  { code: "pt", label: "葡萄牙语 Português" },
-  { code: "nl", label: "荷兰语 Nederlands" },
-  { code: "zh-Hans", label: "中文 简体中文" },
-  { code: "ja", label: "日语 日本語" },
-  { code: "ko", label: "韩语 한국어" },
-  { code: "pl", label: "波兰语 Polski" },
-  { code: "ru", label: "俄语 Русский" },
-  { code: "uk", label: "乌克兰语 Українська" },
-  { code: "cs", label: "捷克语 Čeština" },
-  { code: "tr", label: "土耳其语 Türkçe" },
-  { code: "ar", label: "阿拉伯语 العربية" },
-  { code: "vi", label: "越南语 Tiếng Việt" },
-  { code: "th", label: "泰语 ไทย" }
+  { code: "auto", zh: "自动识别", native: "Auto Detect" },
+  { code: "en", zh: "英语 English", native: "English" },
+  { code: "fi", zh: "芬兰语 Suomi", native: "Suomi" },
+  { code: "sv", zh: "瑞典语 Svenska", native: "Svenska" },
+  { code: "de", zh: "德语 Deutsch", native: "Deutsch" },
+  { code: "no", zh: "挪威语 Norsk", native: "Norsk" },
+  { code: "da", zh: "丹麦语 Dansk", native: "Dansk" },
+  { code: "fr", zh: "法语 Français", native: "Français" },
+  { code: "es", zh: "西班牙语 Español", native: "Español" },
+  { code: "it", zh: "意大利语 Italiano", native: "Italiano" },
+  { code: "pt", zh: "葡萄牙语 Português", native: "Português" },
+  { code: "nl", zh: "荷兰语 Nederlands", native: "Nederlands" },
+  { code: "zh-Hans", zh: "中文 简体中文", native: "中文 (简体)" },
+  { code: "ja", zh: "日语 日本語", native: "日本語" },
+  { code: "ko", zh: "韩语 한국어", native: "한국어" },
+  { code: "pl", zh: "波兰语 Polski", native: "Polski" },
+  { code: "ru", zh: "俄语 Русский", native: "Русский" },
+  { code: "uk", zh: "乌克兰语 Українська", native: "Українська" },
+  { code: "cs", zh: "捷克语 Čeština", native: "Čeština" },
+  { code: "tr", zh: "土耳其语 Türkçe", native: "Türkçe" },
+  { code: "ar", zh: "阿拉伯语 العربية", native: "العربية" },
+  { code: "vi", zh: "越南语 Tiếng Việt", native: "Tiếng Việt" },
+  { code: "th", zh: "泰语 ไทย", native: "ไทย" }
 ];
 
 function getLangLabel(code) {
   if (code === "auto") return t("autoDetect");
   const f = GRAMMAR_LANGS.find(x => x.code === code);
-  return f ? f.label : code;
+  if (!f) return code;
+  return state.uiLang === "zh" ? f.zh : f.native;
 }
 
 function showToast(msg) {
@@ -1544,7 +1654,7 @@ function renderState(data) {
   applyUiLang(effLang);
   document.getElementById("selUiLang").value = c.ui_lang || "auto";
 
-  const hk = c.lookup_hotkey || "Alt+Q";
+  const hk = c.lookup_hotkey || "Ctrl+Q";
   document.getElementById("topHkLookup").textContent = `${hk} ${t("hkLookup")}`;
   if (!state.recordingHk) {
     document.getElementById("hkDisplay").textContent = hk;
@@ -1566,6 +1676,10 @@ function renderState(data) {
   document.querySelectorAll("#popupModeGroup .dialect-btn").forEach(b => {
     b.classList.toggle("active", b.dataset.pmode === pMode);
   });
+  const pPos = ["auto", "bottom_right", "center"].includes(c.popup_position) ? c.popup_position : "auto";
+  document.querySelectorAll("#popupPosGroup .dialect-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.ppos === pPos);
+  });
   let sumText = `${pDue} ${t("dueShort")} / ${t("totalShort")} ${pTotal} ${t("cardsWord")}`.trim();
   if (pDue === 0 && pTotal > 0) {
     sumText += ` · ${pMode === "due_only" ? t("pmDueHint") : t("pmSmartHint")}`;
@@ -1581,7 +1695,7 @@ function renderState(data) {
   renderPopupDeckPicker();
 
   const fmtOpt = (d) => {
-    const parts = d.split("::");
+    const parts = displayDeckName(d).split("::");
     const depth = parts.length - 1;
     const prefix = depth > 0 ? "\u00A0\u00A0".repeat(depth) + "└ " : "";
     return `${prefix}${parts[parts.length - 1]}`;
@@ -1736,7 +1850,7 @@ function renderLangPicker() {
     row.className = "lang-row" + (item.code === curCode ? " selected" : "");
 
     const nameEl = document.createElement("span");
-    nameEl.textContent = item.label;
+    nameEl.textContent = getLangLabel(item.code);
     row.appendChild(nameEl);
 
     if (item.code === "auto") {
@@ -1748,7 +1862,7 @@ function renderLangPicker() {
       }
       row.addEventListener("click", () => {
         document.getElementById("langPicker").classList.remove("open");
-        saveConfigPatch({ grammar_lang: "auto" }, "已切换：自动识别");
+        saveConfigPatch({ grammar_lang: "auto" }, t("autoDetect"));
       });
     } else {
       const ready = item.code === "en" || useLlm || !!state.langPackReady[item.code];
@@ -1762,7 +1876,7 @@ function renderLangPicker() {
         row.appendChild(chk);
         row.addEventListener("click", () => {
           document.getElementById("langPicker").classList.remove("open");
-          saveConfigPatch({ grammar_lang: item.code }, `纠错语言已切换：${item.label}`);
+          saveConfigPatch({ grammar_lang: item.code }, getLangLabel(item.code));
         });
       } else {
         const btn = document.createElement("button");
@@ -1777,7 +1891,7 @@ function renderLangPicker() {
         row.appendChild(btn);
         row.addEventListener("click", () => {
           document.getElementById("langPicker").classList.remove("open");
-          saveConfigPatch({ grammar_lang: item.code }, `已选择：${item.label}`);
+          saveConfigPatch({ grammar_lang: item.code }, getLangLabel(item.code));
         });
       }
     }
@@ -1801,39 +1915,35 @@ document.addEventListener("click", (e) => {
 // Card 1 quick actions
 document.getElementById("btnOpenTr").addEventListener("click", async () => {
   await api("/api/action/translate-bar", "POST", {});
-  showToast("已唤起输入翻译悬浮条");
+  showToast(t("tileTr"));
 });
 document.getElementById("btnOpenStudy").addEventListener("click", async () => {
   await api("/api/action/open-study", "POST", {});
-  showToast("正在打开 StudyPop 单词本…");
+  showToast(t("tileStudy"));
 });
 document.getElementById("btnOpenApi").addEventListener("click", () => openModal("apiModal"));
 
 document.getElementById("chkAutoStart").addEventListener("change", (e) => {
-  saveConfigPatch(
-    { auto_start: e.target.checked },
-    e.target.checked ? "已开启开机自动启动（开机后静默驻留托盘）" : "已关闭开机自动启动"
-  );
+  saveConfigPatch({ auto_start: e.target.checked }, t("savedOk"));
 });
 
 // Card 2 scheduled popup controls
 document.querySelectorAll("#popupModeGroup .dialect-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     const pm = btn.dataset.pmode;
-    saveConfigPatch(
-      { popup_mode: pm },
-      pm === "due_only"
-        ? "已切换为「仅到期才弹」（严格记忆曲线）"
-        : "已切换为「智能循环弹出」（优先到期，刷完自动轮播巩固）"
-    );
+    saveConfigPatch({ popup_mode: pm }, btn.textContent.trim());
+  });
+});
+
+document.querySelectorAll("#popupPosGroup .dialect-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const pp = btn.dataset.ppos;
+    saveConfigPatch({ popup_position: pp }, btn.textContent.trim());
   });
 });
 
 document.getElementById("chkPopupEnabled").addEventListener("change", (e) => {
-  saveConfigPatch(
-    { popup_enabled: e.target.checked },
-    e.target.checked ? "已开启定时右下角闪卡复习" : "已暂停定时弹窗（仍可手动弹出预览）"
-  );
+  saveConfigPatch({ popup_enabled: e.target.checked }, t("savedOk"));
 });
 
 function syncPopupDirtyState() {
@@ -1890,22 +2000,22 @@ async function applyPopupSettings(andLaunch) {
   const mins = parseFloat(document.getElementById("inpPopupMin").value);
   const cnt = parseInt(document.getElementById("inpPopupCnt").value, 10);
   if (!isFinite(mins) || mins < 1) {
-    showToast("请输入大于等于 1 的分钟数");
+    showToast(">= 1 " + t("mins"));
     return;
   }
   if (!Number.isInteger(cnt) || cnt < 1) {
-    showToast("请输入大于等于 1 的整数张数");
+    showToast(">= 1 " + t("cardsUnit"));
     return;
   }
   state.popupDirty = false;
   await saveConfigPatch(
     { popup_interval_minutes: mins, popup_batch_size: cnt },
-    andLaunch ? null : `定时配置已生效：每 ${fmtMin(mins)} 分钟弹出 ${cnt} 张`
+    andLaunch ? null : `${t("savedOk")} (${fmtMin(mins)} ${t("mins")} / ${cnt} ${t("cardsUnit")})`
   );
   syncPopupDirtyState();
   if (andLaunch) {
     await api("/api/action/popup-now", "POST", {});
-    showToast("已在桌面右下角弹出一轮复习卡片");
+    showToast(t("toastPopupNow"));
   }
 }
 
@@ -1978,7 +2088,7 @@ function renderPopupDeckPicker() {
       const sp = document.createElement("span");
       sp.className = "pchip";
       const txt = document.createElement("span");
-      txt.textContent = d;
+      txt.textContent = displayDeckName(d);
       const xBtn = document.createElement("button");
       xBtn.type = "button";
       xBtn.className = "pchip-x";
@@ -2019,7 +2129,7 @@ function renderPopupDeckPicker() {
   menuEl.appendChild(head);
 
   for (const d of decks) {
-    const parts = d.split("::");
+    const parts = displayDeckName(d).split("::");
     const depth = parts.length - 1;
     const leaf = parts[parts.length - 1];
     const row = document.createElement("div");
@@ -2064,35 +2174,35 @@ document.getElementById("btnPopupNow").addEventListener("click", () => applyPopu
 
 document.getElementById("selSaveDeck").addEventListener("change", (e) => {
   const v = e.target.value;
-  saveConfigPatch({ default_save_deck: v }, `默认收藏卡片组已设为：${v}`);
+  saveConfigPatch({ default_save_deck: v }, displayDeckName(v));
 });
 
 document.getElementById("btnQuickNewDeck").addEventListener("click", async () => {
-  const name = prompt("新建卡片组（支持 :: 嵌套子组，如 英语::Unit 1）：");
+  const name = prompt(t("promptNewDeck"));
   if (!name || !name.trim()) return;
   const res = await api("/api/decks/create", "POST", { name: name.trim() });
   if (res.ok && res.created_deck) {
-    await saveConfigPatch({ default_save_deck: res.created_deck }, `已新建并设为默认卡片组：${res.created_deck}`);
+    await saveConfigPatch({ default_save_deck: res.created_deck }, displayDeckName(res.created_deck));
   } else {
-    showToast(res.error || "新建卡片组失败");
+    showToast(res.error || "Error");
   }
 });
 
 // Card 3 mode, dialect, autoselect, hotkey recorder
 document.querySelectorAll("#modeSegment .seg-btn").forEach(btn => {
   btn.addEventListener("click", () => {
-    saveConfigPatch({ auto_mode: btn.dataset.mode }, `已切换纠错模式：${btn.textContent.trim()}`);
+    saveConfigPatch({ auto_mode: btn.dataset.mode }, btn.textContent.trim());
   });
 });
 
 document.querySelectorAll("#dialectGroup .dialect-btn").forEach(btn => {
   btn.addEventListener("click", () => {
-    saveConfigPatch({ dialect: btn.dataset.dialect }, `已切换英语方言：${btn.dataset.dialect}`);
+    saveConfigPatch({ dialect: btn.dataset.dialect }, btn.dataset.dialect);
   });
 });
 
 document.getElementById("chkAutoSelect").addEventListener("change", (e) => {
-  saveConfigPatch({ auto_select_all: e.target.checked }, "手动纠错自动全选设置已更新");
+  saveConfigPatch({ auto_select_all: e.target.checked }, t("savedOk"));
 });
 
 document.getElementById("btnOpenWords").addEventListener("click", () => {
@@ -2105,9 +2215,9 @@ function stopHkRecord(restoreText = true) {
   const cap = document.getElementById("hkDisplay");
   const btn = document.getElementById("btnRecordHk");
   cap.classList.remove("recording");
-  btn.textContent = "🎙 点击录制新快捷键";
+  btn.textContent = t("btnRecHk");
   if (restoreText) {
-    cap.textContent = state.config.lookup_hotkey || "Alt+Q";
+    cap.textContent = state.config.lookup_hotkey || "Ctrl+Q";
   }
 }
 
@@ -2119,18 +2229,18 @@ document.getElementById("btnRecordHk").addEventListener("click", () => {
   state.recordingHk = true;
   const cap = document.getElementById("hkDisplay");
   cap.classList.add("recording");
-  cap.textContent = "请按下组合键 (Esc取消)";
-  document.getElementById("btnRecordHk").textContent = "等待按键…";
+  cap.textContent = t("hkPrompt");
+  document.getElementById("btnRecordHk").textContent = t("hkWait");
 });
 
 document.getElementById("btnResetHk").addEventListener("click", async () => {
   stopHkRecord(false);
-  const res = await api("/api/hotkey", "POST", { hotkey: "Alt+Q" });
+  const res = await api("/api/hotkey", "POST", { hotkey: "Ctrl+Q" });
   if (res.ok) {
     renderState(res);
-    showToast("已恢复默认划词快捷键：Alt+Q");
+    showToast("Ctrl+Q");
   } else {
-    showToast(res.error || "恢复失败");
+    showToast(res.error || "Error");
   }
 });
 
@@ -2140,7 +2250,7 @@ window.addEventListener("keydown", async (e) => {
   e.stopPropagation();
   if (e.key === "Escape") {
     stopHkRecord(true);
-    showToast("已取消快捷键录制");
+    showToast(t("cancel"));
     return;
   }
   if (["Control", "Alt", "Shift", "Meta"].includes(e.key)) return;
@@ -2157,7 +2267,7 @@ window.addEventListener("keydown", async (e) => {
   }
   const hasMod = e.ctrlKey || e.altKey || e.shiftKey;
   if (!keyName || (!hasMod && !/^F([1-9]|1[0-2])$/.test(keyName))) {
-    document.getElementById("hkDisplay").textContent = "需带 Ctrl/Alt/Shift 或 F1-F12";
+    document.getElementById("hkDisplay").textContent = t("hkNeedMod");
     return;
   }
   const parts = [];
@@ -2171,10 +2281,10 @@ window.addEventListener("keydown", async (e) => {
   stopHkRecord(false);
   if (res.ok) {
     renderState(res);
-    showToast(`划词快捷键已更新为：${combo}`);
+    showToast(`${combo} · ${t("savedOk")}`);
   } else {
-    document.getElementById("hkDisplay").textContent = state.config.lookup_hotkey || "Alt+Q";
-    showToast(res.error || `${combo} 已被其他软件占用`);
+    document.getElementById("hkDisplay").textContent = state.config.lookup_hotkey || "Ctrl+Q";
+    showToast(res.error || combo);
   }
 });
 
@@ -2194,7 +2304,7 @@ document.getElementById("btnSaveApi").addEventListener("click", async () => {
     llm_base_url: document.getElementById("inpBaseUrl").value.trim(),
     llm_api_key: document.getElementById("inpApiKey").value.trim(),
     llm_model: document.getElementById("inpModel").value.trim() || "deepseek-chat"
-  }, "翻译引擎配置已保存并立即生效");
+  }, t("toastApiSaved"));
   closeModal("apiModal");
 });
 
@@ -2203,24 +2313,24 @@ document.getElementById("btnSaveWords").addEventListener("click", async () => {
   if (!raw) { closeModal("wordsModal"); return; }
   const res = await api("/api/words", "POST", { text: raw });
   if (res.ok) {
-    showToast(`已添加 ${res.added} 个单词到自定义白名单`);
+    showToast(`+${res.added} ${t("savedOk")}`);
     closeModal("wordsModal");
   }
 });
 
-// Per-Language Edge Natural Voice Picker (synced with HarperStudy via config.json)
+// Per-Language Edge Natural Voice Picker (synced with StudyPop Vocab via config.json)
 const CTRL_TTS_LANGS = [
-  { code: "en", label: "英语 English", bcp: "en-US", prefixes: ["en-"], prefer: ["Aria Online (Natural)", "Emma Multilingual Online (Natural)", "Andrew Multilingual Online (Natural)", "Jenny Online (Natural)", "Sonia Online (Natural)"], sample: "Practice makes perfect. Knowledge is power." },
-  { code: "fi", label: "芬兰语 Suomi", bcp: "fi-FI", prefixes: ["fi-"], prefer: ["Noora Online (Natural)", "Harri Online (Natural)", "Selma Online (Natural)"], sample: "Hei, kiitos paljon avusta! Mukavaa päivää." },
-  { code: "sv", label: "瑞典语 Svenska", bcp: "sv-SE", prefixes: ["sv-"], prefer: ["Sofie Online (Natural)", "Mattias Online (Natural)"], sample: "Hej, tack så mycket för hjälpen!" },
-  { code: "de", label: "德语 Deutsch", bcp: "de-DE", prefixes: ["de-"], prefer: ["Katja Online (Natural)", "Conrad Online (Natural)", "Amala Online (Natural)"], sample: "Guten Tag! Wie geht es Ihnen heute?" },
-  { code: "fr", label: "法语 Français", bcp: "fr-FR", prefixes: ["fr-"], prefer: ["Denise Online (Natural)", "Henri Online (Natural)"], sample: "Bonjour, merci beaucoup pour votre aide." },
-  { code: "es", label: "西班牙语 Español", bcp: "es-ES", prefixes: ["es-"], prefer: ["Elvira Online (Natural)", "Alvaro Online (Natural)"], sample: "Hola, muchas gracias por tu ayuda." },
-  { code: "no", label: "挪威语 Norsk", bcp: "nb-NO", prefixes: ["nb-", "no-"], prefer: ["Pernille Online (Natural)", "Finn Online (Natural)"], sample: "Hei, tusen takk for hjelpen!" },
-  { code: "da", label: "丹麦语 Dansk", bcp: "da-DK", prefixes: ["da-"], prefer: ["Christel Online (Natural)", "Jeppe Online (Natural)"], sample: "Hej, mange tak for hjælpen!" },
-  { code: "ja", label: "日语 日本語", bcp: "ja-JP", prefixes: ["ja-"], prefer: ["Nanami Online (Natural)", "Keita Online (Natural)"], sample: "こんにちは、毎日の復習を続けましょう。" },
-  { code: "ko", label: "韩语 한국어", bcp: "ko-KR", prefixes: ["ko-"], prefer: ["SunHi Online (Natural)", "InJoon Online (Natural)"], sample: "안녕하세요, 오늘도 열심히 공부해 봅시다." },
-  { code: "zh", label: "中文 简体中文", bcp: "zh-CN", prefixes: ["zh-"], prefer: ["Xiaoxiao Online (Natural)", "Yunxi Online (Natural)", "Xiaoyi Online (Natural)"], sample: "你好，欢迎使用自然语音朗读。" }
+  { code: "en", zh: "英语 English", native: "English", bcp: "en-US", prefixes: ["en-"], prefer: ["Aria Online (Natural)", "Emma Multilingual Online (Natural)", "Andrew Multilingual Online (Natural)", "Jenny Online (Natural)", "Sonia Online (Natural)"], sample: "Practice makes perfect. Knowledge is power." },
+  { code: "fi", zh: "芬兰语 Suomi", native: "Suomi", bcp: "fi-FI", prefixes: ["fi-"], prefer: ["Noora Online (Natural)", "Harri Online (Natural)", "Selma Online (Natural)"], sample: "Hei, kiitos paljon avusta! Mukavaa päivää." },
+  { code: "sv", zh: "瑞典语 Svenska", native: "Svenska", bcp: "sv-SE", prefixes: ["sv-"], prefer: ["Sofie Online (Natural)", "Mattias Online (Natural)"], sample: "Hej, tack så mycket för hjälpen!" },
+  { code: "de", zh: "德语 Deutsch", native: "Deutsch", bcp: "de-DE", prefixes: ["de-"], prefer: ["Katja Online (Natural)", "Conrad Online (Natural)", "Amala Online (Natural)"], sample: "Guten Tag! Wie geht es Ihnen heute?" },
+  { code: "fr", zh: "法语 Français", native: "Français", bcp: "fr-FR", prefixes: ["fr-"], prefer: ["Denise Online (Natural)", "Henri Online (Natural)"], sample: "Bonjour, merci beaucoup pour votre aide." },
+  { code: "es", zh: "西班牙语 Español", native: "Español", bcp: "es-ES", prefixes: ["es-"], prefer: ["Elvira Online (Natural)", "Alvaro Online (Natural)"], sample: "Hola, muchas gracias por tu ayuda." },
+  { code: "no", zh: "挪威语 Norsk", native: "Norsk", bcp: "nb-NO", prefixes: ["nb-", "no-"], prefer: ["Pernille Online (Natural)", "Finn Online (Natural)"], sample: "Hei, tusen takk for hjelpen!" },
+  { code: "da", zh: "丹麦语 Dansk", native: "Dansk", bcp: "da-DK", prefixes: ["da-"], prefer: ["Christel Online (Natural)", "Jeppe Online (Natural)"], sample: "Hej, mange tak for hjælpen!" },
+  { code: "ja", zh: "日语 日本語", native: "日本語", bcp: "ja-JP", prefixes: ["ja-"], prefer: ["Nanami Online (Natural)", "Keita Online (Natural)"], sample: "こんにちは、毎日の復習を続けましょう。" },
+  { code: "ko", zh: "韩语 한국어", native: "한국어", bcp: "ko-KR", prefixes: ["ko-"], prefer: ["SunHi Online (Natural)", "InJoon Online (Natural)"], sample: "안녕하세요, 오늘도 열심히 공부해 봅시다." },
+  { code: "zh", zh: "中文 简体中文", native: "中文 (简体)", bcp: "zh-CN", prefixes: ["zh-"], prefer: ["Xiaoxiao Online (Natural)", "Yunxi Online (Natural)", "Xiaoyi Online (Natural)"], sample: "你好，欢迎使用自然语音朗读。" }
 ];
 
 let CTRL_VOICES = [];
@@ -2244,7 +2354,7 @@ function fmtCtrlVoice(v) {
     .replace(/^Microsoft\s+/i, "")
     .replace(/\s+Online\s*\(Natural\)\s*-\s*/i, " · ")
     .replace(/\s*\(Natural\)/i, "");
-  return `${isCtrlNatural(v) ? "✨ " : "离线 · "}${clean} [${v.lang}]`;
+  return `${isCtrlNatural(v) ? "✨ " : t("voiceOffline")}${clean} [${v.lang}]`;
 }
 function getCtrlVoicesFor(langCode) {
   const cfg = CTRL_TTS_LANGS.find(x => x.code === langCode) || CTRL_TTS_LANGS[0];
@@ -2282,16 +2392,17 @@ function renderCtrlVoiceModal() {
   for (const l of CTRL_TTS_LANGS) {
     const vs = getCtrlVoicesFor(l.code);
     const saved = savedMap[l.code] || "";
+    const langLabel = state.uiLang === "zh" ? l.zh : l.native;
     const row = document.createElement("div");
     row.style.cssText = "display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:var(--surface-low);border:1px solid var(--border-soft);";
     const lbl = document.createElement("span");
     lbl.style.cssText = "min-width:108px;font-size:12.5px;font-weight:700;";
-    lbl.textContent = l.label;
+    lbl.textContent = langLabel;
     const sel = document.createElement("select");
     sel.style.cssText = "flex:1;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;outline:none;";
     const optAuto = document.createElement("option");
     optAuto.value = "";
-    optAuto.textContent = `✨ 自动推荐（${vs[0] ? fmtCtrlVoice(vs[0]) : "系统默认"}）`;
+    optAuto.textContent = `${t("voiceAuto")} (${vs[0] ? fmtCtrlVoice(vs[0]) : t("voiceSysDef")})`;
     sel.appendChild(optAuto);
     for (const v of vs) {
       const o = document.createElement("option");
@@ -2302,14 +2413,14 @@ function renderCtrlVoiceModal() {
     }
     sel.addEventListener("change", () => {
       const vn = sel.value;
-      saveConfigPatch({ tts_voices: { [l.code]: vn } }, `已更新「${l.label}」发音`);
+      saveConfigPatch({ tts_voices: { [l.code]: vn } }, `${langLabel} · ${t("savedOk")}`);
       previewCtrlVoice(l.code, vn);
     });
     const btnPlay = document.createElement("button");
     btnPlay.type = "button";
     btnPlay.className = "btn";
     btnPlay.style.cssText = "padding:5px 10px;font-size:12px;flex-shrink:0;";
-    btnPlay.textContent = "▶ 试听";
+    btnPlay.textContent = t("voicePreview");
     btnPlay.addEventListener("click", () => previewCtrlVoice(l.code, sel.value));
     row.append(lbl, sel, btnPlay);
     listEl.appendChild(row);
@@ -2329,7 +2440,7 @@ document.getElementById("ctrlVoiceRate").addEventListener("change", (e) => {
 document.getElementById("btnResetVoices").addEventListener("click", async () => {
   const clearMap = {};
   for (const l of CTRL_TTS_LANGS) clearMap[l.code] = "";
-  await saveConfigPatch({ tts_voices: clearMap, tts_rate: 0.95 }, "已恢复全部语言为 Edge 自然语音自动推荐");
+  await saveConfigPatch({ tts_voices: clearMap, tts_rate: 0.95 }, t("toastVoiceReset"));
   renderCtrlVoiceModal();
 });
 

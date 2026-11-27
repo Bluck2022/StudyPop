@@ -7,7 +7,7 @@
 **Suite ligera para Windows en Rust puro: corrección multilingüe sin conexión, traducción en vivo, voces neuronales naturales y tarjetas SRS locales**
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-0078D4?style=flat-square&logo=windows)
-![Version](https://img.shields.io/badge/Release-v2.2.0-10B981?style=flat-square)
+![Version](https://img.shields.io/badge/Release-v3.0.0-10B981?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-3B82F6?style=flat-square)
 
 **🌐 Idioma:**
@@ -45,7 +45,7 @@ Abre **Configuración** (`Win + I`) → **Hora e idioma** → **Idioma y región
 
 ---
 
-## 2. Voces neuronales naturales de Edge por idioma (Nuevo en v2.2.0)
+## 2. Voces neuronales naturales de Edge por idioma (Nuevo en v3.0.0)
 
 <p align="center">
   <img src="screenshots/voice-settings.png" alt="Configuración de voces" width="820" />
@@ -68,10 +68,10 @@ Abre **Configuración** (`Win + I`) → **Hora e idioma** → **Idioma y región
 
 | Atajo | Función |
 | :--- | :--- |
-| `Alt + Q` | Buscar texto seleccionado y guardarlo en un mazo (personalizable) |
+| `Ctrl + Q` | Buscar texto seleccionado y guardarlo en un mazo (personalizable) |
 | `Ctrl + Alt + T` | Abrir barra de traducción en vivo (`Enter` para insertar) |
 | `Ctrl + Alt + G` | Corregir texto seleccionado manualmente |
 | `F2` | Aceptar sugerencia de corrección |
 | `Ctrl + Alt + H` | Abrir **StudyPop Ajustes** |
 
-Descarga **`StudyPop-v2.2.0-win-x64.zip`** en **[Releases](https://github.com/Bluck2022/StudyPop/releases)**, descomprime ambos `.exe` en la misma carpeta y ejecuta `StudyPop.exe`. ([Licencia MIT](../LICENSE))
+Descarga **`StudyPop-v3.0.0-win-x64.zip`** en **[Releases](https://github.com/Bluck2022/StudyPop/releases)**, descomprime ambos `.exe` en la misma carpeta y ejecuta `StudyPop.exe`. ([Licencia MIT](../LICENSE))

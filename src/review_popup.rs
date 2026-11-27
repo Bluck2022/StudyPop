@@ -3,24 +3,28 @@
 //! 4 pastel rounded rating buttons (重来·1, 困难·2, 良好·3, 简单·4), Windows 11 rounded corners + shadow,
 //! zero WebView overhead, directly synced with shared vocab.json SRS schedule.
 
-use crate::config::load_config;
+use crate::config::{app_dir, effective_ui_lang, load_config};
 use crate::vocab::{
-    apply_review, compute_next_schedule, deck_matches_any, format_duration_zh, load_store,
-    now_unix, record_practice_review, VocabCard, DEFAULT_DECK,
+    apply_review, card_prefers_wide, compute_next_schedule, deck_matches_any, format_duration_lang,
+    format_duration_zh, load_store, now_unix, record_practice_review, VocabCard, DEFAULT_DECK,
 };
-use crate::win_util::{dpi_scale, sc, to_wide};
+use crate::win_util::{dpi_scale, get_window_text, sc, to_wide};
+use serde_json::{json, Value};
 use std::collections::hash_map::DefaultHasher;
 use std::ffi::c_void;
 use std::hash::{Hash, Hasher};
+use std::path::Path;
+use std::process::Command;
 use std::ptr::{null, null_mut};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Mutex, OnceLock};
 use std::thread;
+use std::time::Duration;
 use windows_sys::Win32::Foundation::*;
 use windows_sys::Win32::Graphics::Gdi::*;
 use windows_sys::Win32::Networking::WinHttp::*;
 use windows_sys::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress, LoadLibraryW};
-use windows_sys::Win32::UI::Input::KeyboardAndMouse::{SetFocus, VK_ESCAPE, VK_SPACE};
+use windows_sys::Win32::UI::Input::KeyboardAndMouse::{VK_ESCAPE, VK_SPACE};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
 
 fn rgb(r: u8, g: u8, b: u8) -> u32 {
@@ -598,7 +602,7 @@ unsafe fn paint_popup(hwnd: HWND) {
         }
 
         let hint_text = if preview_mode {
-            "示例卡片 · 选中英文按 Alt+Q 加入单词本后即可定时复习"
+            "示例卡片 · 选中英文按 Ctrl+Q 加入单词本后即可定时复习"
         } else if practice_cycle {
             "轮播巩固 · 点「重来」会重新加入待复习 · 空格翻面 · R 朗读"
         } else {
@@ -1009,24 +1013,249 @@ pub unsafe fn init_review_popup(hinst: HINSTANCE) -> HWND {
 
 static CYCLE_OFFSET: AtomicUsize = AtomicUsize::new(0);
 
-/// Show a round of review cards in the bottom-right corner above the taskbar.
-/// - `deck_filters`: empty slice for ALL decks, or a list of selected nested deck paths (parents include children).
-/// - `popup_mode`: `"smart"` (due first, then rotating cycle from selected decks) or `"due_only"` (strict SRS).
-/// - `manual`: if true, always pops up (falling back to selected deck cards or sample cards).
+#[derive(Default, Clone)]
+struct WebPopupSession {
+    cards: Vec<VocabCard>,
+    practice_cycle: bool,
+    preview_mode: bool,
+    wants_wide: bool,
+    position_pref: String,
+}
+
+static WEB_POPUP_SESSION: OnceLock<Mutex<WebPopupSession>> = OnceLock::new();
+
+fn web_popup_session() -> &'static Mutex<WebPopupSession> {
+    WEB_POPUP_SESSION.get_or_init(|| Mutex::new(WebPopupSession::default()))
+}
+
+const POPUP_TITLES: &[&str] = &[
+    "StudyPop 学习卡片",
+    "StudyPop Flashcards",
+    "StudyPop Kertaus",
+    "StudyPop Kort",
+    "StudyPop Lernkarten",
+    "StudyPop Cartes",
+    "StudyPop Tarjetas",
+    "StudyPop フラッシュカード",
+];
+
+unsafe extern "system" fn enum_find_web_popup_proc(hwnd: HWND, lparam: LPARAM) -> BOOL {
+    if IsWindowVisible(hwnd) != 0 {
+        let mut cls = [0u16; 64];
+        let len = GetClassNameW(hwnd, cls.as_mut_ptr(), cls.len() as i32);
+        if len > 0 && String::from_utf16_lossy(&cls[..len as usize]) == "Chrome_WidgetWin_1" {
+            let title = get_window_text(hwnd);
+            if POPUP_TITLES.iter().any(|&t| title.trim() == t) {
+                *(lparam as *mut usize) = hwnd as usize;
+                return 0;
+            }
+        }
+    }
+    1
+}
+
+fn find_web_popup_hwnd() -> Option<HWND> {
+    let mut found: usize = 0;
+    unsafe {
+        EnumWindows(
+            Some(enum_find_web_popup_proc),
+            (&mut found as *mut usize) as LPARAM,
+        );
+    }
+    if found != 0 {
+        Some(found as HWND)
+    } else {
+        None
+    }
+}
+
+fn compute_popup_rect(mode: &str, wants_wide: bool, pos_pref: &str) -> (i32, i32, i32, i32) {
+    unsafe {
+        let s = dpi_scale();
+        let mut work: RECT = std::mem::zeroed();
+        if SystemParametersInfoW(SPI_GETWORKAREA, 0, &mut work as *mut RECT as *mut c_void, 0) == 0 {
+            work = RECT {
+                left: 0,
+                top: 0,
+                right: GetSystemMetrics(SM_CXSCREEN),
+                bottom: GetSystemMetrics(SM_CYSCREEN) - sc(48, s),
+            };
+        }
+        let avail_w = (work.right - work.left - sc(24, s)).max(sc(380, s));
+        let avail_h = (work.bottom - work.top - sc(24, s)).max(sc(380, s));
+
+        let (base_w, base_h, center_win) = match mode {
+            "focus" => (880, 740, true),
+            _ if wants_wide => {
+                let center = pos_pref != "bottom_right";
+                (720, 650, center)
+            }
+            _ => {
+                let center = pos_pref == "center";
+                (480, 540, center)
+            }
+        };
+
+        let w = sc(base_w, s).min(avail_w);
+        let h = sc(base_h, s).min(avail_h);
+        let margin = sc(18, s);
+        let (x, y) = if center_win {
+            (
+                work.left + ((work.right - work.left) - w) / 2,
+                work.top + ((work.bottom - work.top) - h) / 2,
+            )
+        } else {
+            (
+                (work.right - w - margin).max(work.left),
+                (work.bottom - h - margin).max(work.top),
+            )
+        };
+        (x, y, w, h)
+    }
+}
+
+pub fn get_web_popup_session_json() -> Value {
+    let sess = web_popup_session()
+        .lock()
+        .map(|s| s.clone())
+        .unwrap_or_default();
+    let cfg = load_config();
+    let eff_ui_lang = effective_ui_lang(&cfg.ui_lang);
+    let mut previews = serde_json::Map::new();
+    for c in &sess.cards {
+        let arr: Vec<Value> = (1u8..=4)
+            .map(|r| Value::String(format_duration_lang(compute_next_schedule(c, r).0, eff_ui_lang)))
+            .collect();
+        previews.insert(c.id.clone(), Value::Array(arr));
+    }
+    json!({
+        "ok": true,
+        "cards": sess.cards,
+        "previews": Value::Object(previews),
+        "practice_cycle": sess.practice_cycle,
+        "preview_mode": sess.preview_mode,
+        "wants_wide": sess.wants_wide,
+        "ui_lang": cfg.ui_lang,
+        "effective_ui_lang": eff_ui_lang,
+        "tts_voices": cfg.tts_voices,
+        "tts_rate": cfg.tts_rate,
+        "grammar_lang": cfg.grammar_lang,
+    })
+}
+
+pub fn resize_web_popup_window(mode: &str) {
+    let sess = web_popup_session()
+        .lock()
+        .map(|s| s.clone())
+        .unwrap_or_default();
+    let (x, y, w, h) = compute_popup_rect(mode, sess.wants_wide, &sess.position_pref);
+    if let Some(hwnd) = find_web_popup_hwnd() {
+        unsafe {
+            SetWindowPos(hwnd, HWND_TOPMOST, x, y, w, h, SWP_SHOWWINDOW);
+            SetForegroundWindow(hwnd);
+        }
+    }
+}
+
+fn prepare_popup_profile(profile_dir: &Path) {
+    let def_dir = profile_dir.join("Default");
+    let _ = std::fs::create_dir_all(&def_dir);
+    let first_run = profile_dir.join("First Run");
+    if !first_run.exists() {
+        let _ = std::fs::write(&first_run, b"");
+    }
+    let prefs_path = def_dir.join("Preferences");
+    if !prefs_path.exists() {
+        let prefs = r#"{"signin":{"allowed":false,"allowed_on_next_startup":false},"sync_promo":{"show_on_first_run_allowed":false},"browser":{"has_seen_welcome_page":true,"check_default_browser":false},"edge_first_run":{"fre_complete":true},"profile":{"exit_type":"Normal"}}"#;
+        let _ = std::fs::write(&prefs_path, prefs);
+    }
+}
+
+fn launch_adaptive_web_popup(x: i32, y: i32, w: i32, h: i32) {
+    let port = crate::control_server::bound_port();
+    let ts = now_unix();
+    let url = format!("http://127.0.0.1:{}/popup?t={}", port, ts);
+    let app_arg = format!("--app={}", url);
+    let profile_dir = app_dir().join("ui_profile_popup");
+    prepare_popup_profile(&profile_dir);
+    let user_data_arg = format!("--user-data-dir={}", profile_dir.display());
+
+    // Edge --window-size / --window-position expect logical DIPs
+    let s = dpi_scale().max(1.0);
+    let dip_w = ((w as f32) / s).round() as i32;
+    let dip_h = ((h as f32) / s).round() as i32;
+    let dip_x = ((x as f32) / s).round() as i32;
+    let dip_y = ((y as f32) / s).round() as i32;
+    let size_arg = format!("--window-size={},{}", dip_w.max(360), dip_h.max(360));
+    let pos_arg = format!("--window-position={},{}", dip_x.max(0), dip_y.max(0));
+
+    let edge_candidates = [
+        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+    ];
+
+    let mut launched = false;
+    for exe in &edge_candidates {
+        if Path::new(exe).exists() {
+            if Command::new(exe)
+                .args([
+                    &app_arg,
+                    &user_data_arg,
+                    "--disable-extensions",
+                    "--disable-sync",
+                    "--no-first-run",
+                    "--no-default-browser-check",
+                    "--disable-signin-promo",
+                    "--disable-features=msEdgeFRE,msImplicitSignIn,msEdgeImplicitSignIn,msAccountConsistency,msEdgeMiniMenu,msEdgeSidebarV2,msUndersideButton",
+                    "--force-dark-mode",
+                    &size_arg,
+                    &pos_arg,
+                    "--proxy-bypass-list=127.0.0.1;localhost",
+                ])
+                .spawn()
+                .is_ok()
+            {
+                launched = true;
+                break;
+            }
+        }
+    }
+
+    if !launched {
+        let _ = Command::new("cmd").args(["/C", "start", "", &url]).spawn();
+        return;
+    }
+
+    // Position exact physical pixel bounds + HWND_TOPMOST as soon as Edge creates the popup window
+    thread::spawn(move || {
+        for _ in 0..50 {
+            thread::sleep(Duration::from_millis(60));
+            if let Some(hwnd) = find_web_popup_hwnd() {
+                unsafe {
+                    SetWindowPos(hwnd, HWND_TOPMOST, x, y, w, h, SWP_SHOWWINDOW);
+                    SetForegroundWindow(hwnd);
+                }
+                break;
+            }
+        }
+    });
+}
+
+/// Show a round of review cards using the adaptive StudyPop v3.0 HTML5 popup window.
+/// - Compact (480x540, bottom-right) for text/word/sentence cards
+/// - Wide (720x650, center or bottom-right) automatically for Mandala / Image Occlusion / Image / ErrorBook cards
+/// - Expandable to Focus (880x740, centered) via the top expand button
 pub unsafe fn trigger_review_popup(
     batch_size: usize,
     deck_filters: &[String],
     popup_mode: &str,
     manual: bool,
 ) -> bool {
-    // On scheduled ticks, do not clobber an already-visible popup while the user is studying it.
-    if !manual {
-        if let Ok(st) = popup_state().lock() {
-            let cur_hwnd = st.hwnd as HWND;
-            if !cur_hwnd.is_null() && IsWindowVisible(cur_hwnd) != 0 {
-                return false;
-            }
-        }
+    // On scheduled ticks, do not interrupt an already-visible popup while the user is studying.
+    if !manual && find_web_popup_hwnd().is_some() {
+        return false;
     }
 
     let store = load_store();
@@ -1050,7 +1279,6 @@ pub unsafe fn trigger_review_popup(
     let selected: Vec<VocabCard> = if !due.is_empty() {
         due.into_iter().take(take_n).collect()
     } else if !pool.is_empty() && (manual || popup_mode != "due_only") {
-        // Smart rotating cycle: prioritize least-recently reviewed, then rotate smoothly across rounds
         practice_cycle = true;
         let mut all = pool;
         all.sort_by(|a, b| {
@@ -1071,27 +1299,30 @@ pub unsafe fn trigger_review_popup(
         preview_mode = true;
         vec![
             VocabCard {
-                kind: "word".to_string(),
-                text: "abandon".to_string(),
-                phonetic: "/əˈbændən/".to_string(),
-                translation: "放弃；抛弃；遗弃".to_string(),
-                pos_def: "[verb] cease to support or look after".to_string(),
-                source: "示例卡片".to_string(),
-                ..Default::default()
-            },
-            VocabCard {
+                id: "sample_1".to_string(),
                 kind: "word".to_string(),
                 text: "ephemeral".to_string(),
                 phonetic: "/ɪˈfem.ər.əl/".to_string(),
-                translation: "短暂的；瞬息的".to_string(),
+                translation: "短暂的；转瞬即逝的".to_string(),
                 pos_def: "[adjective] lasting for a very short time".to_string(),
                 source: "示例卡片".to_string(),
                 ..Default::default()
             },
             VocabCard {
-                kind: "sentence".to_string(),
-                text: "I appreciate your prompt response.".to_string(),
-                translation: "非常感谢您及时的回复。".to_string(),
+                id: "sample_2".to_string(),
+                kind: "cloze".to_string(),
+                text: "在 StudyPop v3.0 中，用 {{c1::双大括号}} 即可快速制作挖空复习卡。".to_string(),
+                cloze_index: 1,
+                translation: "支持单个或多个 {{c1::...}} / {{c2::...}} 挖空自动拆卡".to_string(),
+                source: "示例卡片".to_string(),
+                ..Default::default()
+            },
+            VocabCard {
+                id: "sample_3".to_string(),
+                kind: "math".to_string(),
+                text: "一元二次方程 $ax^2 + bx + c = 0$ 的求根公式是什么？".to_string(),
+                translation: "$$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$$".to_string(),
+                note: "在 StudyPop v3.0 中原生离线渲染 LaTeX 公式，图片/视频/代码/选择题弹窗均自动自适应放大。".to_string(),
                 source: "示例卡片".to_string(),
                 ..Default::default()
             },
@@ -1100,46 +1331,26 @@ pub unsafe fn trigger_review_popup(
         return false;
     };
 
-    let hwnd = {
-        let Ok(mut st) = popup_state().lock() else {
-            return false;
-        };
-        st.cards = selected;
-        st.index = 0;
-        st.flipped = false;
-        st.preview_mode = preview_mode;
-        st.practice_cycle = practice_cycle;
-        st.hover_zone = 0;
-        st.hwnd as HWND
-    };
+    let cfg = load_config();
+    let wants_wide = selected.iter().any(card_prefers_wide);
+    let pos_pref = cfg.popup_position.clone();
 
-    if hwnd.is_null() {
-        return false;
+    if let Ok(mut ws) = web_popup_session().lock() {
+        ws.cards = selected;
+        ws.practice_cycle = practice_cycle;
+        ws.preview_mode = preview_mode;
+        ws.wants_wide = wants_wide;
+        ws.position_pref = pos_pref.clone();
     }
 
-    // Position exact 460x480 logical pixels in bottom-right corner above taskbar (exact StudyPop layout)
-    let s = dpi_scale();
-    let mut work: RECT = std::mem::zeroed();
-    if SystemParametersInfoW(SPI_GETWORKAREA, 0, &mut work as *mut RECT as *mut c_void, 0) == 0 {
-        work = RECT {
-            left: 0,
-            top: 0,
-            right: GetSystemMetrics(SM_CXSCREEN),
-            bottom: GetSystemMetrics(SM_CYSCREEN) - sc(48, s),
-        };
+    // Close existing popup window if user manually clicked "Preview Now"
+    if let Some(old_hwnd) = find_web_popup_hwnd() {
+        PostMessageW(old_hwnd, WM_CLOSE, 0, 0);
+        thread::sleep(Duration::from_millis(120));
     }
-    let avail_w = (work.right - work.left - sc(24, s)).max(sc(340, s));
-    let avail_h = (work.bottom - work.top - sc(24, s)).max(sc(340, s));
-    let w = sc(460, s).min(avail_w);
-    let h = sc(480, s).min(avail_h);
-    let margin = sc(18, s);
-    let x = (work.right - w - margin).max(work.left);
-    let y = (work.bottom - h - margin).max(work.top);
 
-    SetWindowPos(hwnd, HWND_TOPMOST, x, y, w, h, SWP_SHOWWINDOW);
-    SetForegroundWindow(hwnd);
-    SetFocus(hwnd);
-    InvalidateRect(hwnd, null(), 0);
+    let (x, y, w, h) = compute_popup_rect("auto", wants_wide, &pos_pref);
+    launch_adaptive_web_popup(x, y, w, h);
     true
 }
 

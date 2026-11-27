@@ -7,7 +7,7 @@
 **Leichtgewichtige Pure-Rust Windows-Suite für mehrsprachige Offline-Korrektur, Live-Übersetzung, natürliche neuronale Stimmen & lokales Karteikarten-Lernen**
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-0078D4?style=flat-square&logo=windows)
-![Version](https://img.shields.io/badge/Release-v2.2.0-10B981?style=flat-square)
+![Version](https://img.shields.io/badge/Release-v3.0.0-10B981?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-3B82F6?style=flat-square)
 
 **🌐 Sprache:**
@@ -45,7 +45,7 @@ Englisch funktioniert sofort dank der integrierten **Harper**-Engine. Für 21 we
 
 ---
 
-## 2. Natürliche Edge-Stimmen pro Sprache (Neu in v2.2.0)
+## 2. Natürliche Edge-Stimmen pro Sprache (Neu in v3.0.0)
 
 <p align="center">
   <img src="screenshots/voice-settings.png" alt="Stimmen-Einstellungen" width="820" />
@@ -68,10 +68,10 @@ Englisch funktioniert sofort dank der integrierten **Harper**-Engine. Für 21 we
 
 | Tastenkürzel | Funktion |
 | :--- | :--- |
-| `Alt + Q` | Markiertes Wort nachschlagen & im Stapel speichern (anpassbar) |
+| `Ctrl + Q` | Markiertes Wort nachschlagen & im Stapel speichern (anpassbar) |
 | `Ctrl + Alt + T` | Live-Übersetzungsleiste öffnen (`Enter` zum Einfügen) |
 | `Ctrl + Alt + G` | Markierten Text manuell prüfen & korrigieren |
 | `F2` | Korrekturvorschlag übernehmen |
 | `Ctrl + Alt + H` | **StudyPop Einstellungen** öffnen |
 
-Laden Sie **`StudyPop-v2.2.0-win-x64.zip`** unter **[Releases](https://github.com/Bluck2022/StudyPop/releases)** herunter, entpacken Sie beide `.exe`-Dateien in denselben Ordner und starten Sie `StudyPop.exe`. ([MIT-Lizenz](../LICENSE))
+Laden Sie **`StudyPop-v3.0.0-win-x64.zip`** unter **[Releases](https://github.com/Bluck2022/StudyPop/releases)** herunter, entpacken Sie beide `.exe`-Dateien in denselben Ordner und starten Sie `StudyPop.exe`. ([MIT-Lizenz](../LICENSE))

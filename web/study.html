@@ -402,6 +402,136 @@
   .deck-tree-ops .btn { padding: 4px 9px; font-size: 11.5px; }
   .btn-bell-on { background: var(--primary-tint); border-color: var(--primary-bright); color: var(--primary-bright); }
   .btn-bell-off { opacity: 0.65; }
+
+  /* StudyPop v3.0 Rich Multi-Type Card & Mandala Styles */
+  .chip.mandala { background: rgba(168, 85, 247, 0.18); color: #9333ea; }
+  body.dark .chip.mandala { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
+  .chip.err { background: rgba(239, 68, 68, 0.14); color: #dc2626; }
+  body.dark .chip.err { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+  .sp-card-body { width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; }
+  .sp-pill-emerald { display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--primary-tint); color: var(--primary); }
+  .sp-pill-outline { display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--surface-high); color: var(--text); border: 1px solid var(--card-border); }
+  .sp-mandala-stage { position: relative; width: 100%; max-height: 400px; display: flex; align-items: center; justify-content: center; border-radius: 14px; background: var(--surface-low); border: 1px solid var(--card-border); padding: 10px; overflow: hidden; }
+  .sp-mandala-img { max-width: 100%; max-height: 380px; object-fit: contain; border-radius: 10px; display: block; }
+  .sp-zoom-btn { position: absolute; right: 10px; bottom: 10px; border: 1px solid rgba(255,255,255,0.22); background: rgba(15,20,25,0.72); color: #fff; border-radius: 8px; padding: 4px 8px; cursor: pointer; font-size: 12px; }
+  .sp-mandala-bar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .sp-mini-btn { border: 1px solid var(--card-border); background: var(--surface-low); color: var(--text); border-radius: 9px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer; }
+  .sp-mini-btn:hover { border-color: var(--primary-bright); color: var(--primary); }
+  .sp-empty-media { padding: 36px 20px; border: 1.5px dashed var(--card-border); border-radius: 12px; color: var(--muted); font-size: 13px; width: 100%; }
+  .sp-img-inline img { max-width: 100%; max-height: 240px; object-fit: contain; border-radius: 10px; border: 1px solid var(--card-border); cursor: zoom-in; }
+  .sp-caption { font-size: 15px; font-weight: 600; color: var(--text-sec); }
+  .sp-meaning-sub { font-size: 16px; font-weight: 600; color: var(--primary); margin-top: 4px; }
+  .sp-flip-hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .sp-q-title { font-size: 18px; font-weight: 600; line-height: 1.55; color: var(--text); }
+  .sp-occ-wrap { position: relative; display: inline-block; max-width: 100%; line-height: 0; }
+  .sp-occ-box { position: absolute; background: rgba(16, 185, 129, 0.92); border: 2px solid #6ffbbe; border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #06281e; font-size: 12px; font-weight: 800; transition: all 0.15s; }
+  .sp-occ-box.revealed { background: rgba(16, 185, 129, 0.12); border-color: rgba(52, 211, 153, 0.65); }
+  .sp-cloze-text { font-size: 21px; line-height: 1.75; font-weight: 500; word-break: break-word; }
+  .sp-cloze-blank { display: inline-block; padding: 1px 10px; border-radius: 8px; background: var(--primary-tint); border: 1.5px dashed var(--primary-bright); color: var(--primary); font-weight: 700; }
+  .sp-cloze-reveal { display: inline-block; padding: 1px 10px; border-radius: 8px; background: var(--primary-fixed); color: var(--on-primary-fixed); font-weight: 800; }
+  .sp-type-input { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--card-border); background: var(--surface-low); color: var(--text); font-size: 16px; text-align: center; outline: none; }
+  .sp-type-input:focus { border-color: var(--primary-bright); }
+  .sp-diff-box { font-size: 20px; font-weight: 700; letter-spacing: 0.03em; }
+  .sp-diff-ok { color: #10b981; }
+  .sp-diff-err { color: #ef4444; text-decoration: line-through; margin-right: 1px; }
+  .sp-diff-exp { color: #f59e0b; }
+  .sp-diff-miss { color: var(--primary); }
+  .sp-tf-btns { display: flex; gap: 12px; margin-top: 6px; }
+  .sp-tf-btn { padding: 10px 28px; border-radius: 12px; border: 1.5px solid var(--card-border); background: var(--surface-low); color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer; }
+  .sp-tf-btn:hover { border-color: var(--primary-bright); }
+  .sp-tf-btn.is-ans { background: var(--primary-tint); border-color: var(--primary-bright); color: var(--primary); }
+  .sp-tf-verdict { font-size: 14px; padding: 7px 14px; border-radius: 10px; background: var(--surface-low); }
+  .sp-tf-verdict.ok { color: #10b981; }
+  .sp-tf-verdict.err { color: #ef4444; }
+  .sp-err-box { width: 100%; background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(248, 113, 113, 0.35); color: #ef4444; border-radius: 10px; padding: 9px 12px; font-size: 13px; text-align: left; }
+  body.dark .sp-err-box { color: #fecaca; }
+
+  /* Multi-Type Creator Modal Styles */
+  .modal.modal-wide { max-width: 680px; max-height: 90vh; overflow-y: auto; }
+  .type-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .type-pill { padding: 5px 10px; border-radius: 9px; border: 1px solid var(--card-border); background: var(--surface-low); color: var(--text-sec); font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.12s; }
+  .type-pill:hover { border-color: var(--primary-bright); color: var(--text); }
+  .type-pill.active { background: var(--primary-tint); border-color: var(--primary-bright); color: var(--primary); }
+  .img-drop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  @media (max-width: 600px) { .img-drop-grid { grid-template-columns: 1fr; } }
+  .img-drop { border: 1.5px dashed var(--card-border); border-radius: 12px; background: var(--surface-low); padding: 12px; text-align: center; cursor: pointer; transition: all 0.14s; position: relative; min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+  .img-drop:hover, .img-drop.paste-target { border-color: var(--primary-bright); background: var(--primary-tint); }
+  .img-drop img { max-width: 100%; max-height: 150px; object-fit: contain; border-radius: 8px; }
+  .img-drop-title { font-size: 12.5px; font-weight: 700; color: var(--text); }
+  .img-drop-sub { font-size: 11px; color: var(--muted); }
+  .img-drop-ops { display: flex; gap: 6px; margin-top: 4px; }
+  .occ-editor-wrap { position: relative; display: inline-block; max-width: 100%; user-select: none; cursor: crosshair; line-height: 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--card-border); }
+  .occ-editor-wrap img { max-width: 100%; max-height: 300px; display: block; pointer-events: none; }
+  .occ-draw-box { position: absolute; background: rgba(16, 185, 129, 0.55); border: 2px solid #6ffbbe; border-radius: 5px; display: flex; align-items: center; justify-content: center; color: #06281e; font-size: 11px; font-weight: 800; cursor: pointer; }
+  .occ-draw-box:hover { background: rgba(239, 68, 68, 0.65); border-color: #fca5a5; color: #fff; }
+  .lib-thumb { width: 48px; height: 48px; border-radius: 9px; object-fit: cover; border: 1px solid var(--card-border); flex-shrink: 0; background: var(--surface-low); cursor: zoom-in; }
+
+  /* Phase 2 Card Renderer Styles (MCQ, Math, Code, Audio, Video, Ordering, Matching, Scenario) */
+  .chip.code { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+  body.dark .chip.code { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+  .sp-action-btn { border: none; background: var(--primary-bright); color: #002113; font-weight: 700; font-size: 13px; padding: 8px 18px; border-radius: 10px; cursor: pointer; }
+  .sp-action-btn:hover { background: var(--primary); color: #fff; }
+  .sp-mini-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .sp-opt-list { width: 100%; display: flex; flex-direction: column; gap: 7px; text-align: left; }
+  .sp-opt-btn, .sp-order-row { width: 100%; display: flex; align-items: center; gap: 10px; padding: 9px 13px; border-radius: 11px; border: 1.5px solid var(--card-border); background: var(--surface-low); color: var(--text); font-size: 14px; font-family: inherit; cursor: pointer; text-align: left; transition: all 0.12s; }
+  .sp-opt-btn:hover { border-color: var(--primary-bright); }
+  .sp-opt-btn.opt-selected { border-color: var(--primary-bright); background: var(--primary-tint); }
+  .sp-opt-btn.opt-correct, .sp-order-row.opt-correct { border-color: #10b981; background: rgba(16,185,129,0.18); color: var(--primary); }
+  .sp-opt-btn.opt-missed { border-color: #f59e0b; background: rgba(245,158,11,0.16); color: #d97706; }
+  body.dark .sp-opt-btn.opt-missed { color: #fde68a; }
+  .sp-opt-btn.opt-wrong, .sp-order-row.opt-wrong, .sp-match-item.opt-wrong { border-color: #ef4444; background: rgba(239,68,68,0.16); color: #ef4444; }
+  body.dark .sp-opt-btn.opt-wrong, body.dark .sp-order-row.opt-wrong, body.dark .sp-match-item.opt-wrong { color: #fca5a5; }
+  .sp-opt-tag { min-width: 24px; height: 24px; border-radius: 7px; background: var(--surface-high); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+  .sp-opt-txt { flex: 1; line-height: 1.45; }
+  .sp-opt-mark { font-weight: 800; font-size: 12.5px; flex-shrink: 0; }
+  .sp-order-ops { display: flex; gap: 4px; flex-shrink: 0; }
+  .sp-match-grid { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sp-match-col { display: flex; flex-direction: column; gap: 7px; }
+  .sp-match-item { width: 100%; display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--card-border); background: var(--surface-low); color: var(--text); font-size: 13.5px; text-align: left; cursor: pointer; font-family: inherit; }
+  .sp-match-item.active { border-color: #38bdf8; background: rgba(56,189,248,0.16); }
+  .sp-match-item.matched { border-color: #10b981; background: rgba(16,185,129,0.16); color: var(--primary); cursor: default; }
+  .sp-math-card-q { font-size: 20px; line-height: 1.75; color: var(--text); width: 100%; }
+  .sp-math-card-a { font-size: 19px; line-height: 1.75; color: var(--primary); width: 100%; }
+  .sp-math-inline { font-family: "Cambria Math", "Times New Roman", serif; font-size: 1.08em; padding: 0 2px; }
+  .sp-math-display { font-family: "Cambria Math", "Times New Roman", serif; font-size: 1.24em; padding: 8px 12px; margin: 6px 0; border-radius: 10px; background: var(--surface-low); border: 1px solid var(--card-border); overflow-x: auto; }
+  .sp-mfrac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; font-size: 0.9em; line-height: 1.15; }
+  .sp-mnum { border-bottom: 1.5px solid currentColor; padding: 0 4px 1px; }
+  .sp-mden { padding: 1px 4px 0; }
+  .sp-msqrt { display: inline-flex; align-items: stretch; vertical-align: middle; }
+  .sp-mrad { font-size: 1.15em; line-height: 1; margin-right: 1px; }
+  .sp-mrad-body { border-top: 1.5px solid currentColor; padding: 1px 3px 0; }
+  .sp-mroot-idx { font-size: 0.68em; margin-right: -3px; }
+  .sp-mbigop { font-size: 1.3em; vertical-align: -2px; margin-right: 2px; }
+  .sp-mover { text-decoration: overline; }
+  .sp-mvec { border-top: 1.5px solid currentColor; display: inline-block; line-height: 1.05; }
+  .sp-mtext { font-family: inherit; font-size: 0.9em; }
+  .sp-math-mat { display: inline-flex; align-items: center; vertical-align: middle; gap: 3px; }
+  .sp-math-mat table { border-collapse: collapse; }
+  .sp-math-mat td { padding: 2px 6px; text-align: center; }
+  .sp-math-br { font-size: 2em; font-weight: 300; line-height: 1; }
+  .sp-code-box { width: 100%; border-radius: 12px; border: 1px solid var(--card-border); background: #0b1017; color: #e2e8f0; overflow: hidden; text-align: left; }
+  .sp-code-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; background: #131b26; border-bottom: 1px solid #25334d; font-size: 11.5px; color: #94a3b8; }
+  .sp-copy-btn { border: 1px solid #334155; background: #1e293b; color: #cbd5e1; border-radius: 6px; padding: 2px 8px; font-size: 11px; cursor: pointer; }
+  .sp-code-body { padding: 10px 12px; font-size: 13px; line-height: 1.6; overflow-x: auto; max-height: 280px; }
+  .sp-code-ln { display: flex; gap: 12px; white-space: pre; }
+  .sp-ln-no { color: #526071; min-width: 22px; text-align: right; user-select: none; }
+  .tok-kw { color: #c084fc; font-weight: 700; }
+  .tok-str { color: #86efac; }
+  .tok-num { color: #fbbf24; }
+  .tok-cmt { color: #64748b; font-style: italic; }
+  .tok-fn { color: #60a5fa; }
+  .tok-dec { color: #f472b6; }
+  .tok-blank { background: rgba(16,185,129,0.28); color: #6ffbbe; padding: 0 4px; border-radius: 4px; font-weight: 700; }
+  .sp-audio-box { width: 100%; padding: 16px; border-radius: 14px; background: var(--surface-low); border: 1px solid var(--card-border); display: flex; flex-direction: column; align-items: center; }
+  .sp-video-wrap { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .sp-video-el { width: 100%; max-height: 360px; border-radius: 12px; background: #000; border: 1px solid var(--card-border); }
+  .sp-media-bar { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; justify-content: center; }
+  .sp-spd-btn { border: 1px solid var(--card-border); background: var(--card); color: var(--text-sec); border-radius: 7px; padding: 3px 9px; font-size: 11.5px; cursor: pointer; }
+  .sp-spd-btn.active { border-color: var(--primary-bright); color: var(--primary); background: var(--primary-tint); }
+  .sp-scenario-box { width: 100%; background: rgba(59,130,246,0.1); border: 1px solid rgba(96,165,250,0.35); color: var(--text); border-radius: 12px; padding: 12px 14px; text-align: left; font-size: 14px; line-height: 1.6; }
+  .sp-scenario-ans { width: 100%; background: var(--primary-tint); border: 1px solid var(--primary-bright); color: var(--text); border-radius: 12px; padding: 12px 14px; text-align: left; font-size: 14px; line-height: 1.6; }
+  .dyn-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .dyn-row input[type="text"] { flex: 1; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--card-border); background: var(--surface-low); color: var(--text); font-size: 13px; }
 </style>
 </head>
 <body class="dark">
@@ -411,7 +541,7 @@
         <div class="brand">
           <div class="logo">S</div>
           <span>StudyPop</span>
-          <span class="ver-pill mono">v2.2</span>
+          <span class="ver-pill mono">v3.0</span>
         </div>
         <nav class="nav-pill">
           <button id="tab-review" class="active" onclick="switchTab('review')">
@@ -500,20 +630,20 @@
             <div id="st-week-summary" class="hm-sub">本周已复习 0 次 · 100% 本地独立存储</div>
           </div>
           <div class="hm-legend">
-            <span>少</span>
+            <span data-i18n="hmLess">少</span>
             <span class="hm-leg-box" style="background:var(--hm-0)"></span>
             <span class="hm-leg-box" style="background:var(--hm-1)"></span>
             <span class="hm-leg-box" style="background:var(--hm-2)"></span>
             <span class="hm-leg-box" style="background:var(--hm-3)"></span>
             <span class="hm-leg-box" style="background:var(--hm-4)"></span>
-            <span>多</span>
+            <span data-i18n="hmMore">多</span>
           </div>
         </div>
         <div id="heatmap" class="hm-matrix"></div>
         <div class="hm-foot mono">
-          <span>12 周前</span>
-          <span>6 周前</span>
-          <span style="color:var(--primary);font-weight:600;">本周 (进行中)</span>
+          <span data-i18n="hm12w">12 周前</span>
+          <span data-i18n="hm6w">6 周前</span>
+          <span style="color:var(--primary);font-weight:600;" data-i18n="hmNow">本周 (进行中)</span>
         </div>
       </div>
     </section>
@@ -534,6 +664,7 @@
             <button class="pill active" onclick="setReviewFilter('due', this)" data-i18n="fDue">全部待复习</button>
             <button class="pill" onclick="setReviewFilter('due_word', this)" data-i18n="fWord">仅单词</button>
             <button class="pill" onclick="setReviewFilter('due_sentence', this)" data-i18n="fSent">仅句子</button>
+            <button class="pill" onclick="setReviewFilter('due_visual', this)" id="pill-rev-visual"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span data-i18n="fVisual">图片 / 媒体</span></button>
             <button class="pill" onclick="setReviewFilter('all', this)" data-i18n="fAll">提前练习全部</button>
           </div>
           <label style="font-size:12px;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:5px;">
@@ -556,10 +687,10 @@
       <div class="stage-wrap">
         <div class="stage-bar">
           <div class="pills">
-            <button class="pill active" onclick="setRecallMode('spelling', this)">单词拼写默写</button>
-            <button class="pill" onclick="setRecallMode('cloze', this)">句子完形填空 (Cloze)</button>
+            <button class="pill active" onclick="setRecallMode('spelling', this)" data-i18n="recSpell">单词拼写默写</button>
+            <button class="pill" onclick="setRecallMode('cloze', this)" data-i18n="recCloze">句子完形填空 (Cloze)</button>
           </div>
-          <button class="btn" onclick="nextRecallCard()">换一题 ↻</button>
+          <button class="btn" onclick="nextRecallCard()" data-i18n="recNext">换一题 ↻</button>
         </div>
         <div id="recall-stage"></div>
       </div>
@@ -568,49 +699,273 @@
     <!-- View 3: Word & Sentence Library -->
     <section id="view-library" class="view">
       <div class="lib-bar">
-        <input id="lib-search" class="search-box" placeholder="搜索英文、中文释义、笔记或来源（如 Obsidian / Chrome / Word）…" oninput="renderLibrary()" />
+        <input id="lib-search" class="search-box" data-i18n-ph="libSearchPh" placeholder="搜索卡片、译文、笔记或来源…" oninput="renderLibrary()" />
         <div class="pills">
-          <button class="pill active" onclick="setLibFilter('all', this)">全部</button>
-          <button class="pill" onclick="setLibFilter('word', this)">单词本</button>
-          <button class="pill" onclick="setLibFilter('sentence', this)">句子本</button>
-          <button class="pill" onclick="setLibFilter('due', this)">待复习</button>
-          <button class="pill" onclick="setLibFilter('mastered', this)">已掌握</button>
+          <button class="pill active" onclick="setLibFilter('all', this)" data-i18n="libAll">全部</button>
+          <button class="pill" onclick="setLibFilter('word', this)" data-i18n="libWord">单词本</button>
+          <button class="pill" onclick="setLibFilter('sentence', this)" data-i18n="libSent">句子本</button>
+          <button class="pill" onclick="setLibFilter('visual', this)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span data-i18n="fVisual">图片 / 媒体</span></button>
+          <button class="pill" onclick="setLibFilter('due', this)" data-i18n="libDue">待复习</button>
+          <button class="pill" onclick="setLibFilter('mastered', this)" data-i18n="libMastered">已掌握</button>
         </div>
       </div>
       <div id="lib-list"></div>
     </section>
 
     <footer class="page-foot mono">
-      <span>StudyPop 独立间隔重复记忆系统 · Pure Rust Local Engine</span>
+      <span data-i18n="footBrand">StudyPop Local Spaced Repetition · Pure Rust Engine</span>
       <span id="foot-summary">0 Cards · 100% Local</span>
     </footer>
   </main>
 
-  <!-- Add / Edit Modal -->
+  <!-- Multi-Type Rich Card Add / Edit Modal (v3.0) -->
   <div id="modal-bg" class="modal-bg" onclick="if(event.target===this) closeModal()">
-    <div class="modal">
-      <h3 id="modal-title">添加词条</h3>
+    <div class="modal modal-wide">
+      <h3 id="modal-title">创建学习卡片</h3>
       <input type="hidden" id="m-id" />
+      <input type="hidden" id="m-kind" value="word" />
+
       <div class="field">
-        <label>所属卡片组（支持多级嵌套，如 英语::Unit 1）</label>
-        <input id="m-deck" list="deck-datalist" placeholder="默认卡片组 或 英语::Unit 1" />
+        <label data-i18n="mTypeLbl">卡片题型（全系列 Anki 题型原生内置）</label>
+        <div class="type-pills" id="m-type-pills">
+          <button type="button" class="type-pill active" data-kind="word" onclick="setModalKind('word')">📖 单词</button>
+          <button type="button" class="type-pill" data-kind="sentence" onclick="setModalKind('sentence')">❝ 句子</button>
+          <button type="button" class="type-pill" data-kind="image_card" onclick="setModalKind('image_card')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>图片卡片</button>
+          <button type="button" class="type-pill" data-kind="image_occlusion" onclick="setModalKind('image_occlusion')">🧩 图片遮挡</button>
+          <button type="button" class="type-pill" data-kind="basic" onclick="setModalKind('basic')">📝 问答题</button>
+          <button type="button" class="type-pill" data-kind="reverse" onclick="setModalKind('reverse')">⇄ 双向记忆</button>
+          <button type="button" class="type-pill" data-kind="cloze" onclick="setModalKind('cloze')">⬜ 挖空题</button>
+          <button type="button" class="type-pill" data-kind="typing" onclick="setModalKind('typing')">⌨️ 输入答案</button>
+          <button type="button" class="type-pill" data-kind="true_false" onclick="setModalKind('true_false')">✓✗ 判断题</button>
+          <button type="button" class="type-pill" data-kind="mcq" onclick="setModalKind('mcq')">🔘 单选题</button>
+          <button type="button" class="type-pill" data-kind="multi_mcq" onclick="setModalKind('multi_mcq')">☑ 多选题</button>
+          <button type="button" class="type-pill" data-kind="math" onclick="setModalKind('math')">∑ 数学公式</button>
+          <button type="button" class="type-pill" data-kind="audio" onclick="setModalKind('audio')">🎧 听力题</button>
+          <button type="button" class="type-pill" data-kind="video" onclick="setModalKind('video')">🎬 视频学习</button>
+          <button type="button" class="type-pill" data-kind="ordering" onclick="setModalKind('ordering')">🔢 排序题</button>
+          <button type="button" class="type-pill" data-kind="matching" onclick="setModalKind('matching')">🔗 连线匹配</button>
+          <button type="button" class="type-pill" data-kind="code" onclick="setModalKind('code')">💻 编程题</button>
+          <button type="button" class="type-pill" data-kind="error_book" onclick="setModalKind('error_book')">📕 错题本</button>
+          <button type="button" class="type-pill" data-kind="scenario" onclick="setModalKind('scenario')">🎭 情景应用</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label data-i18n="mDeckLbl">所属卡片组（支持多级嵌套，如 英语::Unit 1）</label>
+        <input id="m-deck" list="deck-datalist" data-i18n-ph="defDeck" placeholder="Default Deck" />
         <datalist id="deck-datalist"></datalist>
       </div>
-      <div class="field">
-        <label>类型</label>
-        <select id="m-kind">
-          <option value="word">单词 / 短语</option>
-          <option value="sentence">句子 / 摘录</option>
-        </select>
+
+      <!-- Dual Image Upload Slots -->
+      <div id="m-media-section" style="display:none;">
+        <div class="img-drop-grid" id="m-img-grid">
+          <div class="img-drop paste-target" id="drop-front"
+            onclick="selectPasteSlot('front'); document.getElementById('file-front').click();"
+            ondragover="event.preventDefault(); this.classList.add('paste-target');"
+            ondragleave="this.classList.remove('paste-target');"
+            ondrop="handleSlotDrop(event, 'front')">
+            <div class="img-drop-title" id="lbl-drop-front">Front Image</div>
+            <div id="prev-front"></div>
+            <div class="img-drop-sub" data-i18n="dropHint">点击上传 / 拖拽图片 / Ctrl+V 粘贴</div>
+            <div class="img-drop-ops" onclick="event.stopPropagation()">
+              <button type="button" class="btn" style="padding:3px 8px;font-size:11px;" onclick="selectPasteSlot('front'); showToast(ht('pasteFrontTip'))" data-i18n="setPasteTarget">设为粘贴目标</button>
+              <button type="button" class="btn btn-danger" id="clr-front" style="padding:3px 8px;font-size:11px;display:none;" onclick="clearSlotImage('front')" data-i18n="clearBtn">清除</button>
+            </div>
+            <input type="file" id="file-front" accept="image/*" style="display:none;" onchange="handleSlotFile(this, 'front')" />
+          </div>
+
+          <div class="img-drop" id="drop-back"
+            onclick="selectPasteSlot('back'); document.getElementById('file-back').click();"
+            ondragover="event.preventDefault(); this.classList.add('paste-target');"
+            ondragleave="this.classList.remove('paste-target');"
+            ondrop="handleSlotDrop(event, 'back')">
+            <div class="img-drop-title" id="lbl-drop-back">Back Image (optional)</div>
+            <div id="prev-back"></div>
+            <div class="img-drop-sub" data-i18n="dropHint">点击上传 / 拖拽图片 / Ctrl+V 粘贴</div>
+            <div class="img-drop-ops" onclick="event.stopPropagation()">
+              <button type="button" class="btn" style="padding:3px 8px;font-size:11px;" onclick="selectPasteSlot('back'); showToast(ht('pasteBackTip'))" data-i18n="setPasteTarget">设为粘贴目标</button>
+              <button type="button" class="btn btn-danger" id="clr-back" style="padding:3px 8px;font-size:11px;display:none;" onclick="clearSlotImage('back')" data-i18n="clearBtn">清除</button>
+            </div>
+            <input type="file" id="file-back" accept="image/*" style="display:none;" onchange="handleSlotFile(this, 'back')" />
+          </div>
+        </div>
+
+        <!-- Optional Front Glance Timer -->
+        <div id="m-image-opts" style="display:none;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:10px;background:var(--surface-low);border:1px solid var(--card-border);">
+            <span style="font-size:12.5px;font-weight:600;" data-i18n="glanceLbl">⏱ 正面闪视倒计时（可选，到点自动翻到背面）</span>
+            <select id="m-glance-sec" style="width:auto;padding:5px 10px;font-size:12.5px;">
+              <option value="0" data-i18n="glanceManual">手动翻面（推荐）</option>
+              <option value="3">3s</option>
+              <option value="5">5s</option>
+              <option value="10">10s</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Interactive Image Occlusion Box Drawer -->
+        <div id="m-occ-editor" style="display:none;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-size:12px;color:var(--muted);" data-i18n="occDrawHint">在图片上按住鼠标左键拖动即可添加遮挡框；点击已有绿色框可删除</span>
+            <button type="button" class="btn" style="padding:3px 9px;font-size:11.5px;" onclick="clearOcclusionBoxes()" data-i18n="clearOcc">清除全部遮挡框</button>
+          </div>
+          <div id="occ-canvas-host" style="text-align:center;"></div>
+        </div>
       </div>
-      <div class="field"><label>英文原文</label><textarea id="m-text" placeholder="例如 ephemeral 或 I appreciate your prompt response."></textarea></div>
-      <div class="field"><label>中文释义 / 译文</label><textarea id="m-trans" placeholder="例如 短暂的；转瞬即逝的"></textarea></div>
-      <div class="field"><label>音标（可选）</label><input id="m-phonetic" class="mono" placeholder="例如 /ɪˈfem.ər.əl/" /></div>
-      <div class="field"><label>记忆线索 / 个人笔记（可选）</label><textarea id="m-note" placeholder="词根联想或语境备注"></textarea></div>
-      <div class="field"><label>来源（可选）</label><input id="m-source" placeholder="例如 Obsidian / Chrome / Word" /></div>
+
+      <!-- Audio Upload Section -->
+      <div id="m-audio-section" class="field" style="display:none;">
+        <label data-i18n="audioLbl">🎧 音频文件（MP3 / WAV / OGG / M4A；不上传可自动 TTS 朗读）</label>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--surface-low);border:1px solid var(--card-border);">
+          <button type="button" class="btn" onclick="document.getElementById('file-audio').click()" data-i18n="chooseAudio">📂 选择音频文件</button>
+          <span id="audio-file-status" style="font-size:12px;color:var(--muted);flex:1;"></span>
+          <button type="button" class="btn btn-danger" id="clr-audio" style="display:none;padding:4px 8px;font-size:11.5px;" onclick="clearAudioFile()" data-i18n="clearBtn">清除</button>
+          <input type="file" id="file-audio" accept="audio/*" style="display:none;" onchange="handleAudioFile(this)" />
+        </div>
+        <div id="prev-audio" style="margin-top:6px;"></div>
+      </div>
+
+      <!-- Video Upload Section -->
+      <div id="m-video-section" class="field" style="display:none;">
+        <label data-i18n="videoLbl">🎬 视频文件（支持 MP4 / WebM，建议 ≤ 50 MB）</label>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border-radius:10px;background:var(--surface-low);border:1px solid var(--card-border);">
+          <button type="button" class="btn" onclick="document.getElementById('file-video').click()" data-i18n="chooseVideo">📂 选择视频文件</button>
+          <span id="video-file-status" style="font-size:12px;color:var(--muted);flex:1;"></span>
+          <button type="button" class="btn btn-danger" id="clr-video" style="display:none;padding:4px 8px;font-size:11.5px;" onclick="clearVideoFile()" data-i18n="clearBtn">清除</button>
+          <input type="file" id="file-video" accept="video/mp4,video/webm,video/ogg" style="display:none;" onchange="handleVideoFile(this)" />
+        </div>
+        <div id="prev-video" style="margin-top:6px;"></div>
+      </div>
+
+      <!-- Scenario Context Field -->
+      <div id="m-scenario-wrap" class="field" style="display:none;">
+        <label data-i18n="scenCtxLbl">🎬 场景设定（背景描述、角色或业务条件）</label>
+        <textarea id="m-scenario-ctx" data-i18n-ph="scenCtxPh" placeholder=""></textarea>
+      </div>
+
+      <!-- Math Formula Quick-Insert Toolbar + Live Preview -->
+      <div id="m-math-bar" style="display:none;margin-bottom:8px;">
+        <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:6px;">
+          <span style="font-size:11.5px;color:var(--muted);" data-i18n="mathToolLbl">LaTeX ($...$ / $$...$$):</span>
+          <button type="button" class="btn" style="padding:2px 7px;font-size:11.5px;" onclick="insertMathSnippet('$\\frac{a}{b}$')">a/b</button>
+          <button type="button" class="btn" style="padding:2px 7px;font-size:11.5px;" onclick="insertMathSnippet('$\\sqrt{x}$')">√x</button>
+          <button type="button" class="btn" style="padding:2px 7px;font-size:11.5px;" onclick="insertMathSnippet('$x^{2}$')">x²</button>
+          <button type="button" class="btn" style="padding:2px 7px;font-size:11.5px;" onclick="insertMathSnippet('$\\sum_{i=1}^{n} i$')">∑</button>
+          <button type="button" class="btn" style="padding:2px 7px;font-size:11.5px;" onclick="insertMathSnippet('$\\int_{a}^{b} f(x)dx$')">∫</button>
+          <button type="button" class="btn" style="padding:2px 7px;font-size:11.5px;" onclick="insertMathSnippet('$$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$$')">Quadratic</button>
+        </div>
+        <div id="math-live-preview" style="padding:8px 12px;border-radius:10px;background:var(--surface-low);border:1px solid var(--card-border);font-size:14px;min-height:36px;"></div>
+      </div>
+
+      <!-- Cloze Helper Buttons -->
+      <div id="m-cloze-bar" style="display:none;margin-bottom:8px;">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:12px;color:var(--muted);" data-i18n="clozeToolLbl">Select text below to wrap blank (c1/c2 auto-splits):</span>
+          <button type="button" class="btn" style="padding:3px 9px;font-size:11.5px;" onclick="wrapCloze(1)">+ {{c1}}</button>
+          <button type="button" class="btn" style="padding:3px 9px;font-size:11.5px;" onclick="wrapCloze(2)">+ {{c2}}</button>
+          <button type="button" class="btn" style="padding:3px 9px;font-size:11.5px;" onclick="wrapCloze(3)">+ {{c3}}</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label id="lbl-m-text">Front / Text</label>
+        <textarea id="m-text" oninput="updateMathPreview()"></textarea>
+      </div>
+
+      <!-- MCQ / Multi-MCQ Options Builder -->
+      <div id="m-mcq-wrap" class="field" style="display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <label style="margin:0;" id="lbl-mcq-hint">Options</label>
+          <button type="button" class="btn" style="padding:3px 9px;font-size:11.5px;" onclick="addMcqOptionRow()" data-i18n="addOpt">+ Add Option</button>
+        </div>
+        <div id="mcq-options-host"></div>
+      </div>
+
+      <!-- Ordering Items Builder -->
+      <div id="m-order-wrap" class="field" style="display:none;">
+        <label data-i18n="orderLbl">🔢 Correct Order (one step per line, shuffled during review)</label>
+        <textarea id="m-order-lines" style="min-height:110px;" data-i18n-ph="orderPh"></textarea>
+      </div>
+
+      <!-- Matching Pairs Builder -->
+      <div id="m-match-wrap" class="field" style="display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <label style="margin:0;" data-i18n="matchLbl">🔗 Matching Pairs (Left ↔ Right)</label>
+          <button type="button" class="btn" style="padding:3px 9px;font-size:11.5px;" onclick="addMatchPairRow()" data-i18n="addPair">+ Add Pair</button>
+        </div>
+        <div id="match-pairs-host"></div>
+      </div>
+
+      <!-- Code Editor Section -->
+      <div id="m-code-wrap" style="display:none;">
+        <div class="field">
+          <label data-i18n="codeLangLbl">Language</label>
+          <select id="m-code-lang">
+            <option value="python">Python</option>
+            <option value="javascript">JavaScript</option>
+            <option value="typescript">TypeScript</option>
+            <option value="rust">Rust</option>
+            <option value="cpp">C / C++</option>
+            <option value="java">Java</option>
+            <option value="go">Go</option>
+            <option value="sql">SQL</option>
+            <option value="html">HTML / CSS</option>
+          </select>
+        </div>
+        <div class="field">
+          <label data-i18n="codeSnipLbl">Code Snippet (use ___ for blanks)</label>
+          <textarea id="m-code-snippet" class="mono" style="min-height:96px;"></textarea>
+        </div>
+        <div class="field">
+          <label data-i18n="codeAnsLbl">Reference Solution / Output</label>
+          <textarea id="m-code-answer" class="mono" style="min-height:76px;"></textarea>
+        </div>
+      </div>
+
+      <!-- Typing Expected Input -->
+      <div class="field" id="m-typing-wrap" style="display:none;">
+        <label data-i18n="typeAnsLbl">Expected Exact Answer</label>
+        <input id="m-expected-input" class="mono" />
+      </div>
+
+      <!-- True / False Answer Selector -->
+      <div class="field" id="m-tf-wrap" style="display:none;">
+        <label data-i18n="tfAnsLbl">Correct Answer</label>
+        <div style="display:flex;gap:10px;">
+          <button type="button" class="btn" id="btn-tf-true" onclick="setModalTf(true)" style="flex:1;justify-content:center;" data-i18n="tfTrueBtn">✓ True</button>
+          <button type="button" class="btn" id="btn-tf-false" onclick="setModalTf(false)" style="flex:1;justify-content:center;" data-i18n="tfFalseBtn">✗ False</button>
+        </div>
+      </div>
+
+      <!-- Error Book Reason -->
+      <div class="field" id="m-err-wrap" style="display:none;">
+        <label data-i18n="errReasonLbl">⚠️ Previous Mistake / Pitfall</label>
+        <textarea id="m-err-reason"></textarea>
+      </div>
+
+      <div class="field" id="m-trans-wrap">
+        <label id="lbl-m-trans">Back / Translation</label>
+        <textarea id="m-trans" oninput="updateMathPreview()"></textarea>
+      </div>
+
+      <div class="field" id="m-phonetic-wrap">
+        <label data-i18n="mPhLbl">Phonetic (optional)</label>
+        <input id="m-phonetic" class="mono" placeholder="/ɪˈfem.ər.əl/" />
+      </div>
+
+      <div class="field">
+        <label data-i18n="mNoteLbl">Memory Hint / Personal Note (optional)</label>
+        <textarea id="m-note"></textarea>
+      </div>
+
+      <div class="field">
+        <label data-i18n="mSrcLbl">Source (optional)</label>
+        <input id="m-source" placeholder="Obsidian / Chrome / Class" />
+      </div>
+
       <div class="modal-foot">
-        <button class="btn" onclick="closeModal()">取消</button>
-        <button class="btn btn-primary" onclick="saveModal()">保存词条</button>
+        <button class="btn" onclick="closeModal()" data-i18n="cancel">Cancel</button>
+        <button class="btn btn-primary" id="btn-save-card" onclick="saveModal()" data-i18n="saveCard">Save Card</button>
       </div>
     </div>
   </div>
@@ -618,14 +973,14 @@
   <!-- Deck Tree Manager Modal -->
   <div id="deck-modal-bg" class="modal-bg" onclick="if(event.target===this) closeDeckModal()">
     <div class="modal" style="max-width:560px;">
-      <h3>管理多级卡片组（支持 :: 嵌套子组）</h3>
+      <h3 data-i18n="deckModalTitle">管理多级卡片组（支持 :: 嵌套子组）</h3>
       <div style="display:flex;gap:8px;margin-bottom:14px;">
-        <input id="new-deck-name" style="flex:1;padding:8px 12px;border-radius:10px;border:1px solid var(--card-border);background:var(--surface-low);color:var(--text);font-size:13px;" placeholder="输入新组名，例如 英语::Unit 1 或 芬兰语::日常" />
-        <button class="btn btn-primary" onclick="createDeckFromInput()">+ 新建</button>
+        <input id="new-deck-name" style="flex:1;padding:8px 12px;border-radius:10px;border:1px solid var(--card-border);background:var(--surface-low);color:var(--text);font-size:13px;" data-i18n-ph="newDeckPh" placeholder="New deck name, e.g. English::Unit 1" />
+        <button class="btn btn-primary" onclick="createDeckFromInput()" data-i18n="btnNew">+ 新建</button>
       </div>
       <div id="deck-tree-list" class="deck-tree-list"></div>
       <div class="modal-foot">
-        <button class="btn" onclick="closeDeckModal()">完成</button>
+        <button class="btn" onclick="closeDeckModal()" data-i18n="done">完成</button>
       </div>
     </div>
   </div>
@@ -633,12 +988,12 @@
   <!-- Per-Language Voice Settings Modal -->
   <div id="voice-modal-bg" class="modal-bg" onclick="if(event.target===this) closeVoiceModal()">
     <div class="modal" style="max-width:600px;">
-      <h3>🎙 多语种自然发音设置（Edge 神经语音）</h3>
-      <div style="font-size:12px;color:var(--muted);margin:-6px 0 12px;line-height:1.5;">
-        默认自动为每种语言优选 Microsoft Edge <b>Online (Natural)</b> 自然语音，告别机械音；你也可以按语言分别指定喜欢的发音人并即时试听。
+      <h3 data-i18n="voiceTitle">🎙 多语种自然发音设置（Edge 神经语音）</h3>
+      <div style="font-size:12px;color:var(--muted);margin:-6px 0 12px;line-height:1.5;" data-i18n="voiceDesc">
+        默认自动为每种语言优选 Microsoft Edge Online (Natural) 自然语音，告别机械音；你也可以按语言分别指定喜欢的发音人并即时试听。
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:10px;background:var(--surface-low);border:1px solid var(--card-border);margin-bottom:12px;">
-        <span style="font-size:13px;font-weight:600;">朗读语速</span>
+        <span style="font-size:13px;font-weight:600;" data-i18n="voiceRateLbl">朗读语速</span>
         <div style="display:flex;align-items:center;gap:10px;flex:1;max-width:300px;">
           <input id="voice-rate" type="range" min="0.7" max="1.3" step="0.05" value="0.95" style="flex:1;accent-color:#10b981;cursor:pointer;" oninput="onVoiceRateInput(this.value)" onchange="saveVoiceRate(this.value)" />
           <span id="voice-rate-val" class="mono" style="font-size:12.5px;font-weight:700;min-width:40px;text-align:right;">0.95x</span>
@@ -646,14 +1001,15 @@
       </div>
       <div id="voice-lang-list" style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;padding-right:4px;"></div>
       <div class="modal-foot" style="justify-content:space-between;">
-        <button class="btn" onclick="resetAllVoices()">恢复全部自动推荐</button>
-        <button class="btn btn-primary" onclick="closeVoiceModal()">完成</button>
+        <button class="btn" onclick="resetAllVoices()" data-i18n="voiceReset">恢复全部自动推荐</button>
+        <button class="btn btn-primary" onclick="closeVoiceModal()" data-i18n="done">完成</button>
       </div>
     </div>
   </div>
 
   <div id="toast" class="toast"></div>
 
+<script src="/shared/card_renderer.js"></script>
 <script>
 let STATE = { cards: [], decks: ['默认卡片组'], popup_decks: [], daily_reviews: {}, now: 0, today: '', previews: {}, ui_lang: 'auto', effective_ui_lang: 'en', grammar_lang: 'auto', tts_voices: {}, tts_rate: 0.95 };
 let UI_LANG = 'en';
@@ -727,17 +1083,171 @@ const HS_I18N = {
   }
 };
 
+const HS_EXTRA = {
+  zh: {
+    defDeck: '默认卡片组', fVisual: '图片 / 媒体',
+    hmLess: '少', hmMore: '多', hm12w: '12 周前', hm6w: '6 周前', hmNow: '本周 (进行中)',
+    duePillCnt: '待复习', duePillZero: '已清零', todayStudied: '今日已学', timesUnit: '次',
+    streakPre: '连续打卡', daysUnit: '天', weekPre: '近 7 天累计复习', weekPost: '次 · 100% 本地独立存储',
+    footBrand: 'StudyPop 独立间隔重复记忆系统 · Pure Rust Local Engine',
+    recSpell: '单词拼写默写', recCloze: '句子完形填空 (Cloze)', recNext: '换一题 ↻',
+    recCheck: '核对答案 (Enter)', recReveal: '直接看答案', recListen: '🔊 听发音', recSpeakSent: '🔊 朗读整句',
+    recEmptyTitle: '暂无可用于该练习的卡片', recEmptySub: '先添加一些单词或句子即可开始练习。',
+    recSpellPh: '输入英文拼写后按 Enter 核对…', recClozePh: '填入缺失的单词后按 Enter 核对…',
+    recHint: '提示：', recOk: '✓ 回答正确：', recErr: '✗ 正确答案：', recAns: '答案：', recNextBtn: '下一题',
+    libSearchPh: '搜索卡片、释义、笔记或来源…', libAll: '全部', libWord: '单词本', libSent: '句子本', libDue: '待复习', libMastered: '已掌握',
+    libEmptyTitle: '暂无匹配的卡片', libEmptySub: '试试更换筛选条件，或点击右上角“+ 添加词条”创建新卡片。',
+    btnEdit: '编辑', btnReset: '重学', btnDel: '删除', nextRevLbl: '下次复习：', repsLbl: '已复习', srcLbl: '来源：', noteLbl: '笔记：',
+    dueNow: '现在到期', inMin: '分钟后', inHr: '小时后', inDay: '天后',
+    qDone: '今日任务已完成', qProg: '今日任务', qEmptyTitle: '🎉 当前复习队列已全部完成',
+    qEmptySub: '在任意软件划词即可快速收藏，或点击下方创建图片、遮挡、选择题、公式、编程、音视频等卡片。', qAddBtn: '+ 创建一张学习卡片',
+    deckModalTitle: '管理多级卡片组（支持 :: 嵌套子组）', newDeckPh: '输入新组名，例如 英语::Unit 1',
+    btnNew: '+ 新建', done: '完成', cancel: '取消', saveCard: '保存卡片',
+    bellOn: '🔔 弹窗', bellOff: '🔕 不弹', btnSubDeck: '+ 子组', btnRename: '重命名',
+    voiceTitle: '🎙 多语种自然发音设置（Edge 神经语音）',
+    voiceDesc: '默认自动为每种语言优选 Microsoft Edge Online (Natural) 自然语音，告别机械音；你也可以按语言分别指定喜欢的发音人并即时试听。',
+    voiceRateLbl: '朗读语速', voiceReset: '恢复全部自动推荐', voiceAuto: '✨ 自动推荐', voiceOffline: '离线 · ', voiceSysDef: '系统默认', voicePreview: '▶ 试听',
+    mCreateTitle: '创建学习卡片', mEditTitle: '编辑学习卡片',
+    mTypeLbl: '卡片题型（全系列 Anki 题型原生内置）', mDeckLbl: '所属卡片组（支持多级嵌套，如 英语::Unit 1）',
+    dropHint: '点击上传 / 拖拽图片 / Ctrl+V 粘贴', setPasteTarget: '设为粘贴目标', clearBtn: '清除',
+    pasteFrontTip: '现在按 Ctrl+V 将粘贴到正面图片', pasteBackTip: '现在按 Ctrl+V 将粘贴到背面图片',
+    glanceLbl: '⏱ 正面闪视倒计时（可选，到点自动翻到背面）', glanceManual: '手动翻面（推荐）',
+    occDrawHint: '在图片上按住鼠标左键拖动即可添加遮挡框；点击已有绿色框可删除', clearOcc: '清除全部遮挡框',
+    audioLbl: '🎧 音频文件（支持 MP3 / WAV / OGG / M4A；不上传可自动 TTS 朗读）', chooseAudio: '📂 选择音频文件', audioNone: '未上传（默认自动 TTS 朗读）',
+    videoLbl: '🎬 视频文件（支持 MP4 / WebM，建议 ≤ 50 MB）', chooseVideo: '📂 选择视频文件', videoNone: '尚未上传视频（支持 MP4 / WebM）',
+    scenCtxLbl: '🎬 场景设定（背景描述、角色或业务条件）', scenCtxPh: '输入场景背景描述…',
+    mathToolLbl: '快捷公式（$...$ 行内 / $$...$$ 块级）：', clozeToolLbl: '选中下方文字后点击挖空（c1/c2 自动拆卡）：',
+    addOpt: '+ 添加选项', orderLbl: '🔢 正确顺序列表（每行一个步骤，复习时自动打乱）', orderPh: '第一步\n第二步\n第三步',
+    matchLbl: '🔗 配对列表（左项 ↔ 右项，复习时右侧自动打乱）', addPair: '+ 添加一组',
+    codeLangLbl: '编程语言', codeSnipLbl: '题目代码片段（可用 ___ 表示挖空）', codeAnsLbl: '参考答案代码 / 预期输出',
+    typeAnsLbl: '标准拼写 / 预期输入答案', tfAnsLbl: '标准答案', tfTrueBtn: '✓ 正确 (True)', tfFalseBtn: '✗ 错误 (False)',
+    errReasonLbl: '⚠️ 曾犯错因（复习翻面时高亮提醒）', mPhLbl: '音标（可选）', mNoteLbl: '记忆线索 / 个人笔记（可选）', mSrcLbl: '来源（可选）',
+    lblFront: '正面内容 / 原文', lblBack: '背面答案 / 中文释义', lblImgFront: '正面图片（如曼陀罗彩色正面 / 识别原图）',
+    lblImgBack: '背面图片（如曼陀罗轮廓背面 / 答案图，可选）', lblOccImg: '🧩 上传底图（上传后在下方框选遮挡区域）',
+    lblErrFront: '📕 错题原题截图（可选，支持 Ctrl+V）', lblErrBack: '✅ 正确答案 / 解析截图（可选）',
+    lblOptFront: '配图 · 正面（可选）', lblOptBack: '配图 · 背面（可选）',
+    optPh: '输入选项内容（支持 $公式$）', matchLeftPh: '左侧条目', matchRightPh: '右侧对应',
+    savedOk: '已保存', uploadedOk: '上传成功', delConfirm: '确定要删除这条记录吗？'
+  },
+  en: {
+    defDeck: 'Default Deck', fVisual: 'Images / Media',
+    hmLess: 'Less', hmMore: 'More', hm12w: '12w ago', hm6w: '6w ago', hmNow: 'This week',
+    duePillCnt: 'due', duePillZero: 'All clear', todayStudied: 'Reviewed today:', timesUnit: '',
+    streakPre: 'Streak', daysUnit: 'd', weekPre: '7-day reviews:', weekPost: '· 100% Local Storage',
+    footBrand: 'StudyPop Local Spaced Repetition · Pure Rust Engine',
+    recSpell: 'Spelling Practice', recCloze: 'Sentence Cloze', recNext: 'Next ↻',
+    recCheck: 'Check (Enter)', recReveal: 'Show Answer', recListen: '🔊 Listen', recSpeakSent: '🔊 Speak',
+    recEmptyTitle: 'No cards available for this mode', recEmptySub: 'Add some words or sentences first to practice.',
+    recSpellPh: 'Type the spelling and press Enter…', recClozePh: 'Type the missing word and press Enter…',
+    recHint: 'Hint: ', recOk: '✓ Correct: ', recErr: '✗ Correct answer: ', recAns: 'Answer: ', recNextBtn: 'Next',
+    libSearchPh: 'Search cards, translations, notes or sources…', libAll: 'All', libWord: 'Words', libSent: 'Sentences', libDue: 'Due', libMastered: 'Mastered',
+    libEmptyTitle: 'No matching cards', libEmptySub: 'Try another filter or click "+ Add Card" to create one.',
+    btnEdit: 'Edit', btnReset: 'Reset', btnDel: 'Delete', nextRevLbl: 'Next review: ', repsLbl: 'Reps:', srcLbl: 'Source: ', noteLbl: 'Note: ',
+    dueNow: 'Due now', inMin: 'min', inHr: 'hr', inDay: 'd',
+    qDone: 'All caught up!', qProg: 'Queue', qEmptyTitle: '🎉 Review Queue Completed',
+    qEmptySub: 'Highlight text anywhere to capture cards, or create image, occlusion, MCQ, math, coding, or media cards below.', qAddBtn: '+ Create a Study Card',
+    deckModalTitle: 'Manage Nested Decks (supports :: sub-decks)', newDeckPh: 'New deck name, e.g. English::Unit 1',
+    btnNew: '+ New', done: 'Done', cancel: 'Cancel', saveCard: 'Save Card',
+    bellOn: '🔔 Popup', bellOff: '🔕 Muted', btnSubDeck: '+ Sub', btnRename: 'Rename',
+    voiceTitle: '🎙 Multi-Language Natural Voices (Edge Neural)',
+    voiceDesc: 'Automatically picks Microsoft Edge Online (Natural) voices per language. Customize and test any language voice below.',
+    voiceRateLbl: 'Speech Rate', voiceReset: 'Reset All to Auto', voiceAuto: '✨ Auto Best', voiceOffline: 'Offline · ', voiceSysDef: 'System Default', voicePreview: '▶ Test',
+    mCreateTitle: 'Create Study Card', mEditTitle: 'Edit Study Card',
+    mTypeLbl: 'Card Type (All Anki-Class Types Built-In)', mDeckLbl: 'Deck (supports nested decks like English::Unit 1)',
+    dropHint: 'Click to upload / Drag & drop / Ctrl+V paste', setPasteTarget: 'Paste Target', clearBtn: 'Clear',
+    pasteFrontTip: 'Ctrl+V will now paste into Front Image', pasteBackTip: 'Ctrl+V will now paste into Back Image',
+    glanceLbl: '⏱ Front Glance Auto-Flip Timer (optional)', glanceManual: 'Manual flip (Recommended)',
+    occDrawHint: 'Drag on image to draw occlusion boxes; click a box to delete', clearOcc: 'Clear All Boxes',
+    audioLbl: '🎧 Audio File (MP3 / WAV / OGG / M4A; optional — falls back to Edge TTS)', chooseAudio: '📂 Choose Audio', audioNone: 'No audio (uses Edge Neural TTS automatically)',
+    videoLbl: '🎬 Video File (MP4 / WebM, ≤ 55 MB)', chooseVideo: '📂 Choose Video', videoNone: 'No video uploaded (MP4 / WebM)',
+    scenCtxLbl: '🎬 Scenario Context (background / constraints)', scenCtxPh: 'Describe the real-world scenario…',
+    mathToolLbl: 'LaTeX ($...$ inline / $$...$$ block):', clozeToolLbl: 'Select text below to wrap blank (c1/c2 auto-splits):',
+    addOpt: '+ Add Option', orderLbl: '🔢 Correct Order (one step per line, shuffled during review)', orderPh: 'Step 1\nStep 2\nStep 3',
+    matchLbl: '🔗 Matching Pairs (Left ↔ Right, shuffled on review)', addPair: '+ Add Pair',
+    codeLangLbl: 'Language', codeSnipLbl: 'Code Snippet (use ___ for blanks)', codeAnsLbl: 'Reference Solution / Expected Output',
+    typeAnsLbl: 'Expected Exact Answer', tfAnsLbl: 'Correct Answer', tfTrueBtn: '✓ True', tfFalseBtn: '✗ False',
+    errReasonLbl: '⚠️ Previous Mistake / Pitfall', mPhLbl: 'Phonetic (optional)', mNoteLbl: 'Memory Hint / Note (optional)', mSrcLbl: 'Source (optional)',
+    lblFront: 'Front / Question', lblBack: 'Back / Answer', lblImgFront: 'Front Image (e.g. Color Mandala / Photo)',
+    lblImgBack: 'Back Image (e.g. Outline Back / Answer, optional)', lblOccImg: '🧩 Base Image (draw occlusion boxes below)',
+    lblErrFront: '📕 Question Screenshot (optional, Ctrl+V)', lblErrBack: '✅ Solution Screenshot (optional)',
+    lblOptFront: 'Front Image (optional)', lblOptBack: 'Back Image (optional)',
+    optPh: 'Option text (supports $math$)', matchLeftPh: 'Left item', matchRightPh: 'Right match',
+    savedOk: 'Saved', uploadedOk: 'Uploaded', delConfirm: 'Delete this card?'
+  },
+  fi: {
+    defDeck: 'Oletuspakka', fVisual: 'Kuvat / Media', hmLess: 'Vähemmän', hmMore: 'Enemmän', hm12w: '12 vk sitten', hm6w: '6 vk sitten', hmNow: 'Tämä viikko',
+    duePillCnt: 'erääntynyt', duePillZero: 'Valmis', recSpell: 'Kirjoitusharjoitus', recCloze: 'Aukkotehtävä', recNext: 'Seuraava ↻',
+    libAll: 'Kaikki', libWord: 'Sanat', libSent: 'Lauseet', libDue: 'Erääntyneet', libMastered: 'Hallittu',
+    btnEdit: 'Muokkaa', btnReset: 'Nollaa', btnDel: 'Poista', done: 'Valmis', cancel: 'Peruuta', saveCard: 'Tallenna',
+    btnNew: '+ Uusi', bellOn: '🔔 Popup', bellOff: '🔕 Mykistetty', btnSubDeck: '+ Alipakka', btnRename: 'Nimeä',
+    mCreateTitle: 'Luo kortti', mEditTitle: 'Muokkaa korttia', voiceTitle: '🎙 Puheäänet', voiceRateLbl: 'Nopeus', voiceReset: 'Palauta oletukset', voicePreview: '▶ Kuuntele'
+  },
+  sv: {
+    defDeck: 'Standardlek', fVisual: 'Bilder / Media', hmLess: 'Mindre', hmMore: 'Mer', hm12w: '12v sedan', hm6w: '6v sedan', hmNow: 'Denna vecka',
+    duePillCnt: 'att öva', duePillZero: 'Klart', recSpell: 'Stavning', recCloze: 'Lucktext', recNext: 'Nästa ↻',
+    libAll: 'Alla', libWord: 'Ord', libSent: 'Meningar', libDue: 'Att öva', libMastered: 'Bemästrad',
+    btnEdit: 'Redigera', btnReset: 'Nollställ', btnDel: 'Ta bort', done: 'Klar', cancel: 'Avbryt', saveCard: 'Spara',
+    btnNew: '+ Ny', bellOn: '🔔 Popup', bellOff: '🔕 Av', btnSubDeck: '+ Underlek', btnRename: 'Byt namn',
+    mCreateTitle: 'Skapa kort', mEditTitle: 'Redigera kort', voiceTitle: '🎙 Röster', voiceRateLbl: 'Hastighet', voiceReset: 'Återställ alla', voicePreview: '▶ Testa'
+  },
+  de: {
+    defDeck: 'Standardstapel', fVisual: 'Bilder / Medien', hmLess: 'Weniger', hmMore: 'Mehr', hm12w: 'vor 12 W.', hm6w: 'vor 6 W.', hmNow: 'Diese Woche',
+    duePillCnt: 'fällig', duePillZero: 'Erledigt', recSpell: 'Rechtschreibung', recCloze: 'Lückentext', recNext: 'Nächste ↻',
+    libAll: 'Alle', libWord: 'Wörter', libSent: 'Sätze', libDue: 'Fällig', libMastered: 'Gemeistert',
+    btnEdit: 'Bearbeiten', btnReset: 'Zurücksetzen', btnDel: 'Löschen', done: 'Fertig', cancel: 'Abbrechen', saveCard: 'Speichern',
+    btnNew: '+ Neu', bellOn: '🔔 Popup', bellOff: '🔕 Aus', btnSubDeck: '+ Unterstapel', btnRename: 'Umbenennen',
+    mCreateTitle: 'Karte erstellen', mEditTitle: 'Karte bearbeiten', voiceTitle: '🎙 Stimmen', voiceRateLbl: 'Tempo', voiceReset: 'Zurücksetzen', voicePreview: '▶ Test'
+  },
+  fr: {
+    defDeck: 'Paquet par défaut', fVisual: 'Images / Médias', hmLess: 'Moins', hmMore: 'Plus', hm12w: 'il y a 12 sem.', hm6w: 'il y a 6 sem.', hmNow: 'Cette semaine',
+    duePillCnt: 'à revoir', duePillZero: 'Terminé', recSpell: 'Orthographe', recCloze: 'Texte à trous', recNext: 'Suivant ↻',
+    libAll: 'Tout', libWord: 'Mots', libSent: 'Phrases', libDue: 'À revoir', libMastered: 'Maîtrisé',
+    btnEdit: 'Modifier', btnReset: 'Réinit.', btnDel: 'Supprimer', done: 'Terminé', cancel: 'Annuler', saveCard: 'Enregistrer',
+    btnNew: '+ Nouveau', bellOn: '🔔 Popup', bellOff: '🔕 Muet', btnSubDeck: '+ Sous-paquet', btnRename: 'Renommer',
+    mCreateTitle: 'Créer une carte', mEditTitle: 'Modifier la carte', voiceTitle: '🎙 Voix naturelles', voiceRateLbl: 'Vitesse', voiceReset: 'Réinitialiser', voicePreview: '▶ Tester'
+  },
+  es: {
+    defDeck: 'Mazo por defecto', fVisual: 'Imágenes / Media', hmLess: 'Menos', hmMore: 'Más', hm12w: 'hace 12 sem.', hm6w: 'hace 6 sem.', hmNow: 'Esta semana',
+    duePillCnt: 'pendientes', duePillZero: 'Al día', recSpell: 'Ortografía', recCloze: 'Huecos', recNext: 'Siguiente ↻',
+    libAll: 'Todo', libWord: 'Palabras', libSent: 'Frases', libDue: 'Pendientes', libMastered: 'Dominado',
+    btnEdit: 'Editar', btnReset: 'Reiniciar', btnDel: 'Eliminar', done: 'Listo', cancel: 'Cancelar', saveCard: 'Guardar',
+    btnNew: '+ Nuevo', bellOn: '🔔 Popup', bellOff: '🔕 Silencio', btnSubDeck: '+ Submazo', btnRename: 'Renombrar',
+    mCreateTitle: 'Crear tarjeta', mEditTitle: 'Editar tarjeta', voiceTitle: '🎙 Voces naturales', voiceRateLbl: 'Velocidad', voiceReset: 'Restablecer', voicePreview: '▶ Probar'
+  },
+  ja: {
+    defDeck: 'デフォルトデッキ', fVisual: '画像 / メディア', hmLess: '少', hmMore: '多', hm12w: '12週前', hm6w: '6週前', hmNow: '今週',
+    duePillCnt: '復習待ち', duePillZero: '完了', recSpell: 'スペル練習', recCloze: '穴埋め練習', recNext: '次へ ↻',
+    libAll: 'すべて', libWord: '単語', libSent: '例文', libDue: '復習待ち', libMastered: '習得済み',
+    btnEdit: '編集', btnReset: 'リセット', btnDel: '削除', done: '完了', cancel: 'キャンセル', saveCard: '保存',
+    btnNew: '+ 新規', bellOn: '🔔 通知', bellOff: '🔕 オフ', btnSubDeck: '+ サブ', btnRename: '名前変更',
+    mCreateTitle: 'カードを作成', mEditTitle: 'カードを編集', voiceTitle: '🎙 ナチュラル音声設定', voiceRateLbl: '再生速度', voiceReset: '自動に戻す', voicePreview: '▶ 試聴'
+  }
+};
+
 function ht(key) {
   const d = HS_I18N[UI_LANG] || HS_I18N.en;
-  return d[key] ?? HS_I18N.en[key] ?? key;
+  const ex = HS_EXTRA[UI_LANG] || HS_EXTRA.en;
+  return d[key] ?? ex[key] ?? HS_I18N.en[key] ?? HS_EXTRA.en[key] ?? key;
 }
 
 function applyStudyUiLang(eff) {
   UI_LANG = HS_I18N[eff] ? eff : 'en';
+  StudyPopCards.setLang(UI_LANG);
   document.title = ht('pageTitle');
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const k = el.getAttribute('data-i18n');
     if (k) el.textContent = ht(k);
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const k = el.getAttribute('data-i18n-ph');
+    if (k) el.setAttribute('placeholder', ht(k));
+  });
+  // Localize all 19 card type creator pills via StudyPopCards.getKindMeta()
+  document.querySelectorAll('#m-type-pills .type-pill').forEach(btn => {
+    const k = btn.dataset.kind;
+    if (!k) return;
+    const meta = StudyPopCards.getKindMeta(k);
+    btn.innerHTML = meta.html || esc(meta.label);
   });
 }
 
@@ -748,15 +1258,41 @@ async function changeUiLang(val) {
   if (res.ok) {
     STATE.ui_lang = res.ui_lang;
     STATE.effective_ui_lang = res.effective_ui_lang;
-    applyStudyUiLang(res.effective_ui_lang);
-    renderDeckBar();
-    renderReviewCard();
+    await fetchState(false);
+    if (document.getElementById('voice-modal-bg')?.classList.contains('open')) renderVoiceModal();
+    if (document.getElementById('deck-modal-bg')?.classList.contains('open')) renderDeckTree();
   }
 }
 let reviewFilter = 'due';
 let reviewQueue = [];
 let reviewIndex = 0;
 let cardFlipped = false;
+let reviewCardState = makeFreshReviewState();
+let reviewGlanceTimer = null;
+
+function makeFreshReviewState() {
+  return {
+    flipped: false,
+    imagePeekFront: false,
+    revealedBoxes: new Set(),
+    typedVal: '',
+    tfPicked: null,
+    mcqPicked: new Set(),
+    mcqSubmitted: false,
+    orderArr: null,
+    orderChecked: false,
+    matchRightOrder: null,
+    matchedSet: new Set(),
+    matchSelLeft: null,
+    matchWrong: ''
+  };
+}
+
+function resetReviewCardState() {
+  if (reviewGlanceTimer) { clearTimeout(reviewGlanceTimer); reviewGlanceTimer = null; }
+  cardFlipped = false;
+  reviewCardState = makeFreshReviewState();
+}
 
 let recallMode = 'spelling';
 let recallCard = null;
@@ -787,17 +1323,17 @@ if (localStorage.getItem('hs_theme') === 'light') {
 }
 
 const TTS_LANGS = [
-  { code: 'en', label: '英语 English', bcp: 'en-US', prefixes: ['en-'], prefer: ['Aria Online (Natural)', 'Emma Multilingual Online (Natural)', 'Andrew Multilingual Online (Natural)', 'Jenny Online (Natural)', 'Brian Multilingual Online (Natural)', 'Sonia Online (Natural)', 'Libby Online (Natural)'], sample: 'Practice makes perfect. Knowledge is power.' },
-  { code: 'fi', label: '芬兰语 Suomi', bcp: 'fi-FI', prefixes: ['fi-'], prefer: ['Noora Online (Natural)', 'Harri Online (Natural)', 'Selma Online (Natural)'], sample: 'Hei, kiitos paljon avusta! Mukavaa päivää.' },
-  { code: 'sv', label: '瑞典语 Svenska', bcp: 'sv-SE', prefixes: ['sv-'], prefer: ['Sofie Online (Natural)', 'Mattias Online (Natural)'], sample: 'Hej, tack så mycket för hjälpen!' },
-  { code: 'de', label: '德语 Deutsch', bcp: 'de-DE', prefixes: ['de-'], prefer: ['Katja Online (Natural)', 'Conrad Online (Natural)', 'Amala Online (Natural)', 'Florian Multilingual Online (Natural)'], sample: 'Guten Tag! Wie geht es Ihnen heute?' },
-  { code: 'fr', label: '法语 Français', bcp: 'fr-FR', prefixes: ['fr-'], prefer: ['Denise Online (Natural)', 'Henri Online (Natural)', 'Vivienne Multilingual Online (Natural)'], sample: 'Bonjour, merci beaucoup pour votre aide.' },
-  { code: 'es', label: '西班牙语 Español', bcp: 'es-ES', prefixes: ['es-'], prefer: ['Elvira Online (Natural)', 'Alvaro Online (Natural)', 'Dalia Online (Natural)'], sample: 'Hola, muchas gracias por tu ayuda.' },
-  { code: 'no', label: '挪威语 Norsk', bcp: 'nb-NO', prefixes: ['nb-', 'no-'], prefer: ['Pernille Online (Natural)', 'Finn Online (Natural)'], sample: 'Hei, tusen takk for hjelpen!' },
-  { code: 'da', label: '丹麦语 Dansk', bcp: 'da-DK', prefixes: ['da-'], prefer: ['Christel Online (Natural)', 'Jeppe Online (Natural)'], sample: 'Hej, mange tak for hjælpen!' },
-  { code: 'ja', label: '日语 日本語', bcp: 'ja-JP', prefixes: ['ja-'], prefer: ['Nanami Online (Natural)', 'Keita Online (Natural)'], sample: 'こんにちは、毎日の復習を続けましょう。' },
-  { code: 'ko', label: '韩语 한국어', bcp: 'ko-KR', prefixes: ['ko-'], prefer: ['SunHi Online (Natural)', 'InJoon Online (Natural)'], sample: '안녕하세요, 오늘도 열심히 공부해 봅시다.' },
-  { code: 'zh', label: '中文 简体中文', bcp: 'zh-CN', prefixes: ['zh-'], prefer: ['Xiaoxiao Online (Natural)', 'Yunxi Online (Natural)', 'Xiaoyi Online (Natural)'], sample: '你好，欢迎使用自然语音朗读。' }
+  { code: 'en', zh: '英语 English', native: 'English', bcp: 'en-US', prefixes: ['en-'], prefer: ['Aria Online (Natural)', 'Emma Multilingual Online (Natural)', 'Andrew Multilingual Online (Natural)', 'Jenny Online (Natural)', 'Brian Multilingual Online (Natural)', 'Sonia Online (Natural)', 'Libby Online (Natural)'], sample: 'Practice makes perfect. Knowledge is power.' },
+  { code: 'fi', zh: '芬兰语 Suomi', native: 'Suomi', bcp: 'fi-FI', prefixes: ['fi-'], prefer: ['Noora Online (Natural)', 'Harri Online (Natural)', 'Selma Online (Natural)'], sample: 'Hei, kiitos paljon avusta! Mukavaa päivää.' },
+  { code: 'sv', zh: '瑞典语 Svenska', native: 'Svenska', bcp: 'sv-SE', prefixes: ['sv-'], prefer: ['Sofie Online (Natural)', 'Mattias Online (Natural)'], sample: 'Hej, tack så mycket för hjälpen!' },
+  { code: 'de', zh: '德语 Deutsch', native: 'Deutsch', bcp: 'de-DE', prefixes: ['de-'], prefer: ['Katja Online (Natural)', 'Conrad Online (Natural)', 'Amala Online (Natural)', 'Florian Multilingual Online (Natural)'], sample: 'Guten Tag! Wie geht es Ihnen heute?' },
+  { code: 'fr', zh: '法语 Français', native: 'Français', bcp: 'fr-FR', prefixes: ['fr-'], prefer: ['Denise Online (Natural)', 'Henri Online (Natural)', 'Vivienne Multilingual Online (Natural)'], sample: 'Bonjour, merci beaucoup pour votre aide.' },
+  { code: 'es', zh: '西班牙语 Español', native: 'Español', bcp: 'es-ES', prefixes: ['es-'], prefer: ['Elvira Online (Natural)', 'Alvaro Online (Natural)', 'Dalia Online (Natural)'], sample: 'Hola, muchas gracias por tu ayuda.' },
+  { code: 'no', zh: '挪威语 Norsk', native: 'Norsk', bcp: 'nb-NO', prefixes: ['nb-', 'no-'], prefer: ['Pernille Online (Natural)', 'Finn Online (Natural)'], sample: 'Hei, tusen takk for hjelpen!' },
+  { code: 'da', zh: '丹麦语 Dansk', native: 'Dansk', bcp: 'da-DK', prefixes: ['da-'], prefer: ['Christel Online (Natural)', 'Jeppe Online (Natural)'], sample: 'Hej, mange tak for hjælpen!' },
+  { code: 'ja', zh: '日语 日本語', native: '日本語', bcp: 'ja-JP', prefixes: ['ja-'], prefer: ['Nanami Online (Natural)', 'Keita Online (Natural)'], sample: 'こんにちは、毎日の復習を続けましょう。' },
+  { code: 'ko', zh: '韩语 한국어', native: '한국어', bcp: 'ko-KR', prefixes: ['ko-'], prefer: ['SunHi Online (Natural)', 'InJoon Online (Natural)'], sample: '안녕하세요, 오늘도 열심히 공부해 봅시다.' },
+  { code: 'zh', zh: '中文 简体中文', native: '中文 (简体)', bcp: 'zh-CN', prefixes: ['zh-'], prefer: ['Xiaoxiao Online (Natural)', 'Yunxi Online (Natural)', 'Xiaoyi Online (Natural)'], sample: '你好，欢迎使用自然语音朗读。' }
 ];
 
 let ALL_VOICES = [];
@@ -823,7 +1359,7 @@ function formatVoiceLabel(v) {
     .replace(/^Microsoft\s+/i, '')
     .replace(/\s+Online\s*\(Natural\)\s*-\s*/i, ' · ')
     .replace(/\s*\(Natural\)/i, '');
-  const tag = isNaturalVoice(v) ? '✨ ' : '离线 · ';
+  const tag = isNaturalVoice(v) ? '✨ ' : ht('voiceOffline');
   return `${tag}${clean} [${v.lang}]`;
 }
 
@@ -949,7 +1485,8 @@ async function changeLangVoice(langCode, voiceName) {
   if (res.ok) {
     STATE.tts_voices = res.tts_voices || {};
     const cfg = TTS_LANGS.find(x => x.code === langCode);
-    showToast(`已更新「${cfg ? cfg.label : langCode}」发音`);
+    const lName = cfg ? (UI_LANG === 'zh' ? cfg.zh : cfg.native) : langCode;
+    showToast(`${lName} · ${ht('savedOk')}`);
     if (cfg) speak(cfg.sample, '', langCode, voiceName);
   }
 }
@@ -964,7 +1501,7 @@ async function resetAllVoices() {
     STATE.tts_voices = {};
     STATE.tts_rate = 0.95;
     renderVoiceModal();
-    showToast('已恢复全部语言为 Edge 自然语音自动推荐');
+    showToast(ht('voiceReset'));
   }
 }
 function renderVoiceModal() {
@@ -979,15 +1516,16 @@ function renderVoiceModal() {
   box.innerHTML = TTS_LANGS.map(l => {
     const list = getVoicesForLang(l.code);
     const saved = (STATE.tts_voices || {})[l.code] || '';
-    const autoBest = list[0] ? formatVoiceLabel(list[0]) : '系统默认';
+    const autoBest = list[0] ? formatVoiceLabel(list[0]) : ht('voiceSysDef');
+    const lName = UI_LANG === 'zh' ? l.zh : l.native;
     const opts = [
-      `<option value="">✨ 自动推荐（${esc(autoBest)}）</option>`,
+      `<option value="">${esc(ht('voiceAuto'))} (${esc(autoBest)})</option>`,
       ...list.map(v => `<option value="${esc(v.name)}" ${v.name === saved ? 'selected' : ''}>${esc(formatVoiceLabel(v))}</option>`)
     ].join('');
     return `<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:var(--surface-low);border:1px solid var(--card-border);">
-      <span style="min-width:108px;font-size:12.5px;font-weight:700;">${esc(l.label)}</span>
+      <span style="min-width:108px;font-size:12.5px;font-weight:700;">${esc(lName)}</span>
       <select onchange="changeLangVoice('${l.code}', this.value)" style="flex:1;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid var(--card-border);background:var(--surface);color:var(--text);font-size:12px;outline:none;">${opts}</select>
-      <button class="btn" style="padding:5px 10px;font-size:12px;flex-shrink:0;" onclick="speak(${JSON.stringify(l.sample).replace(/"/g, '&quot;')}, '', '${l.code}')">▶ 试听</button>
+      <button class="btn" style="padding:5px 10px;font-size:12px;flex-shrink:0;" onclick="speak(${JSON.stringify(l.sample).replace(/"/g, '&quot;')}, '', '${l.code}')">${esc(ht('voicePreview'))}</button>
     </div>`;
   }).join('');
 }
@@ -1030,12 +1568,13 @@ function renderDeckBar() {
   </button>`;
 
   for (const d of decks) {
-    const parts = d.split('::');
+    const disp = StudyPopCards.displayDeck(d);
+    const parts = disp.split('::');
     const depth = parts.length - 1;
-    const shortName = depth > 0 ? '└ ' + parts[parts.length - 1] : d;
+    const shortName = depth > 0 ? '└ ' + parts[parts.length - 1] : disp;
     const total = STATE.cards.filter(c => deckMatches(c.deck, d)).length;
     const due = STATE.cards.filter(c => deckMatches(c.deck, d) && c.due_at <= now).length;
-    html += `<button class="deck-chip ${depth > 0 ? 'child' : ''} ${currentDeck === d ? 'active' : ''}" title="${esc(d)}" onclick="selectDeck(${JSON.stringify(d).replace(/"/g, '&quot;')})">
+    html += `<button class="deck-chip ${depth > 0 ? 'child' : ''} ${currentDeck === d ? 'active' : ''}" title="${esc(disp)}" onclick="selectDeck(${JSON.stringify(d).replace(/"/g, '&quot;')})">
       <span>${esc(shortName)}</span><span class="deck-cnt">${due}/${total}</span>
     </button>`;
   }
@@ -1097,7 +1636,8 @@ function renderDeckTree() {
   const now = STATE.now;
   const box = document.getElementById('deck-tree-list');
   box.innerHTML = decks.map(d => {
-    const parts = d.split('::');
+    const disp = StudyPopCards.displayDeck(d);
+    const parts = disp.split('::');
     const depth = parts.length - 1;
     const total = STATE.cards.filter(c => deckMatches(c.deck, d)).length;
     const due = STATE.cards.filter(c => deckMatches(c.deck, d) && c.due_at <= now).length;
@@ -1110,10 +1650,10 @@ function renderDeckTree() {
         <span class="deck-cnt">${due}/${total}</span>
       </div>
       <div class="deck-tree-ops">
-        <button class="btn ${inPop ? 'btn-bell-on' : 'btn-bell-off'}" onclick="toggleStudyPopupDeck(${dAttr})" title="切换是否参与右下角定时弹窗">${inPop ? '🔔 弹窗' : '🔕 不弹'}</button>
-        <button class="btn" onclick="addSubDeck(${dAttr})">+ 子组</button>
-        ${isDef ? '' : `<button class="btn" onclick="renameDeckPrompt(${dAttr})">重命名</button>`}
-        ${isDef ? '' : `<button class="btn btn-danger" onclick="deleteDeckPrompt(${dAttr})">删除</button>`}
+        <button class="btn ${inPop ? 'btn-bell-on' : 'btn-bell-off'}" onclick="toggleStudyPopupDeck(${dAttr})">${inPop ? esc(ht('bellOn')) : esc(ht('bellOff'))}</button>
+        <button class="btn" onclick="addSubDeck(${dAttr})">${esc(ht('btnSubDeck'))}</button>
+        ${isDef ? '' : `<button class="btn" onclick="renameDeckPrompt(${dAttr})">${esc(ht('btnRename'))}</button>`}
+        ${isDef ? '' : `<button class="btn btn-danger" onclick="deleteDeckPrompt(${dAttr})">${esc(ht('btnDel'))}</button>`}
       </div>
     </div>`;
   }).join('');
@@ -1228,14 +1768,14 @@ function renderStats() {
 
   document.getElementById('st-due').textContent = due;
   document.getElementById('due-badge').textContent = due;
-  document.getElementById('st-due-pill').textContent = due > 0 ? `${due} 待复习` : '已清零';
-  document.getElementById('st-today-sub').textContent = `今日已学 ${todayCount} 次`;
+  document.getElementById('st-due-pill').textContent = due > 0 ? `${due} ${ht('duePillCnt')}` : ht('duePillZero');
+  document.getElementById('st-today-sub').textContent = `${ht('todayStudied')} ${todayCount} ${ht('timesUnit')}`.trim();
   document.getElementById('st-words').textContent = words.toLocaleString();
   document.getElementById('st-sents').textContent = sents.toLocaleString();
   document.getElementById('st-mastered').textContent = mastered.toLocaleString();
   document.getElementById('st-rate').textContent = pct;
-  document.getElementById('st-streak').textContent = `连续打卡 ${calcStreak()} 天`;
-  document.getElementById('st-week-summary').textContent = `近 7 天累计复习 ${weekSum} 次 · 100% 本地独立存储`;
+  document.getElementById('st-streak').textContent = `${ht('streakPre')} ${calcStreak()} ${ht('daysUnit')}`;
+  document.getElementById('st-week-summary').textContent = `${ht('weekPre')} ${weekSum} ${ht('weekPost')}`;
   document.getElementById('foot-summary').textContent = `Total: ${total} Cards · Reviewed Today: ${todayCount}`;
 }
 
@@ -1285,63 +1825,81 @@ function setReviewFilter(f, btn) {
   buildReviewQueue();
 }
 
+const VISUAL_KINDS = new Set(['mandala', 'image_occlusion', 'image_card', 'error_book', 'audio', 'video']);
+
 function buildReviewQueue() {
   const now = STATE.now;
   let list = activeCards();
   if (reviewFilter === 'due') list = list.filter(c => c.due_at <= now);
   else if (reviewFilter === 'due_word') list = list.filter(c => c.kind === 'word' && c.due_at <= now);
   else if (reviewFilter === 'due_sentence') list = list.filter(c => c.kind === 'sentence' && c.due_at <= now);
+  else if (reviewFilter === 'due_visual') list = list.filter(c => VISUAL_KINDS.has(c.kind) || !!c.front_image || !!c.audio_file || !!c.video_file);
   list.sort((a, b) => a.due_at - b.due_at);
   reviewQueue = list;
   reviewIndex = 0;
-  cardFlipped = false;
+  resetReviewCardState();
   renderReviewCard();
 }
 
+function speakCurrentReview() {
+  const c = reviewQueue[reviewIndex];
+  if (c && c.text) speak(c.text, c.deck);
+}
+
 function renderReviewCard() {
+  if (reviewGlanceTimer) { clearTimeout(reviewGlanceTimer); reviewGlanceTimer = null; }
   const stage = document.getElementById('review-stage');
   const prog = document.getElementById('review-progress');
   const fill = document.getElementById('prog-fill');
   if (reviewQueue.length === 0 || reviewIndex >= reviewQueue.length) {
-    prog.textContent = '今日任务已完成';
+    prog.textContent = ht('qDone');
     fill.style.width = '100%';
     stage.innerHTML = `<div class="empty">
-      <h3>🎉 当前复习队列已全部完成</h3>
-      <p style="margin-bottom:16px;">在网页、Word 或 Obsidian 中选中英文按下划词快捷键即可随时收藏，或切换上方“提前练习全部”。</p>
-      <button class="btn btn-primary" onclick="openModal()">+ 手动添加一张卡片</button>
+      <h3>${esc(ht('qEmptyTitle'))}</h3>
+      <p style="margin-bottom:16px;">${esc(ht('qEmptySub'))}</p>
+      <button class="btn btn-primary" onclick="openModal()">${esc(ht('qAddBtn'))}</button>
     </div>`;
     return;
   }
   const c = reviewQueue[reviewIndex];
   const pct = Math.round(((reviewIndex + 1) / reviewQueue.length) * 100);
-  prog.innerHTML = `今日任务 <b style="color:var(--primary)">${reviewIndex + 1}</b> / ${reviewQueue.length}`;
+  prog.innerHTML = `${esc(ht('qProg'))} <b style="color:var(--primary)">${reviewIndex + 1}</b> / ${reviewQueue.length}`;
   fill.style.width = pct + '%';
 
-  const pv = STATE.previews[c.id] || ['10 分钟', '12 小时', '1 天', '4 天'];
+  const pv = STATE.previews[c.id] || ['', '', '', ''];
   const stars = Math.min(5, Math.max(1, c.reps + 1));
   const starStr = '★'.repeat(stars) + '☆'.repeat(5 - stars);
+  const meta = StudyPopCards.getKindMeta(c.kind);
+  reviewCardState.flipped = cardFlipped;
+
+  const bodyHtml = StudyPopCards.renderCardBody(c, reviewCardState, {
+    toggleImagePeek: 'toggleReviewImagePeek',
+    toggleOcc: 'toggleReviewOccBox',
+    pickTf: 'pickReviewTf',
+    pickMcq: 'pickReviewMcq',
+    submitMcq: 'submitReviewMcq',
+    moveOrder: 'moveReviewOrder',
+    checkOrder: 'checkReviewOrder',
+    pickMatch: 'pickReviewMatch',
+    onTypeInput: 'onReviewTypeInput',
+    flip: 'flipCard',
+    speak: 'speakCurrentReview'
+  });
 
   stage.innerHTML = `
-    <div class="flashcard" onclick="if(!event.target.closest('button')) flipCard()">
+    <div class="flashcard" onclick="if(!event.target.closest('button, input, textarea, audio, video')) flipCard()">
       <div class="fc-top">
         <div class="fc-tags">
-          <span class="chip ${c.kind === 'sentence' ? 'sent' : ''}">${c.kind === 'sentence' ? '句子' : '单词'}</span>
-          <span class="chip deck">📂 ${esc(c.deck || '默认卡片组')}</span>
+          <span class="chip ${meta.cls}">${meta.html || esc(meta.label)}</span>
+          <span class="chip deck">📂 ${esc(StudyPopCards.displayDeck(c.deck || '默认卡片组'))}</span>
           ${c.source ? `<span class="chip src mono">${esc(c.source)}</span>` : ''}
           <span class="stars" title="熟悉度">${starStr}</span>
         </div>
-        <button class="speak-btn" onclick="event.stopPropagation(); speak(${JSON.stringify(c.text).replace(/"/g, '&quot;')}, ${JSON.stringify(c.deck || '').replace(/"/g, '&quot;')})">${ht('speak')}</button>
+        ${c.text ? `<button class="speak-btn" onclick="event.stopPropagation(); speak(${JSON.stringify(c.text).replace(/"/g, '&quot;')}, ${JSON.stringify(c.deck || '').replace(/"/g, '&quot;')})">${ht('speak')}</button>` : ''}
       </div>
 
-      <div class="fc-center">
-        <div class="fc-word ${c.kind === 'sentence' ? 'is-sent' : ''}">${esc(c.text)}</div>
-        ${c.phonetic ? `<div class="fc-ipa mono">${esc(c.phonetic)}</div>` : ''}
-        ${cardFlipped ? `
-          <div class="fc-hairline"></div>
-          <div class="fc-meaning">${esc(c.translation || '—')}</div>
-          ${c.pos_def ? `<div class="fc-gloss">${esc(c.pos_def)}</div>` : ''}
-          ${c.note ? `<div class="fc-note-box">💡 ${esc(c.note)}</div>` : ''}
-        ` : `<div class="fc-prompt-flip"><span class="mono" style="font-weight:600;">Space</span></div>`}
+      <div class="fc-center" style="width:100%;">
+        ${bodyHtml}
       </div>
       <div></div>
     </div>
@@ -1355,13 +1913,100 @@ function renderReviewCard() {
       </div>
     ` : ''}
   `;
-  if (!cardFlipped && document.getElementById('chk-autospeak').checked) speak(c.text, c.deck);
+
+  if ((c.kind === 'typing' || c.kind === 'code') && !cardFlipped) {
+    setTimeout(() => { const inp = document.getElementById('sp-type-inp'); if (inp) inp.focus(); }, 30);
+  }
+  if ((c.kind === 'image_card' || c.kind === 'mandala') && !cardFlipped && c.mandala_glance_sec > 0) {
+    reviewGlanceTimer = setTimeout(() => {
+      if (!cardFlipped) flipCard();
+    }, c.mandala_glance_sec * 1000);
+  }
+  if (!cardFlipped && c.text && ['word', 'sentence'].includes(c.kind) && document.getElementById('chk-autospeak').checked) {
+    speak(c.text, c.deck);
+  }
 }
 
 function flipCard() {
-  if (cardFlipped) return;
-  cardFlipped = true;
+  cardFlipped = !cardFlipped;
+  reviewCardState.flipped = cardFlipped;
   renderReviewCard();
+}
+function toggleReviewImagePeek() {
+  reviewCardState.imagePeekFront = !reviewCardState.imagePeekFront;
+  renderReviewCard();
+}
+function toggleReviewOccBox(id) {
+  if (reviewCardState.revealedBoxes.has(id)) reviewCardState.revealedBoxes.delete(id);
+  else reviewCardState.revealedBoxes.add(id);
+  renderReviewCard();
+}
+function pickReviewTf(val) {
+  reviewCardState.tfPicked = val;
+  cardFlipped = true;
+  reviewCardState.flipped = true;
+  renderReviewCard();
+}
+function pickReviewMcq(idx, isMulti) {
+  if (reviewCardState.mcqSubmitted || cardFlipped) return;
+  if (isMulti) {
+    if (reviewCardState.mcqPicked.has(idx)) reviewCardState.mcqPicked.delete(idx);
+    else reviewCardState.mcqPicked.add(idx);
+  } else {
+    reviewCardState.mcqPicked = new Set([idx]);
+    reviewCardState.mcqSubmitted = true;
+    cardFlipped = true;
+    reviewCardState.flipped = true;
+  }
+  renderReviewCard();
+}
+function submitReviewMcq() {
+  reviewCardState.mcqSubmitted = true;
+  cardFlipped = true;
+  reviewCardState.flipped = true;
+  renderReviewCard();
+}
+function moveReviewOrder(pos, delta) {
+  const arr = reviewCardState.orderArr;
+  if (!Array.isArray(arr)) return;
+  const np = pos + delta;
+  if (np < 0 || np >= arr.length) return;
+  [arr[pos], arr[np]] = [arr[np], arr[pos]];
+  renderReviewCard();
+}
+function checkReviewOrder() {
+  reviewCardState.orderChecked = true;
+  cardFlipped = true;
+  reviewCardState.flipped = true;
+  renderReviewCard();
+}
+function pickReviewMatch(side, idx) {
+  const c = reviewQueue[reviewIndex];
+  if (!c || cardFlipped || reviewCardState.matchedSet.has(idx)) return;
+  if (side === 'L') {
+    reviewCardState.matchSelLeft = idx;
+    reviewCardState.matchWrong = '';
+    renderReviewCard();
+  } else {
+    if (reviewCardState.matchSelLeft === null || reviewCardState.matchSelLeft === undefined) return;
+    if (reviewCardState.matchSelLeft === idx) {
+      reviewCardState.matchedSet.add(idx);
+      reviewCardState.matchSelLeft = null;
+      reviewCardState.matchWrong = '';
+      if (reviewCardState.matchedSet.size >= (c.match_pairs || []).length) {
+        cardFlipped = true;
+        reviewCardState.flipped = true;
+      }
+      renderReviewCard();
+    } else {
+      reviewCardState.matchWrong = 'R' + idx;
+      renderReviewCard();
+      setTimeout(() => { reviewCardState.matchWrong = ''; renderReviewCard(); }, 450);
+    }
+  }
+}
+function onReviewTypeInput(val) {
+  reviewCardState.typedVal = val;
 }
 
 async function rateCard(id, rating) {
@@ -1372,7 +2017,7 @@ async function rateCard(id, rating) {
   const rated = reviewQueue[reviewIndex];
   reviewIndex++;
   if (rating === 1 && rated) reviewQueue.push(rated);
-  cardFlipped = false;
+  resetReviewCardState();
   await fetchState(false);
   renderReviewCard();
 }
@@ -1390,7 +2035,7 @@ function nextRecallCard() {
   const stage = document.getElementById('recall-stage');
   if (pool.length === 0) {
     recallCard = null;
-    stage.innerHTML = `<div class="empty"><h3>暂无可用于“${recallMode === 'spelling' ? '单词拼写' : '句子完形填空'}”的卡片</h3><p>先划词添加一些${recallMode === 'spelling' ? '单词' : '句子'}即可开始练习。</p></div>`;
+    stage.innerHTML = `<div class="empty"><h3>${esc(ht('recEmptyTitle'))}</h3><p>${esc(ht('recEmptySub'))}</p></div>`;
     return;
   }
   recallCard = pool[Math.floor(Math.random() * pool.length)];
@@ -1402,13 +2047,13 @@ function nextRecallCard() {
       ? recallAnswer[0] + ' ' + '_ '.repeat(Math.min(recallAnswer.length - 2, 12)) + recallAnswer[recallAnswer.length - 1]
       : '_ '.repeat(recallAnswer.length);
     stage.innerHTML = `<div class="recall-card">
-      <div class="fc-top"><span class="chip">单词拼写默写</span><button class="speak-btn" onclick="speak(${JSON.stringify(recallAnswer).replace(/"/g, '&quot;')}, ${JSON.stringify(recallCard.deck || '').replace(/"/g, '&quot;')})">🔊 听发音</button></div>
+      <div class="fc-top"><span class="chip">${esc(ht('recSpell'))}</span><button class="speak-btn" onclick="speak(${JSON.stringify(recallAnswer).replace(/"/g, '&quot;')}, ${JSON.stringify(recallCard.deck || '').replace(/"/g, '&quot;')})">${esc(ht('recListen'))}</button></div>
       <div class="recall-q">${esc(recallCard.translation || recallCard.pos_def)}</div>
-      <div class="mono" style="color:var(--muted);font-size:13px;">提示：${esc(hint)} ${recallCard.phonetic ? '&nbsp;&nbsp;' + esc(recallCard.phonetic) : ''}</div>
-      <input id="recall-in" class="recall-input mono" autocomplete="off" placeholder="输入英文拼写后按 Enter 核对…" onkeydown="if(event.key==='Enter') checkRecall()" />
+      <div class="mono" style="color:var(--muted);font-size:13px;">${esc(ht('recHint'))}${esc(hint)} ${recallCard.phonetic ? '&nbsp;&nbsp;' + esc(recallCard.phonetic) : ''}</div>
+      <input id="recall-in" class="recall-input mono" autocomplete="off" placeholder="${esc(ht('recSpellPh'))}" onkeydown="if(event.key==='Enter') checkRecall()" />
       <div style="margin-top:14px;display:flex;gap:8px;">
-        <button class="btn btn-primary" onclick="checkRecall()">核对答案 (Enter)</button>
-        <button class="btn" onclick="revealRecall()">直接看答案</button>
+        <button class="btn btn-primary" onclick="checkRecall()">${esc(ht('recCheck'))}</button>
+        <button class="btn" onclick="revealRecall()">${esc(ht('recReveal'))}</button>
       </div>
       <div id="recall-feedback" style="margin-top:14px;font-size:15px;font-weight:600;"></div>
     </div>`;
@@ -1422,13 +2067,13 @@ function nextRecallCard() {
       ? esc(recallCard.text).replace(new RegExp('\\b' + chosen.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b'), `<span class="cloze-blank mono">${chosen[0]}${'_'.repeat(Math.max(3, chosen.length - 1))}</span>`)
       : esc(recallCard.text);
     stage.innerHTML = `<div class="recall-card">
-      <div class="fc-top"><span class="chip sent">句子完形填空</span><button class="speak-btn" onclick="speak(${JSON.stringify(recallCard.text).replace(/"/g, '&quot;')}, ${JSON.stringify(recallCard.deck || '').replace(/"/g, '&quot;')})">🔊 朗读整句</button></div>
+      <div class="fc-top"><span class="chip sent">${esc(ht('recCloze'))}</span><button class="speak-btn" onclick="speak(${JSON.stringify(recallCard.text).replace(/"/g, '&quot;')}, ${JSON.stringify(recallCard.deck || '').replace(/"/g, '&quot;')})">${esc(ht('recSpeakSent'))}</button></div>
       <div style="color:var(--primary);font-size:15px;font-weight:600;margin-top:12px;">${esc(recallCard.translation)}</div>
       <div class="recall-q">${masked}</div>
-      <input id="recall-in" class="recall-input mono" autocomplete="off" placeholder="填入缺失的英文单词后按 Enter 核对…" onkeydown="if(event.key==='Enter') checkRecall()" />
+      <input id="recall-in" class="recall-input mono" autocomplete="off" placeholder="${esc(ht('recClozePh'))}" onkeydown="if(event.key==='Enter') checkRecall()" />
       <div style="margin-top:14px;display:flex;gap:8px;">
-        <button class="btn btn-primary" onclick="checkRecall()">核对答案 (Enter)</button>
-        <button class="btn" onclick="revealRecall()">直接看答案</button>
+        <button class="btn btn-primary" onclick="checkRecall()">${esc(ht('recCheck'))}</button>
+        <button class="btn" onclick="revealRecall()">${esc(ht('recReveal'))}</button>
       </div>
       <div id="recall-feedback" style="margin-top:14px;font-size:15px;font-weight:600;"></div>
     </div>`;
@@ -1445,10 +2090,10 @@ async function checkRecall() {
   recallChecked = true;
   speak(recallCard.text, recallCard.deck);
   if (ok) {
-    fb.innerHTML = `<span style="color:var(--primary);">✓ 回答正确：${esc(recallAnswer)}</span> &nbsp; <button class="btn btn-primary" onclick="nextRecallCard()">下一题</button>`;
+    fb.innerHTML = `<span style="color:var(--primary);">${esc(ht('recOk'))}${esc(recallAnswer)}</span> &nbsp; <button class="btn btn-primary" onclick="nextRecallCard()">${esc(ht('recNextBtn'))}</button>`;
     await fetch('/api/review', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id: recallCard.id, rating: 3}) });
   } else {
-    fb.innerHTML = `<span style="color:#dc2626;">✗ 正确答案：<b>${esc(recallAnswer)}</b></span> &nbsp; <button class="btn" onclick="nextRecallCard()">下一题</button>`;
+    fb.innerHTML = `<span style="color:#dc2626;">${esc(ht('recErr'))}<b>${esc(recallAnswer)}</b></span> &nbsp; <button class="btn" onclick="nextRecallCard()">${esc(ht('recNextBtn'))}</button>`;
     await fetch('/api/review', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id: recallCard.id, rating: 1}) });
   }
   fetchState(false);
@@ -1457,7 +2102,7 @@ async function checkRecall() {
 function revealRecall() {
   recallChecked = true;
   speak(recallCard.text, recallCard.deck);
-  document.getElementById('recall-feedback').innerHTML = `<span style="color:#d97706;">答案：<b>${esc(recallAnswer)}</b></span> &nbsp; <button class="btn" onclick="nextRecallCard()">下一题</button>`;
+  document.getElementById('recall-feedback').innerHTML = `<span style="color:#d97706;">${esc(ht('recAns'))}<b>${esc(recallAnswer)}</b></span> &nbsp; <button class="btn" onclick="nextRecallCard()">${esc(ht('recNextBtn'))}</button>`;
 }
 
 // Library
@@ -1470,10 +2115,10 @@ function setLibFilter(f, btn) {
 
 function formatDue(ts) {
   const diff = ts - STATE.now;
-  if (diff <= 0) return '现在到期';
-  if (diff < 3600) return `${Math.ceil(diff / 60)} 分钟后`;
-  if (diff < 86400) return `${Math.ceil(diff / 3600)} 小时后`;
-  return `${Math.round(diff / 86400)} 天后`;
+  if (diff <= 0) return ht('dueNow');
+  if (diff < 3600) return `${Math.ceil(diff / 60)} ${ht('inMin')}`;
+  if (diff < 86400) return `${Math.ceil(diff / 3600)} ${ht('inHr')}`;
+  return `${Math.round(diff / 86400)} ${ht('inDay')}`;
 }
 
 function renderLibrary() {
@@ -1482,82 +2127,674 @@ function renderLibrary() {
   const items = activeCards().filter(c => {
     if (libFilter === 'word' && c.kind !== 'word') return false;
     if (libFilter === 'sentence' && c.kind !== 'sentence') return false;
+    if (libFilter === 'visual' && !VISUAL_KINDS.has(c.kind) && !c.front_image && !c.audio_file && !c.video_file) return false;
     if (libFilter === 'due' && c.due_at > now) return false;
     if (libFilter === 'mastered' && c.state !== 'mastered') return false;
-    if (q && !`${c.text} ${c.translation} ${c.note} ${c.source} ${c.phonetic} ${c.deck || ''}`.toLowerCase().includes(q)) return false;
+    if (q && !`${c.text} ${c.translation} ${c.note} ${c.source} ${c.phonetic} ${c.deck || ''} ${c.kind || ''} ${c.code_snippet || ''} ${c.scenario_context || ''}`.toLowerCase().includes(q)) return false;
     return true;
   });
   const el = document.getElementById('lib-list');
   if (items.length === 0) {
-    el.innerHTML = `<div class="empty"><h3>暂无匹配的词条</h3><p>试试更换筛选条件，或使用划词快捷键添加新单词与句子。</p></div>`;
+    el.innerHTML = `<div class="empty"><h3>${esc(ht('libEmptyTitle'))}</h3><p>${esc(ht('libEmptySub'))}</p></div>`;
     return;
   }
-  el.innerHTML = `<div class="list-panel">${items.map(c => `
+  el.innerHTML = `<div class="list-panel">${items.map(c => {
+    const meta = StudyPopCards.getKindMeta(c.kind);
+    const thumbFront = c.front_image ? StudyPopCards.mediaUrl(c.front_image) : '';
+    const thumbBack = c.back_image ? StudyPopCards.mediaUrl(c.back_image) : '';
+    return `
     <div class="list-row">
-      <div class="row-main">
-        <div class="row-title">
-          <span class="chip ${c.kind === 'sentence' ? 'sent' : ''}">${c.kind === 'sentence' ? '句子' : '单词'}</span>
-          <span class="chip deck">📂 ${esc(c.deck || '默认卡片组')}</span>
-          <span>${esc(c.text)}</span>
-          ${c.phonetic ? `<span class="mono" style="font-size:12px;color:var(--primary);font-weight:500;">${esc(c.phonetic)}</span>` : ''}
-          ${c.state === 'mastered' ? `<span class="chip mastered">已掌握</span>` : (c.due_at <= now ? `<span class="chip due">待复习</span>` : '')}
-        </div>
-        <div class="row-trans">${esc(c.translation || '（未填译文）')}</div>
-        <div class="row-meta mono">
-          下次复习：${formatDue(c.due_at)} · 已复习 ${c.reps} 次${c.source ? ` · 来源：${esc(c.source)}` : ''}${c.note ? ` · 笔记：${esc(c.note)}` : ''}
+      <div style="display:flex;align-items:flex-start;gap:12px;flex:1;min-width:0;">
+        ${thumbFront ? `<img src="${esc(thumbFront)}" class="lib-thumb" onclick="StudyPopCards.openLightbox(this.src)" />` : ''}
+        ${thumbBack ? `<img src="${esc(thumbBack)}" class="lib-thumb" onclick="StudyPopCards.openLightbox(this.src)" />` : ''}
+        <div class="row-main">
+          <div class="row-title">
+            <span class="chip ${meta.cls}">${meta.html || esc(meta.label)}</span>
+            <span class="chip deck">📂 ${esc(StudyPopCards.displayDeck(c.deck || '默认卡片组'))}</span>
+            <span>${esc(c.text || meta.label)}</span>
+            ${c.audio_file ? `<span class="chip src mono">🎧</span>` : ''}
+            ${c.video_file ? `<span class="chip src mono">🎬</span>` : ''}
+            ${c.phonetic ? `<span class="mono" style="font-size:12px;color:var(--primary);font-weight:500;">${esc(c.phonetic)}</span>` : ''}
+            ${c.state === 'mastered' ? `<span class="chip mastered">${esc(ht('libMastered'))}</span>` : (c.due_at <= now ? `<span class="chip due">${esc(ht('libDue'))}</span>` : '')}
+          </div>
+          ${c.translation ? `<div class="row-trans">${esc(c.translation)}</div>` : ''}
+          <div class="row-meta mono">
+            ${esc(ht('nextRevLbl'))}${formatDue(c.due_at)} · ${esc(ht('repsLbl'))} ${c.reps}${c.source ? ` · ${esc(ht('srcLbl'))}${esc(c.source)}` : ''}${c.note ? ` · ${esc(ht('noteLbl'))}${esc(c.note)}` : ''}
+          </div>
         </div>
       </div>
       <div class="row-ops">
-        <button class="btn btn-icon" onclick="speak(${JSON.stringify(c.text).replace(/"/g, '&quot;')}, ${JSON.stringify(c.deck || '').replace(/"/g, '&quot;')})" title="朗读">🔊</button>
-        <button class="btn" onclick="openModal('${c.id}')">编辑</button>
-        <button class="btn" onclick="resetCard('${c.id}')">重学</button>
-        <button class="btn btn-danger" onclick="deleteCard('${c.id}')">删除</button>
+        ${c.text ? `<button class="btn btn-icon" onclick="speak(${JSON.stringify(c.text).replace(/"/g, '&quot;')}, ${JSON.stringify(c.deck || '').replace(/"/g, '&quot;')})">🔊</button>` : ''}
+        <button class="btn" onclick="openModal('${c.id}')">${esc(ht('btnEdit'))}</button>
+        <button class="btn" onclick="resetCard('${c.id}')">${esc(ht('btnReset'))}</button>
+        <button class="btn btn-danger" onclick="deleteCard('${c.id}')">${esc(ht('btnDel'))}</button>
       </div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+// Multi-Type Rich Card Modal State (Phase 1 + Phase 2)
+let MODAL_STATE = {
+  kind: 'word',
+  front_image: '',
+  back_image: '',
+  audio_file: '',
+  video_file: '',
+  occlusions: [],
+  tf_answer: true,
+  options: ['', '', '', ''],
+  correct_indices: [0],
+  match_pairs: [{ left: '', right: '' }, { left: '', right: '' }, { left: '', right: '' }],
+  pasteSlot: 'front'
+};
+
+function selectPasteSlot(slot) {
+  MODAL_STATE.pasteSlot = slot;
+  document.getElementById('drop-front')?.classList.toggle('paste-target', slot === 'front');
+  document.getElementById('drop-back')?.classList.toggle('paste-target', slot === 'back');
+}
+
+function setModalTf(val) {
+  MODAL_STATE.tf_answer = !!val;
+  document.getElementById('btn-tf-true')?.classList.toggle('btn-primary', MODAL_STATE.tf_answer);
+  document.getElementById('btn-tf-false')?.classList.toggle('btn-primary', !MODAL_STATE.tf_answer);
+}
+
+function renderSlotPreviews() {
+  const fPrev = document.getElementById('prev-front');
+  const bPrev = document.getElementById('prev-back');
+  const fClr = document.getElementById('clr-front');
+  const bClr = document.getElementById('clr-back');
+  if (MODAL_STATE.front_image) {
+    fPrev.innerHTML = `<img src="${esc(StudyPopCards.mediaUrl(MODAL_STATE.front_image))}" alt="front" />`;
+    fClr.style.display = 'inline-flex';
+  } else {
+    fPrev.innerHTML = '';
+    fClr.style.display = 'none';
+  }
+  if (MODAL_STATE.back_image) {
+    bPrev.innerHTML = `<img src="${esc(StudyPopCards.mediaUrl(MODAL_STATE.back_image))}" alt="back" />`;
+    bClr.style.display = 'inline-flex';
+  } else {
+    bPrev.innerHTML = '';
+    bClr.style.display = 'none';
+  }
+  const audSt = document.getElementById('audio-file-status');
+  const audPrev = document.getElementById('prev-audio');
+  const audClr = document.getElementById('clr-audio');
+  if (MODAL_STATE.audio_file) {
+    audSt.textContent = MODAL_STATE.audio_file;
+    audPrev.innerHTML = `<audio controls src="${esc(StudyPopCards.mediaUrl(MODAL_STATE.audio_file))}" style="width:100%;"></audio>`;
+    audClr.style.display = 'inline-flex';
+  } else {
+    audSt.textContent = ht('audioNone');
+    audPrev.innerHTML = '';
+    audClr.style.display = 'none';
+  }
+  const vidSt = document.getElementById('video-file-status');
+  const vidPrev = document.getElementById('prev-video');
+  const vidClr = document.getElementById('clr-video');
+  if (MODAL_STATE.video_file) {
+    vidSt.textContent = MODAL_STATE.video_file;
+    vidPrev.innerHTML = `<video controls src="${esc(StudyPopCards.mediaUrl(MODAL_STATE.video_file))}" style="width:100%;max-height:180px;border-radius:10px;background:#000;"></video>`;
+    vidClr.style.display = 'inline-flex';
+  } else {
+    vidSt.textContent = ht('videoNone');
+    vidPrev.innerHTML = '';
+    vidClr.style.display = 'none';
+  }
+  renderOcclusionEditor();
+}
+
+function clearSlotImage(slot) {
+  if (slot === 'front') MODAL_STATE.front_image = '';
+  else MODAL_STATE.back_image = '';
+  renderSlotPreviews();
+}
+function clearAudioFile() { MODAL_STATE.audio_file = ''; renderSlotPreviews(); }
+function clearVideoFile() { MODAL_STATE.video_file = ''; renderSlotPreviews(); }
+
+async function uploadMediaBlob(file, kindLabel, onDone) {
+  if (!file) return;
+  if (file.size > 55 * 1024 * 1024) {
+    showToast('单个媒体文件不能超过 55 MB');
+    return;
+  }
+  showToast(`正在上传${kindLabel}…`);
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try {
+      const res = await fetch('/api/media/upload', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data_url: reader.result })
+      }).then(r => r.json());
+      if (res.ok && res.filename) {
+        onDone(res.filename);
+        renderSlotPreviews();
+        showToast(`✅ ${kindLabel}上传成功`);
+      } else {
+        showToast(res.error || `${kindLabel}上传失败`);
+      }
+    } catch {
+      showToast(`${kindLabel}上传失败`);
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function uploadImageFile(file, slot) {
+  if (!file || !file.type.startsWith('image/')) {
+    showToast('请选择图片文件（PNG / JPG / WebP）');
+    return;
+  }
+  uploadMediaBlob(file, slot === 'front' ? '正面图片' : '背面图片', (fname) => {
+    if (slot === 'front') MODAL_STATE.front_image = fname;
+    else MODAL_STATE.back_image = fname;
+  });
+}
+function handleAudioFile(inp) {
+  if (inp.files && inp.files[0]) {
+    uploadMediaBlob(inp.files[0], '音频文件', (fname) => { MODAL_STATE.audio_file = fname; });
+    inp.value = '';
+  }
+}
+function handleVideoFile(inp) {
+  if (inp.files && inp.files[0]) {
+    uploadMediaBlob(inp.files[0], '视频文件', (fname) => { MODAL_STATE.video_file = fname; });
+    inp.value = '';
+  }
+}
+
+function handleSlotFile(inp, slot) {
+  if (inp.files && inp.files[0]) {
+    uploadImageFile(inp.files[0], slot);
+    inp.value = '';
+  }
+}
+
+function handleSlotDrop(e, slot) {
+  e.preventDefault();
+  selectPasteSlot(slot);
+  const f = e.dataTransfer?.files?.[0];
+  if (f) uploadImageFile(f, slot);
+}
+
+// Global Ctrl+V screenshot paste while Card Modal is open
+document.addEventListener('paste', (e) => {
+  if (!document.getElementById('modal-bg')?.classList.contains('open')) return;
+  const items = e.clipboardData?.items || [];
+  for (const it of items) {
+    if (it.type && it.type.startsWith('image/')) {
+      e.preventDefault();
+      const f = it.getAsFile();
+      if (f) {
+        const mediaSec = document.getElementById('m-media-section');
+        if (mediaSec) mediaSec.style.display = 'block';
+        uploadImageFile(f, MODAL_STATE.pasteSlot || 'front');
+      }
+      return;
+    }
+  }
+});
+
+// Math Helpers
+function insertMathSnippet(snippet) {
+  const ta = document.getElementById('m-text');
+  if (!ta) return;
+  const s = ta.selectionStart ?? ta.value.length;
+  const e = ta.selectionEnd ?? ta.value.length;
+  ta.value = ta.value.slice(0, s) + snippet + ta.value.slice(e);
+  ta.focus();
+  ta.setSelectionRange(s + snippet.length, s + snippet.length);
+  updateMathPreview();
+}
+function updateMathPreview() {
+  const pv = document.getElementById('math-live-preview');
+  if (!pv || MODAL_STATE.kind !== 'math') return;
+  const q = document.getElementById('m-text').value;
+  const a = document.getElementById('m-trans').value;
+  pv.innerHTML = `<div style="font-size:11px;color:var(--muted);margin-bottom:4px;">公式实时预览：</div>`
+    + (q ? `<div>${StudyPopCards.renderRichText(q)}</div>` : '<span style="color:var(--muted)">在下方输入含 $...$ 或 $$...$$ 的公式…</span>')
+    + (a ? `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed var(--card-border);color:var(--primary);">${StudyPopCards.renderRichText(a)}</div>` : '');
+}
+
+// MCQ / Multi-MCQ Dynamic Options Builder
+function renderMcqBuilder() {
+  const host = document.getElementById('mcq-options-host');
+  if (!host) return;
+  const isMulti = MODAL_STATE.kind === 'multi_mcq';
+  const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  host.innerHTML = MODAL_STATE.options.map((val, i) => {
+    const checked = MODAL_STATE.correct_indices.includes(i);
+    return `<div class="dyn-row">
+      <input type="${isMulti ? 'checkbox' : 'radio'}" name="mcq-corr" ${checked ? 'checked' : ''} onchange="toggleMcqCorrect(${i}, ${isMulti})" style="width:16px;height:16px;accent-color:#10b981;cursor:pointer;" title="设为正确答案" />
+      <span class="mono" style="font-weight:700;min-width:18px;">${LETTERS[i] || (i + 1)}</span>
+      <input type="text" value="${esc(val)}" placeholder="${esc(ht('optPh'))}" oninput="MODAL_STATE.options[${i}] = this.value" />
+      ${MODAL_STATE.options.length > 2 ? `<button type="button" class="btn btn-danger" style="padding:4px 8px;font-size:11px;" onclick="removeMcqOptionRow(${i})">✕</button>` : ''}
+    </div>`;
+  }).join('');
+}
+function toggleMcqCorrect(i, isMulti) {
+  if (isMulti) {
+    if (MODAL_STATE.correct_indices.includes(i)) {
+      MODAL_STATE.correct_indices = MODAL_STATE.correct_indices.filter(x => x !== i);
+    } else {
+      MODAL_STATE.correct_indices.push(i);
+    }
+  } else {
+    MODAL_STATE.correct_indices = [i];
+  }
+}
+function addMcqOptionRow() {
+  if (MODAL_STATE.options.length >= 8) return;
+  MODAL_STATE.options.push('');
+  renderMcqBuilder();
+}
+function removeMcqOptionRow(i) {
+  MODAL_STATE.options.splice(i, 1);
+  MODAL_STATE.correct_indices = MODAL_STATE.correct_indices
+    .filter(x => x !== i)
+    .map(x => (x > i ? x - 1 : x));
+  if (MODAL_STATE.correct_indices.length === 0) MODAL_STATE.correct_indices = [0];
+  renderMcqBuilder();
+}
+
+// Matching Pairs Builder
+function renderMatchBuilder() {
+  const host = document.getElementById('match-pairs-host');
+  if (!host) return;
+  host.innerHTML = MODAL_STATE.match_pairs.map((p, i) => `
+    <div class="dyn-row">
+      <span class="mono" style="font-size:12px;color:var(--muted);min-width:18px;">${i + 1}.</span>
+      <input type="text" value="${esc(p.left)}" placeholder="${esc(ht('matchLeftPh'))}" oninput="MODAL_STATE.match_pairs[${i}].left = this.value" />
+      <span style="color:var(--muted);">↔</span>
+      <input type="text" value="${esc(p.right)}" placeholder="${esc(ht('matchRightPh'))}" oninput="MODAL_STATE.match_pairs[${i}].right = this.value" />
+      ${MODAL_STATE.match_pairs.length > 2 ? `<button type="button" class="btn btn-danger" style="padding:4px 8px;font-size:11px;" onclick="removeMatchPairRow(${i})">✕</button>` : ''}
     </div>
-  `).join('')}</div>`;
+  `).join('');
+}
+function addMatchPairRow() {
+  if (MODAL_STATE.match_pairs.length >= 10) return;
+  MODAL_STATE.match_pairs.push({ left: '', right: '' });
+  renderMatchBuilder();
+}
+function removeMatchPairRow(i) {
+  MODAL_STATE.match_pairs.splice(i, 1);
+  renderMatchBuilder();
+}
+
+// Interactive Image Occlusion Box Drawer
+let occDragStart = null;
+function clearOcclusionBoxes() {
+  MODAL_STATE.occlusions = [];
+  renderOcclusionEditor();
+}
+function removeOcclusionBox(idx) {
+  MODAL_STATE.occlusions.splice(idx, 1);
+  renderOcclusionEditor();
+}
+function renderOcclusionEditor() {
+  const wrap = document.getElementById('m-occ-editor');
+  const host = document.getElementById('occ-canvas-host');
+  if (!wrap || !host) return;
+  if (MODAL_STATE.kind !== 'image_occlusion' || !MODAL_STATE.front_image) {
+    wrap.style.display = 'none';
+    host.innerHTML = '';
+    return;
+  }
+  wrap.style.display = 'block';
+  const boxesHtml = (MODAL_STATE.occlusions || []).map((b, i) => `
+    <div class="occ-draw-box" title="点击删除遮挡框 #${i + 1}"
+      style="left:${(b.x * 100).toFixed(2)}%;top:${(b.y * 100).toFixed(2)}%;width:${(b.w * 100).toFixed(2)}%;height:${(b.h * 100).toFixed(2)}%;"
+      onclick="event.stopPropagation(); removeOcclusionBox(${i})">${i + 1}</div>
+  `).join('');
+  host.innerHTML = `<div class="occ-editor-wrap" id="occ-draw-stage">
+    <img src="${esc(StudyPopCards.mediaUrl(MODAL_STATE.front_image))}" draggable="false" />
+    ${boxesHtml}
+    <div id="occ-live-rect" style="display:none;position:absolute;border:2px dashed #34d399;background:rgba(16,185,129,0.28);pointer-events:none;"></div>
+  </div>`;
+
+  const stage = document.getElementById('occ-draw-stage');
+  const live = document.getElementById('occ-live-rect');
+  if (!stage) return;
+  stage.onmousedown = (ev) => {
+    if (ev.target.classList.contains('occ-draw-box')) return;
+    const rect = stage.getBoundingClientRect();
+    occDragStart = {
+      x: Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width)),
+      y: Math.max(0, Math.min(1, (ev.clientY - rect.top) / rect.height)),
+      rect
+    };
+    live.style.display = 'block';
+  };
+  stage.onmousemove = (ev) => {
+    if (!occDragStart) return;
+    const r = occDragStart.rect;
+    const cx = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+    const cy = Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height));
+    const x = Math.min(occDragStart.x, cx);
+    const y = Math.min(occDragStart.y, cy);
+    const w = Math.abs(cx - occDragStart.x);
+    const h = Math.abs(cy - occDragStart.y);
+    live.style.left = (x * 100) + '%';
+    live.style.top = (y * 100) + '%';
+    live.style.width = (w * 100) + '%';
+    live.style.height = (h * 100) + '%';
+  };
+  const finishDrag = (ev) => {
+    if (!occDragStart) return;
+    const r = occDragStart.rect;
+    const cx = Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width));
+    const cy = Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height));
+    const x = Math.min(occDragStart.x, cx);
+    const y = Math.min(occDragStart.y, cy);
+    const w = Math.abs(cx - occDragStart.x);
+    const h = Math.abs(cy - occDragStart.y);
+    occDragStart = null;
+    live.style.display = 'none';
+    if (w >= 0.03 && h >= 0.03) {
+      MODAL_STATE.occlusions.push({
+        id: 'b' + Date.now() + '_' + MODAL_STATE.occlusions.length,
+        x, y, w, h,
+        label: String(MODAL_STATE.occlusions.length + 1)
+      });
+      renderOcclusionEditor();
+    }
+  };
+  stage.onmouseup = finishDrag;
+  stage.onmouseleave = finishDrag;
+}
+
+function wrapCloze(n) {
+  const ta = document.getElementById('m-text');
+  if (!ta) return;
+  const s = ta.selectionStart ?? ta.value.length;
+  const e = ta.selectionEnd ?? ta.value.length;
+  const sel = ta.value.slice(s, e) || '答案';
+  const ins = `{{c${n}::${sel}}}`;
+  ta.value = ta.value.slice(0, s) + ins + ta.value.slice(e);
+  ta.focus();
+  ta.setSelectionRange(s + ins.length, s + ins.length);
+}
+
+function setModalKind(kind) {
+  MODAL_STATE.kind = (kind === 'mandala' ? 'image_card' : kind) || 'word';
+  const k = MODAL_STATE.kind;
+  document.getElementById('m-kind').value = k;
+  document.querySelectorAll('#m-type-pills .type-pill').forEach(p => {
+    p.classList.toggle('active', p.dataset.kind === k);
+  });
+
+  const showMedia = ['image_card', 'image_occlusion', 'error_book', 'basic', 'math', 'mcq', 'multi_mcq', 'scenario', 'audio'].includes(k);
+  document.getElementById('m-media-section').style.display = showMedia ? 'block' : 'none';
+  const singleImgOnly = ['image_occlusion', 'mcq', 'multi_mcq', 'audio'].includes(k);
+  document.getElementById('drop-back').style.display = singleImgOnly ? 'none' : 'flex';
+  document.getElementById('m-img-grid').style.gridTemplateColumns = singleImgOnly ? '1fr' : '';
+
+  const lblFront = document.getElementById('lbl-drop-front');
+  const lblBack = document.getElementById('lbl-drop-back');
+  const imgIco = StudyPopCards.IMG_ICON_SVG;
+  if (k === 'image_card') {
+    lblFront.innerHTML = imgIco + esc(ht('lblImgFront'));
+    lblBack.innerHTML = imgIco + esc(ht('lblImgBack'));
+  } else if (k === 'image_occlusion') {
+    lblFront.textContent = ht('lblOccImg');
+  } else if (k === 'error_book') {
+    lblFront.textContent = ht('lblErrFront');
+    lblBack.textContent = ht('lblErrBack');
+  } else {
+    lblFront.innerHTML = imgIco + esc(ht('lblOptFront'));
+    lblBack.innerHTML = imgIco + esc(ht('lblOptBack'));
+  }
+
+  document.getElementById('m-image-opts').style.display = (k === 'image_card') ? 'block' : 'none';
+  document.getElementById('m-audio-section').style.display = (k === 'audio') ? 'block' : 'none';
+  document.getElementById('m-video-section').style.display = (k === 'video') ? 'block' : 'none';
+  document.getElementById('m-scenario-wrap').style.display = (k === 'scenario') ? 'block' : 'none';
+  document.getElementById('m-math-bar').style.display = (k === 'math') ? 'block' : 'none';
+  document.getElementById('m-cloze-bar').style.display = (k === 'cloze') ? 'block' : 'none';
+  document.getElementById('m-mcq-wrap').style.display = (k === 'mcq' || k === 'multi_mcq') ? 'block' : 'none';
+  document.getElementById('m-order-wrap').style.display = (k === 'ordering') ? 'block' : 'none';
+  document.getElementById('m-match-wrap').style.display = (k === 'matching') ? 'block' : 'none';
+  document.getElementById('m-code-wrap').style.display = (k === 'code') ? 'block' : 'none';
+  document.getElementById('m-typing-wrap').style.display = (k === 'typing') ? 'block' : 'none';
+  document.getElementById('m-tf-wrap').style.display = (k === 'true_false') ? 'block' : 'none';
+  document.getElementById('m-err-wrap').style.display = (k === 'error_book') ? 'block' : 'none';
+  document.getElementById('m-phonetic-wrap').style.display = ['word', 'sentence', 'reverse', 'audio'].includes(k) ? 'block' : 'none';
+  document.getElementById('m-trans-wrap').style.display = (k === 'matching') ? 'none' : 'block';
+
+  const lblText = document.getElementById('lbl-m-text');
+  const lblTrans = document.getElementById('lbl-m-trans');
+  const taText = document.getElementById('m-text');
+  const taTrans = document.getElementById('m-trans');
+
+  if (UI_LANG === 'zh') {
+    if (k === 'image_card') {
+      lblText.textContent = '图片标题 / 提示（可选，仅传正反双图也可留空）';
+      taText.placeholder = '例如 曼陀罗 #01 或 动物名称（可留空）';
+      lblTrans.textContent = '背面文字说明 / 答案（可选）';
+      taTrans.placeholder = '翻面后附加显示的文字说明或答案';
+    } else if (k === 'mcq' || k === 'multi_mcq') {
+      lblText.textContent = k === 'mcq' ? '单选题题干（支持 $公式$）' : '多选题题干（支持 $公式$）';
+      taText.placeholder = '例如：下列关于 HTTP 状态码的说法中，正确的是？';
+      document.getElementById('lbl-mcq-hint').textContent = k === 'mcq' ? '选项列表（单选唯一正确答案）' : '选项列表（可勾选多个正确答案）';
+      lblTrans.textContent = '答案解析（选完后显示，可选）';
+      taTrans.placeholder = '例如：200 表示成功，404 表示资源未找到…';
+    } else if (k === 'math') {
+      lblText.textContent = '数学题目 / 公式（用 $...$ 行内公式，$$...$$ 块级公式）';
+      taText.placeholder = '例如：求解一元二次方程 $ax^2 + bx + c = 0$ 的求根公式？';
+      lblTrans.textContent = '推导过程与公式解答';
+      taTrans.placeholder = '例如：$$x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}$$';
+    } else if (k === 'audio') {
+      lblText.textContent = '听力原文（翻面后显示；未上传录音时自动朗读此内容）';
+      taText.placeholder = '例如：Could you please send me the updated schedule by Friday?';
+      lblTrans.textContent = '中文译文 / 听力要点';
+      taTrans.placeholder = '例如：你能在周五前把更新后的日程发给我吗？';
+    } else if (k === 'video') {
+      lblText.textContent = '观察任务 / 问题标题';
+      taText.placeholder = '例如：观察视频中的滴定终点颜色变化 / 动作发力顺序';
+      lblTrans.textContent = '标准观察要点与解析（翻面显示）';
+      taTrans.placeholder = '例如：酚酞由无色变为浅粉红且 30 秒不褪色…';
+    } else if (k === 'ordering') {
+      lblText.textContent = '排序题题干';
+      taText.placeholder = '例如：请按时间先后顺序排列以下历史事件';
+      lblTrans.textContent = '记忆口诀 / 解析（可选）';
+      taTrans.placeholder = '翻面后展示的记忆线索';
+    } else if (k === 'matching') {
+      lblText.textContent = '连线匹配题干';
+      taText.placeholder = '例如：将下列英文单词与对应中文释义连线配对';
+    } else if (k === 'code') {
+      lblText.textContent = '编程题目描述';
+      taText.placeholder = '例如：补全 Python 列表推导式，筛选偶数并求平方';
+      lblTrans.textContent = '原理解析 / 复杂度说明（可选）';
+      taTrans.placeholder = '时间复杂度 O(n)…';
+    } else if (k === 'scenario') {
+      lblText.textContent = '❓ 应对问题 / 决策任务';
+      taText.placeholder = '例如：作为项目负责人，你该如何回应客户并稳住团队？';
+      lblTrans.textContent = '✅ 推荐思路 / 参考话术';
+      taTrans.placeholder = '1. 先共情确认核心目标；2. 拆解 MVP…';
+    } else if (k === 'cloze') {
+      lblText.textContent = '挖空正文（使用 {{c1::答案}}，多组 {{c2::...}} 自动拆卡）';
+      taText.placeholder = '例如 勾股定理公式为 {{c1::$a^2 + b^2 = c^2$}}，适用于 {{c2::直角三角形}}。';
+      lblTrans.textContent = '补充说明 / 解析（可选）';
+      taTrans.placeholder = '翻面后显示的详细解析';
+    } else if (k === 'true_false') {
+      lblText.textContent = '判断题陈述';
+      taText.placeholder = '例如 HTTP 协议默认工作在 TCP 80 端口。';
+      lblTrans.textContent = '原因解析（可选）';
+      taTrans.placeholder = '例如 正确，HTTPS 默认为 443 端口。';
+    } else if (k === 'typing') {
+      lblText.textContent = '题干提示（翻面前显示）';
+      taText.placeholder = '例如 短暂的；转瞬即逝的';
+      lblTrans.textContent = '补充释义（可选）';
+      taTrans.placeholder = '可选说明';
+    } else if (k === 'reverse') {
+      lblText.textContent = '正面 A（创建时自动生成 A→B 与 B→A 两张双向卡）';
+      taText.placeholder = '例如 ephemeral';
+      lblTrans.textContent = '背面 B';
+      taTrans.placeholder = '例如 短暂的；转瞬即逝的';
+    } else if (k === 'error_book') {
+      lblText.textContent = '错题题干 / 知识点名称';
+      taText.placeholder = '例如 对数函数定义域';
+      lblTrans.textContent = '正确解法 / 答案（支持 $公式$）';
+      taTrans.placeholder = '先令真数 > 0…';
+    } else {
+      lblText.textContent = '正面内容 / 原文';
+      taText.placeholder = '例如 ephemeral 或 I appreciate your prompt response.';
+      lblTrans.textContent = '背面答案 / 中文释义';
+      taTrans.placeholder = '例如 短暂的；转瞬即逝的';
+    }
+  } else {
+    lblText.textContent = ht('lblFront');
+    lblTrans.textContent = ht('lblBack');
+    taText.placeholder = '';
+    taTrans.placeholder = '';
+    if (k === 'mcq' || k === 'multi_mcq') {
+      document.getElementById('lbl-mcq-hint').textContent = k === 'mcq' ? 'Options (select 1 correct)' : 'Options (check all correct)';
+    }
+  }
+  if (k === 'mcq' || k === 'multi_mcq') {
+    if (k === 'mcq' && MODAL_STATE.correct_indices.length > 1) MODAL_STATE.correct_indices = [MODAL_STATE.correct_indices[0]];
+    renderMcqBuilder();
+  }
+  if (k === 'math') updateMathPreview();
+  if (k === 'matching') renderMatchBuilder();
+  renderOcclusionEditor();
 }
 
 function openModal(id = '') {
   const c = id ? STATE.cards.find(x => x.id === id) : null;
-  document.getElementById('modal-title').textContent = c ? '编辑词条' : '添加新词条';
+  document.getElementById('modal-title').textContent = c ? ht('mEditTitle') : ht('mCreateTitle');
   document.getElementById('m-id').value = c ? c.id : '';
-  document.getElementById('m-deck').value = c ? (c.deck || '默认卡片组') : (currentDeck === 'ALL' ? '默认卡片组' : currentDeck);
-  document.getElementById('m-kind').value = c ? c.kind : 'word';
-  document.getElementById('m-text').value = c ? c.text : '';
-  document.getElementById('m-trans').value = c ? c.translation : '';
-  document.getElementById('m-phonetic').value = c ? c.phonetic : '';
-  document.getElementById('m-note').value = c ? c.note : '';
-  document.getElementById('m-source').value = c ? c.source : '';
+  const deckVal = c ? (c.deck || '默认卡片组') : (currentDeck === 'ALL' ? '默认卡片组' : currentDeck);
+  document.getElementById('m-deck').value = StudyPopCards.displayDeck(deckVal);
+  document.getElementById('m-text').value = c ? (c.text || '') : '';
+  document.getElementById('m-trans').value = c ? (c.translation || '') : '';
+  document.getElementById('m-phonetic').value = c ? (c.phonetic || '') : '';
+  document.getElementById('m-note').value = c ? (c.note || '') : '';
+  document.getElementById('m-source').value = c ? (c.source || '') : '';
+  document.getElementById('m-expected-input').value = c ? (c.expected_input || '') : '';
+  document.getElementById('m-err-reason').value = c ? (c.error_reason || '') : '';
+  document.getElementById('m-glance-sec').value = String(c ? (c.mandala_glance_sec || 0) : 0);
+  document.getElementById('m-order-lines').value = c && Array.isArray(c.order_items) ? c.order_items.join('\n') : '';
+  document.getElementById('m-code-lang').value = c && c.code_lang ? c.code_lang : 'python';
+  document.getElementById('m-code-snippet').value = c ? (c.code_snippet || '') : '';
+  document.getElementById('m-code-answer').value = c ? (c.code_answer || '') : '';
+  document.getElementById('m-scenario-ctx').value = c ? (c.scenario_context || '') : '';
+
+  const initKind = c ? (c.kind === 'mandala' ? 'image_card' : (c.kind || 'word')) : 'word';
+  MODAL_STATE = {
+    kind: initKind,
+    front_image: c ? (c.front_image || '') : '',
+    back_image: c ? (c.back_image || '') : '',
+    audio_file: c ? (c.audio_file || '') : '',
+    video_file: c ? (c.video_file || '') : '',
+    occlusions: c && Array.isArray(c.occlusions) ? c.occlusions.map(b => ({ ...b })) : [],
+    tf_answer: c ? (c.tf_answer !== false) : true,
+    options: c && Array.isArray(c.options) && c.options.length >= 2 ? c.options.slice() : ['', '', '', ''],
+    correct_indices: c && Array.isArray(c.correct_indices) && c.correct_indices.length ? c.correct_indices.slice() : [0],
+    match_pairs: c && Array.isArray(c.match_pairs) && c.match_pairs.length >= 2
+      ? c.match_pairs.map(p => ({ left: p.left || '', right: p.right || '' }))
+      : [{ left: '', right: '' }, { left: '', right: '' }, { left: '', right: '' }],
+    pasteSlot: 'front'
+  };
+  setModalTf(MODAL_STATE.tf_answer);
+  selectPasteSlot('front');
+  setModalKind(MODAL_STATE.kind);
+  renderSlotPreviews();
   document.getElementById('modal-bg').classList.add('open');
-  setTimeout(() => document.getElementById('m-text').focus(), 40);
 }
 function closeModal() { document.getElementById('modal-bg').classList.remove('open'); }
 
 async function saveModal() {
   const id = document.getElementById('m-id').value;
+  const kind = MODAL_STATE.kind || 'word';
+  const orderItems = (document.getElementById('m-order-lines').value || '')
+    .split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const cleanOpts = (MODAL_STATE.options || []).map(s => String(s || '').trim()).filter(Boolean);
+  const cleanPairs = (MODAL_STATE.match_pairs || [])
+    .filter(p => (p.left || '').trim() && (p.right || '').trim())
+    .map(p => ({ left: p.left.trim(), right: p.right.trim() }));
+
+  const rawDeck = document.getElementById('m-deck').value.trim();
+  const defDisp = ht('defDeck');
+  const normDeck = !rawDeck || rawDeck === defDisp
+    ? '默认卡片组'
+    : (rawDeck.startsWith(defDisp + '::') ? '默认卡片组::' + rawDeck.slice(defDisp.length + 2) : rawDeck);
+
+  const wideKinds = new Set(['image_card', 'image_occlusion', 'error_book', 'mcq', 'multi_mcq', 'math', 'video', 'ordering', 'matching', 'code', 'scenario']);
   const payload = {
     id,
-    deck: document.getElementById('m-deck').value.trim() || '默认卡片组',
-    kind: document.getElementById('m-kind').value,
+    deck: normDeck,
+    kind,
     text: document.getElementById('m-text').value.trim(),
     translation: document.getElementById('m-trans').value.trim(),
     phonetic: document.getElementById('m-phonetic').value.trim(),
     note: document.getElementById('m-note').value.trim(),
-    source: document.getElementById('m-source').value.trim()
+    source: document.getElementById('m-source').value.trim(),
+    front_image: MODAL_STATE.front_image || '',
+    back_image: MODAL_STATE.back_image || '',
+    audio_file: kind === 'audio' ? (MODAL_STATE.audio_file || '') : '',
+    video_file: kind === 'video' ? (MODAL_STATE.video_file || '') : '',
+    occlusions: kind === 'image_occlusion' ? MODAL_STATE.occlusions : [],
+    mandala_auto_outline: false,
+    mandala_glance_sec: kind === 'image_card' ? (parseInt(document.getElementById('m-glance-sec').value, 10) || 0) : 0,
+    tf_answer: MODAL_STATE.tf_answer,
+    expected_input: document.getElementById('m-expected-input').value.trim(),
+    error_reason: document.getElementById('m-err-reason').value.trim(),
+    options: (kind === 'mcq' || kind === 'multi_mcq') ? cleanOpts : [],
+    correct_indices: (kind === 'mcq' || kind === 'multi_mcq') ? MODAL_STATE.correct_indices.filter(i => i < cleanOpts.length) : [],
+    order_items: kind === 'ordering' ? orderItems : [],
+    match_pairs: kind === 'matching' ? cleanPairs : [],
+    code_lang: kind === 'code' ? document.getElementById('m-code-lang').value : '',
+    code_snippet: kind === 'code' ? document.getElementById('m-code-snippet').value : '',
+    code_answer: kind === 'code' ? document.getElementById('m-code-answer').value : '',
+    scenario_context: kind === 'scenario' ? document.getElementById('m-scenario-ctx').value.trim() : '',
+    window_hint: wideKinds.has(kind) || MODAL_STATE.front_image ? 'wide' : 'auto'
   };
-  if (!payload.text) { showToast('请输入英文原文'); return; }
-  await fetch(id ? '/api/cards/update' : '/api/cards', {
+
+  if (kind === 'image_card') {
+    if (!payload.front_image) { showToast('请先上传正面图片'); return; }
+  } else if (kind === 'image_occlusion') {
+    if (!payload.front_image) { showToast('请先上传底图并绘制遮挡框'); return; }
+    if (!payload.occlusions.length) { showToast('请在图片上拖拽至少一个遮挡框'); return; }
+  } else if (kind === 'mcq' || kind === 'multi_mcq') {
+    if (!payload.text) { showToast('请输入选择题题干'); return; }
+    if (payload.options.length < 2) { showToast('请至少填写 2 个选项'); return; }
+    if (payload.correct_indices.length === 0) { showToast('请勾选至少 1 个正确答案'); return; }
+  } else if (kind === 'ordering') {
+    if (payload.order_items.length < 2) { showToast('请至少输入 2 行排序步骤'); return; }
+  } else if (kind === 'matching') {
+    if (payload.match_pairs.length < 2) { showToast('请至少填写 2 组配对项'); return; }
+  } else if (kind === 'code') {
+    if (!payload.code_snippet.trim() && !payload.text) { showToast('请输入题目描述或代码片段'); return; }
+  } else if (kind === 'video') {
+    if (!payload.video_file) { showToast('请先上传视频文件（MP4 / WebM）'); return; }
+  } else if (kind === 'audio') {
+    if (!payload.audio_file && !payload.text) { showToast('请上传音频文件或输入听力原文'); return; }
+  } else if (!payload.text && !payload.front_image && !payload.scenario_context) {
+    showToast('请输入正面内容或上传图片');
+    return;
+  }
+
+  const res = await fetch('/api/cards/rich', {
     method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
-  });
+  }).then(r => r.json());
+  if (!res.ok) {
+    showToast(res.error || '保存失败');
+    return;
+  }
   closeModal();
-  showToast(id ? '已更新词条' : '已添加到词库');
+  const cnt = res.count || 1;
+  showToast(id ? '已更新卡片' : (cnt > 1 ? `已自动生成 ${cnt} 张关联卡片` : '已添加到卡片库'));
   await fetchState(true);
 }
 
 async function deleteCard(id) {
-  if (!confirm('确定要删除这条记录吗？')) return;
+  if (!confirm(ht('delConfirm'))) return;
   await fetch('/api/cards/delete', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ id }) });
-  showToast('已删除');
+  showToast(ht('btnDel'));
   await fetchState(true);
 }
 
@@ -1573,6 +2810,10 @@ function exportFile(type) {
 }
 
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const lb = document.getElementById('sp-lightbox');
+    if (lb && lb.style.display === 'flex') { lb.style.display = 'none'; return; }
+  }
   if (document.getElementById('modal-bg').classList.contains('open')) {
     if (e.key === 'Escape') closeModal();
     return;
@@ -1581,7 +2822,7 @@ document.addEventListener('keydown', e => {
   if (currentTab === 'review' && reviewQueue.length > 0 && reviewIndex < reviewQueue.length) {
     const c = reviewQueue[reviewIndex];
     if (e.code === 'Space') { e.preventDefault(); flipCard(); }
-    else if (e.key.toLowerCase() === 'r') speak(c.text, c.deck);
+    else if (e.key.toLowerCase() === 'r' && c.text) speak(c.text, c.deck);
     else if (cardFlipped && ['1','2','3','4'].includes(e.key)) rateCard(c.id, parseInt(e.key, 10));
   }
 });

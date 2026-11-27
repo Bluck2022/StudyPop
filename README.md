@@ -9,7 +9,7 @@
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-0078D4?style=flat-square&logo=windows)
 ![Language](https://img.shields.io/badge/Built%20with-Pure%20Rust-DEA584?style=flat-square&logo=rust)
 ![Offline](https://img.shields.io/badge/Proofreading-100%25%20Offline-10B981?style=flat-square)
-![Version](https://img.shields.io/badge/Release-v2.2.0-10B981?style=flat-square)
+![Version](https://img.shields.io/badge/Release-v3.0.0-10B981?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-3B82F6?style=flat-square)
 
 **🌐 Language:**
@@ -31,7 +31,7 @@ No subscription · No account login · 100% offline multi-language proofreading 
 ## Table of Contents
 
 1. [How to Add Offline Language Packs (Example: Finnish)](#1-how-to-add-offline-language-packs-example-finnish)
-2. [Natural Neural Pronunciation & Per-Language Voices (New in v2.2.0)](#2-natural-neural-pronunciation--per-language-voices-new-in-v210)
+2. [Natural Neural Pronunciation & Per-Language Voices (New in v3.0.0)](#2-natural-neural-pronunciation--per-language-voices-new-in-v210)
 3. [Interface Preview](#3-interface-preview)
 4. [Core Features](#4-core-features)
 5. [Global Hotkeys](#5-global-hotkeys)
@@ -73,7 +73,7 @@ If you also want deep sentence-level grammar polishing in Finnish, German, Engli
 
 ---
 
-## 2. Natural Neural Pronunciation & Per-Language Voices (New in v2.2.0)
+## 2. Natural Neural Pronunciation & Per-Language Voices (New in v3.0.0)
 
 <p align="center">
   <img src="docs/screenshots/voice-settings.png" alt="Per-Language Edge Natural Voice Settings" width="820" />
@@ -119,12 +119,14 @@ Create, rename, or delete nested decks in **📂 Manage Decks** and toggle **`�
 
 ## 4. Core Features
 
+- **19 Built-In Anki-Class Card Types (New in v3.0.0 — 100% Offline)**: Words, Sentences, Basic Q&A, Bidirectional Reverse (auto-paired), Multi-Cloze (`{{c1::...}}` / `{{c2::...}}` auto-split), **Unified Front/Back Image Cards** (drag/drop or `Ctrl+V` paste front & back images with instant flip, compare-front toggle, zoom & optional glance timer), **Image Occlusion** (mouse drag-box editor + click-to-peek), Type Answer (char-by-char diff), True/False, **Single & Multiple Choice**, **Offline LaTeX Math Renderer** (fractions, roots, sums, integrals, matrices, live preview), **9-Language Syntax-Highlighted Coding Cards**, **Ordering** & **Matching** interactive cards, **Audio Listening** & **Video Study** (local `media/` with HTTP 206 Range seeking, 0.5x–1.5x speed & loop), **Error Log**, and **Scenario Cards**.
+- **Adaptive Rich-Media Scheduled Popups (New in v3.0.0)**: Compact bottom-right (`480×540`) for text cards, automatically expanding to wide centered view (`720×650`) for image/occlusion/video/code/math/interactive cards, plus one-click `⤢ Expand` (`880×740`) and configurable **Smart Auto / Bottom-Right / Centered** placement in Settings.
+- **Full 8-Language UI Parity (New in v3.0.0)**: Every window, modal, Translate HUD, deck manager, voice picker, card creator, and SRS interval badge switches seamlessly across English, Chinese, Finnish, Swedish, German, French, Spanish, and Japanese.
 - **System-Wide Offline Multi-Language Proofreading**: Stitch dark rounded proofreading card following your cursor (red wavy underline on error word, error type badge, full corrected sentence preview, `✓ Accept (F2)`, `+ Add to Vocab`, and `🔊` natural audio) for both real-time typing and `Ctrl+Alt+G`; built-in English engine + 21 Windows offline language packs with full European diacritics (`ä, ö, å, ü, ß, é, ñ`) support.
 - **Live Input Translate HUD (`Ctrl+Alt+T`)**: Rounded dark floating bar that translates as you type and commits straight into any active app on `Enter`.
-- **Global Lookup & Save (`Alt+Q`, customizable)**: Highlight any word or sentence anywhere to look it up and save directly to a chosen deck (automatically remembering your latest default deck).
-- **Scheduled Bottom-Right Flashcard Popups**: Unlimited interval (`≥ 1` min, default `1` min) & batch size (`≥ 1` card), **🔁 Smart Cycle** (due cards first, then automatic deck rotation) & **📅 Due Only** modes, multi-deck tree selection, and natural multi-language audio playback.
-- **StudyPop Standalone Vocabulary App**: 100% local `vocab.json` & `config.json`, nested decks, flashcards, spelling/cloze recall, 12-week heatmap, and Markdown/CSV export.
-- **Ultra-Light & Privacy-First**: Pure Rust native binaries, tiny tray footprint, optional Windows Startup, isolated extension-free app window with zero sign-in popups.
+- **Global Lookup & Save (`Ctrl+Q`, customizable)**: Highlight any word or sentence anywhere to look it up and save directly to a chosen deck (automatically remembering your latest default deck).
+- **Scheduled Flashcard Engine**: Unlimited interval (`≥ 1` min, default `1` min) & batch size (`≥ 1` card), **🔁 Smart Cycle** & **📅 Due Only** modes, multi-deck tree selection, and natural multi-language audio playback.
+- **Ultra-Light & Privacy-First**: Pure Rust native binaries, 100% local `vocab.json` + `media/` storage, optional Windows Startup, isolated extension-free app window with zero sign-in popups.
 
 ---
 
@@ -132,7 +134,7 @@ Create, rename, or delete nested decks in **📂 Manage Decks** and toggle **`�
 
 | Hotkey | Action | Customizable |
 | :--- | :--- | :---: |
-| `Alt + Q` | Look up selected word/sentence & save to a study deck | ✅ Record in Settings |
+| `Ctrl + Q` | Look up selected word/sentence & save to a study deck | ✅ Record in Settings |
 | `Ctrl + Alt + T` | Toggle Live Input Translate HUD (`Enter` to insert) | — |
 | `Ctrl + Alt + G` | Manually proofread & fix selected text | — |
 | `F2` | Accept current proofreading bubble suggestion | — |
@@ -142,7 +144,7 @@ Create, rename, or delete nested decks in **📂 Manage Decks** and toggle **`�
 
 ## 6. Download & Quick Start
 
-1. Go to the **[Releases](https://github.com/Bluck2022/StudyPop/releases)** page and download **`StudyPop-v2.2.0-win-x64.zip`** (or both `StudyPop.exe` and `StudyPopVocab.exe`).
+1. Go to the **[Releases](https://github.com/Bluck2022/StudyPop/releases)** page and download **`StudyPop-v3.0.0-win-x64.zip`** (or both `StudyPop.exe` and `StudyPopVocab.exe`).
 2. Extract both `.exe` files into the same folder.
 3. Double-click **`StudyPop.exe`** to launch (portable, no installer needed; Windows 10/11 x64).
 

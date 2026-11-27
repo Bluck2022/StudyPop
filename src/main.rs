@@ -848,7 +848,7 @@ unsafe fn stop_hk_recording(main_hwnd: HWND, restore_hotkey: bool) {
         .config
         .lock()
         .map(|c| c.lookup_hotkey.clone())
-        .unwrap_or_else(|_| "Alt+Q".to_string());
+        .unwrap_or_else(|_| "Ctrl+Q".to_string());
     set_window_text(GetDlgItem(main_hwnd, ID_EDIT_LOOKUP_HK), &cur_hk);
     set_window_text(GetDlgItem(main_hwnd, ID_BTN_RECORD_HK), "点击录制");
     if restore_hotkey {
@@ -1460,41 +1460,216 @@ fn tr_pt_in(rc: &RECT, x: i32, y: i32) -> bool {
     x >= rc.left && x < rc.right && y >= rc.top && y < rc.bottom
 }
 
-fn short_lang_pill(code: &str) -> String {
-    match code {
-        "en" => "译为 · 英语 ▾".to_string(),
-        "zh-Hans" => "译为 · 中文 ▾".to_string(),
-        "de" => "译为 · 德语 ▾".to_string(),
-        "fr" => "译为 · 法语 ▾".to_string(),
-        "es" => "译为 · 西班牙语 ▾".to_string(),
-        "it" => "译为 · 意大利语 ▾".to_string(),
-        "pt" => "译为 · 葡萄牙语 ▾".to_string(),
-        "nl" => "译为 · 荷兰语 ▾".to_string(),
-        "sv" => "译为 · 瑞典语 ▾".to_string(),
-        "fi" => "译为 · 芬兰语 ▾".to_string(),
-        "no" => "译为 · 挪威语 ▾".to_string(),
-        "da" => "译为 · 丹麦语 ▾".to_string(),
-        "pl" => "译为 · 波兰语 ▾".to_string(),
-        "ru" => "译为 · 俄语 ▾".to_string(),
-        "uk" => "译为 · 乌克兰语 ▾".to_string(),
-        "cs" => "译为 · 捷克语 ▾".to_string(),
-        "tr" => "译为 · 土耳其语 ▾".to_string(),
-        "ar" => "译为 · 阿拉伯语 ▾".to_string(),
-        "ja" => "译为 · 日语 ▾".to_string(),
-        "ko" => "译为 · 韩语 ▾".to_string(),
-        "vi" => "译为 · 越南语 ▾".to_string(),
-        "th" => "译为 · 泰语 ▾".to_string(),
-        _ => "译为 · 英语 ▾".to_string(),
+struct TrHudI18n {
+    placeholder: &'static str,
+    ready: &'static str,
+    translating: &'static str,
+    committing: &'static str,
+    keep: &'static str,
+    live_lbl: &'static str,
+    commit_btn: &'static str,
+    copy_btn: &'static str,
+    copied_btn: &'static str,
+    save_btn: &'static str,
+    saved_btn: &'static str,
+    to_prefix: &'static str,
+}
+
+fn current_ui_lang_code() -> &'static str {
+    let raw = app()
+        .config
+        .lock()
+        .map(|c| c.ui_lang.clone())
+        .unwrap_or_else(|_| "auto".to_string());
+    crate::config::effective_ui_lang(&raw)
+}
+
+fn tr_hud_i18n(lang: &str) -> TrHudI18n {
+    match lang {
+        "zh" => TrHudI18n {
+            placeholder: "输入文字，停顿 0.4s 自动实时翻译…",
+            ready: "极速双向",
+            translating: "翻译中…",
+            committing: "正在上屏…",
+            keep: "连续",
+            live_lbl: "实时译文",
+            commit_btn: "上屏并替换  ↵",
+            copy_btn: "复制",
+            copied_btn: "✓ 已复制",
+            save_btn: "+ 存单词本",
+            saved_btn: "✓ 已收藏",
+            to_prefix: "译为",
+        },
+        "fi" => TrHudI18n {
+            placeholder: "Kirjoita teksti, käännös 0.4s kuluttua…",
+            ready: "Pikakäännös",
+            translating: "Käännetään…",
+            committing: "Syötetään…",
+            keep: "Pidä",
+            live_lbl: "Käännös",
+            commit_btn: "Korvaa & syötä  ↵",
+            copy_btn: "Kopioi",
+            copied_btn: "✓ Kopioitu",
+            save_btn: "+ Sanastoon",
+            saved_btn: "✓ Tallennettu",
+            to_prefix: "Kieli",
+        },
+        "sv" => TrHudI18n {
+            placeholder: "Skriv text, översätts automatiskt på 0.4s…",
+            ready: "Snabb",
+            translating: "Översätter…",
+            committing: "Infogar…",
+            keep: "Fäst",
+            live_lbl: "Översättning",
+            commit_btn: "Infoga & ersätt  ↵",
+            copy_btn: "Kopiera",
+            copied_btn: "✓ Kopierad",
+            save_btn: "+ Ordlista",
+            saved_btn: "✓ Sparad",
+            to_prefix: "Till",
+        },
+        "de" => TrHudI18n {
+            placeholder: "Text eingeben, automatische Übersetzung…",
+            ready: "Echtzeit",
+            translating: "Übersetzt…",
+            committing: "Einfügen…",
+            keep: "Fix",
+            live_lbl: "Übersetzung",
+            commit_btn: "Einfügen  ↵",
+            copy_btn: "Kopie",
+            copied_btn: "✓ Kopiert",
+            save_btn: "+ Vokabeln",
+            saved_btn: "✓ Gespeichert",
+            to_prefix: "Ziel",
+        },
+        "fr" => TrHudI18n {
+            placeholder: "Saisissez du texte, traduction auto (0.4s)…",
+            ready: "Rapide",
+            translating: "Traduction…",
+            committing: "Insertion…",
+            keep: "Fixer",
+            live_lbl: "Traduction",
+            commit_btn: "Insérer  ↵",
+            copy_btn: "Copier",
+            copied_btn: "✓ Copié",
+            save_btn: "+ Vocab",
+            saved_btn: "✓ Ajouté",
+            to_prefix: "Vers",
+        },
+        "es" => TrHudI18n {
+            placeholder: "Escribe texto, traducción automática (0.4s)…",
+            ready: "Rápido",
+            translating: "Traduciendo…",
+            committing: "Insertando…",
+            keep: "Fijar",
+            live_lbl: "Traducción",
+            commit_btn: "Insertar  ↵",
+            copy_btn: "Copiar",
+            copied_btn: "✓ Copiado",
+            save_btn: "+ Vocab",
+            saved_btn: "✓ Guardado",
+            to_prefix: "A",
+        },
+        "ja" => TrHudI18n {
+            placeholder: "テキストを入力すると 0.4 秒後に自動翻訳…",
+            ready: "高速双方向",
+            translating: "翻訳中…",
+            committing: "入力中…",
+            keep: "連続",
+            live_lbl: "リアルタイム訳文",
+            commit_btn: "入力して置換  ↵",
+            copy_btn: "コピー",
+            copied_btn: "✓ コピー済",
+            save_btn: "+ 単語帳へ",
+            saved_btn: "✓ 保存済",
+            to_prefix: "翻訳先",
+        },
+        _ => TrHudI18n {
+            placeholder: "Type text, auto-translates after 0.4s…",
+            ready: "Instant",
+            translating: "Translating…",
+            committing: "Inserting…",
+            keep: "Pin",
+            live_lbl: "Live Translation",
+            commit_btn: "Insert & Replace  ↵",
+            copy_btn: "Copy",
+            copied_btn: "✓ Copied",
+            save_btn: "+ Save Card",
+            saved_btn: "✓ Saved",
+            to_prefix: "To",
+        },
     }
 }
 
+fn lang_name_for_ui(code: &str, ui_lang: &str) -> &'static str {
+    if ui_lang == "zh" {
+        match code {
+            "en" => "英语",
+            "zh-Hans" => "中文",
+            "de" => "德语",
+            "fr" => "法语",
+            "es" => "西班牙语",
+            "it" => "意大利语",
+            "pt" => "葡萄牙语",
+            "nl" => "荷兰语",
+            "sv" => "瑞典语",
+            "fi" => "芬兰语",
+            "no" => "挪威语",
+            "da" => "丹麦语",
+            "pl" => "波兰语",
+            "ru" => "俄语",
+            "uk" => "乌克兰语",
+            "cs" => "捷克语",
+            "tr" => "土耳其语",
+            "ar" => "阿拉伯语",
+            "ja" => "日语",
+            "ko" => "韩语",
+            "vi" => "越南语",
+            "th" => "泰语",
+            _ => "英语",
+        }
+    } else {
+        match code {
+            "en" => "English",
+            "zh-Hans" => "中文",
+            "de" => "Deutsch",
+            "fr" => "Français",
+            "es" => "Español",
+            "it" => "Italiano",
+            "pt" => "Português",
+            "nl" => "Nederlands",
+            "sv" => "Svenska",
+            "fi" => "Suomi",
+            "no" => "Norsk",
+            "da" => "Dansk",
+            "pl" => "Polski",
+            "ru" => "Русский",
+            "uk" => "Українська",
+            "cs" => "Čeština",
+            "tr" => "Türkçe",
+            "ar" => "العربية",
+            "ja" => "日本語",
+            "ko" => "한국어",
+            "vi" => "Tiếng Việt",
+            "th" => "ไทย",
+            _ => "English",
+        }
+    }
+}
+
+fn short_lang_pill(code: &str, ui_lang: &str) -> String {
+    let tr = tr_hud_i18n(ui_lang);
+    format!("{} · {} ▾", tr.to_prefix, lang_name_for_ui(code, ui_lang))
+}
+
 unsafe fn set_tr_hud_text(tr_hwnd: HWND, preview: Option<(&str, bool)>, status: Option<&str>, latency: Option<&str>) {
+    let tr = tr_hud_i18n(current_ui_lang_code());
     if let Ok(mut st) = tr_hud().lock() {
         if let Some((p, is_ph)) = preview {
             st.preview = p.to_string();
             st.is_placeholder = is_ph;
-            st.copy_label = "复制".to_string();
-            st.save_label = "+ 存单词本".to_string();
+            st.copy_label = tr.copy_btn.to_string();
+            st.save_label = tr.save_btn.to_string();
         }
         if let Some(s) = status {
             st.status = s.to_string();
@@ -1539,6 +1714,17 @@ unsafe fn show_translate_bar(fg_hwnd: HWND, anchor: (i32, i32, i32)) {
         (atop - h - sc(12, s)).max(16)
     };
 
+    // Refresh localized labels whenever Translate HUD opens
+    let tr_i18n = tr_hud_i18n(current_ui_lang_code());
+    if let Ok(mut st) = tr_hud().lock() {
+        if st.is_placeholder {
+            st.preview = tr_i18n.placeholder.to_string();
+            st.status = tr_i18n.ready.to_string();
+        }
+        st.copy_label = tr_i18n.copy_btn.to_string();
+        st.save_label = tr_i18n.save_btn.to_string();
+    }
+
     SetWindowPos(tr_hwnd, HWND_TOPMOST, x, y, w, h, SWP_SHOWWINDOW);
     apply_round_window(tr_hwnd, w, h, sc(20, s));
     SetForegroundWindow(tr_hwnd);
@@ -1573,11 +1759,12 @@ unsafe fn dispatch_translate(tr_hwnd: HWND, commit_after: bool) {
     let edit = GetDlgItem(tr_hwnd, ID_TR_EDIT_INPUT);
     let text = get_window_text(edit).trim().to_string();
 
+    let tr_i18n = tr_hud_i18n(current_ui_lang_code());
     if text.is_empty() {
         set_tr_hud_text(
             tr_hwnd,
-            Some(("输入中文，停顿 0.4s 自动实时翻译…", true)),
-            Some("极速双向"),
+            Some((tr_i18n.placeholder, true)),
+            Some(tr_i18n.ready),
             Some(""),
         );
         return;
@@ -1597,7 +1784,7 @@ unsafe fn dispatch_translate(tr_hwnd: HWND, commit_after: bool) {
     set_tr_hud_text(
         tr_hwnd,
         None,
-        Some(if commit_after { "正在上屏…" } else { "翻译中…" }),
+        Some(if commit_after { tr_i18n.committing } else { tr_i18n.translating }),
         None,
     );
 
@@ -1656,11 +1843,12 @@ unsafe fn finish_translate_commit(translated: String) {
         .unwrap_or(false);
     let target = a.tr_target_hwnd.load(Ordering::Relaxed) as HWND;
 
+    let tr_i18n = tr_hud_i18n(current_ui_lang_code());
     set_window_text(GetDlgItem(tr_hwnd, ID_TR_EDIT_INPUT), "");
     set_tr_hud_text(
         tr_hwnd,
-        Some(("输入中文，停顿 0.4s 自动实时翻译…", true)),
-        Some("极速双向"),
+        Some((tr_i18n.placeholder, true)),
+        Some(tr_i18n.ready),
         Some(""),
     );
     if let Ok(mut c) = a.tr_last_cache.lock() {
@@ -1737,16 +1925,19 @@ unsafe fn paint_translate_bar(hwnd: HWND) {
         .map(|c| (c.translate_target.clone(), c.translate_keep_open))
         .unwrap_or_else(|_| ("en".to_string(), false));
 
+    let ui_lang = current_ui_lang_code();
+    let tr_i18n = tr_hud_i18n(ui_lang);
+
     if let Ok(mut st) = tr_hud().lock() {
         let hover = st.hover_zone;
 
         // 2. Row 1: Header Pills (Language Selector + Live Status + Keep Toggle + Esc Close)
-        let rc_lang = RECT { left: pad, top: sc(12, s), right: pad + sc(136, s), bottom: sc(38, s) };
+        let rc_lang = RECT { left: pad, top: sc(12, s), right: pad + sc(142, s), bottom: sc(38, s) };
         let lang_bg = if hover == 1 { rgb(0x38, 0x41, 0x4e) } else { rgb(0x2c, 0x33, 0x3d) };
         draw_gdi_round_box(mem_dc, &rc_lang, sc(13, s), lang_bg, rgb(0x3e, 0x49, 0x57), sc(1, s));
         draw_gdi_text(
             mem_dc,
-            &short_lang_pill(&cur_lang),
+            &short_lang_pill(&cur_lang, ui_lang),
             &rc_lang,
             f_small,
             rgb(0xef, 0xf1, 0xf5),
@@ -1787,7 +1978,7 @@ unsafe fn paint_translate_bar(hwnd: HWND) {
         draw_gdi_round_box(mem_dc, &rc_keep, sc(12, s), k_fill, k_bd, sc(1, s));
         draw_gdi_text(
             mem_dc,
-            "连续",
+            tr_i18n.keep,
             &rc_keep,
             if keep_open { f_bold } else { f_small },
             k_fg,
@@ -1802,10 +1993,10 @@ unsafe fn paint_translate_bar(hwnd: HWND) {
         let rc_res = RECT { left: pad, top: sc(106, s), right: cw - pad, bottom: sc(168, s) };
         draw_gdi_round_box(mem_dc, &rc_res, sc(12, s), rgb(0x26, 0x2d, 0x36), rgb(0x33, 0x3c, 0x48), sc(1, s));
 
-        let rc_res_lbl = RECT { left: rc_res.left + sc(12, s), top: rc_res.top + sc(5, s), right: rc_res.left + sc(140, s), bottom: rc_res.top + sc(21, s) };
+        let rc_res_lbl = RECT { left: rc_res.left + sc(12, s), top: rc_res.top + sc(5, s), right: rc_res.left + sc(160, s), bottom: rc_res.top + sc(21, s) };
         draw_gdi_text(
             mem_dc,
-            "实时译文",
+            tr_i18n.live_lbl,
             &rc_res_lbl,
             f_small,
             if st.is_placeholder { rgb(0x64, 0x74, 0x8b) } else { rgb(0x6f, 0xfb, 0xbe) },
@@ -1835,17 +2026,17 @@ unsafe fn paint_translate_bar(hwnd: HWND) {
         let bot_top = sc(177, s);
         let bot_bot = sc(206, s);
 
-        let rc_commit = RECT { left: pad, top: bot_top, right: pad + sc(138, s), bottom: bot_bot };
+        let rc_commit = RECT { left: pad, top: bot_top, right: pad + sc(152, s), bottom: bot_bot };
         let c_fill = if hover == 4 { rgb(0x34, 0xd3, 0x99) } else { rgb(0x10, 0xb9, 0x81) };
         draw_gdi_round_box(mem_dc, &rc_commit, sc(10, s), c_fill, c_fill, sc(1, s));
-        draw_gdi_text(mem_dc, "上屏并替换  ↵", &rc_commit, f_bold, rgb(0x00, 0x21, 0x13), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+        draw_gdi_text(mem_dc, tr_i18n.commit_btn, &rc_commit, f_bold, rgb(0x00, 0x21, 0x13), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 
-        let rc_save = RECT { left: cw - pad - sc(102, s), top: bot_top, right: cw - pad, bottom: bot_bot };
+        let rc_save = RECT { left: cw - pad - sc(108, s), top: bot_top, right: cw - pad, bottom: bot_bot };
         let s_fill = if hover == 6 { rgb(0x1e, 0x4b, 0x40) } else { rgb(0x17, 0x35, 0x2e) };
         draw_gdi_round_box(mem_dc, &rc_save, sc(10, s), s_fill, rgb(0x24, 0x59, 0x4c), sc(1, s));
         draw_gdi_text(mem_dc, &st.save_label, &rc_save, f_small, rgb(0x6f, 0xfb, 0xbe), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 
-        let rc_copy = RECT { left: rc_save.left - sc(74, s), top: bot_top, right: rc_save.left - sc(8, s), bottom: bot_bot };
+        let rc_copy = RECT { left: rc_save.left - sc(78, s), top: bot_top, right: rc_save.left - sc(8, s), bottom: bot_bot };
         let cp_fill = if hover == 5 { rgb(0x3a, 0x44, 0x52) } else { rgb(0x2c, 0x34, 0x40) };
         draw_gdi_round_box(mem_dc, &rc_copy, sc(10, s), cp_fill, rgb(0x3e, 0x49, 0x57), sc(1, s));
         draw_gdi_text(mem_dc, &st.copy_label, &rc_copy, f_small, rgb(0xe2, 0xe8, 0xf0), DT_CENTER | DT_VCENTER | DT_SINGLELINE);
@@ -1868,10 +2059,15 @@ unsafe fn paint_translate_bar(hwnd: HWND) {
 unsafe fn show_tr_lang_popup(hwnd: HWND) {
     let a = app();
     let cur = get_tr_target_lang(hwnd);
+    let ui_lang = current_ui_lang_code();
     let menu = CreatePopupMenu();
     for (i, (code, label)) in LANGUAGES.iter().enumerate() {
-        let clean = label.strip_prefix("译为 · ").unwrap_or(label);
-        let w = to_wide(clean);
+        let display = if ui_lang == "zh" {
+            label.strip_prefix("译为 · ").unwrap_or(label)
+        } else {
+            lang_name_for_ui(code, ui_lang)
+        };
+        let w = to_wide(display);
         let flags = MF_STRING | if *code == cur { MF_CHECKED } else { 0 };
         AppendMenuW(menu, flags, i + 1, w.as_ptr());
     }
@@ -1973,8 +2169,9 @@ unsafe extern "system" fn translate_bar_wndproc(
                     let text_to_copy = a.tr_last_cache.lock().map(|c| c.2.clone()).unwrap_or_default();
                     if !text_to_copy.is_empty() {
                         set_clipboard_text(&text_to_copy);
+                        let tr_i18n = tr_hud_i18n(current_ui_lang_code());
                         if let Ok(mut st) = tr_hud().lock() {
-                            st.copy_label = "✓ 已复制".to_string();
+                            st.copy_label = tr_i18n.copied_btn.to_string();
                         }
                         InvalidateRect(hwnd, null(), 0);
                     }
@@ -1993,9 +2190,10 @@ unsafe extern "system" fn translate_bar_wndproc(
                             .lock()
                             .map(|c| normalize_deck(&c.default_save_deck))
                             .unwrap_or_else(|_| DEFAULT_DECK.to_string());
-                        let _ = upsert_card_in_deck(kind, &trans, &src, "", "", "", "输入翻译", &target_deck);
+                        let _ = upsert_card_in_deck(kind, &trans, &src, "", "", "", "Translate HUD", &target_deck);
+                        let tr_i18n = tr_hud_i18n(current_ui_lang_code());
                         if let Ok(mut st) = tr_hud().lock() {
-                            st.save_label = "✓ 已收藏".to_string();
+                            st.save_label = tr_i18n.saved_btn.to_string();
                         }
                         InvalidateRect(hwnd, null(), 0);
                     }
@@ -2030,10 +2228,11 @@ unsafe extern "system" fn translate_bar_wndproc(
                 if trimmed.is_empty() {
                     KillTimer(hwnd, TIMER_TRANSLATE_DEBOUNCE);
                     a.tr_req_seq.fetch_add(1, Ordering::SeqCst);
+                    let tr_i18n = tr_hud_i18n(current_ui_lang_code());
                     set_tr_hud_text(
                         hwnd,
-                        Some(("输入中文，停顿 0.4s 自动实时翻译…", true)),
-                        Some("极速双向"),
+                        Some((tr_i18n.placeholder, true)),
+                        Some(tr_i18n.ready),
                         Some(""),
                     );
                 } else {
@@ -3433,7 +3632,7 @@ unsafe extern "system" fn main_wndproc(
                 }
                 ID_BTN_RESET_HK => {
                     a.hk_recording.store(false, Ordering::SeqCst);
-                    let def_hk = "Alt+Q";
+                    let def_hk = "Ctrl+Q";
                     let tray_h = a.tray_hwnd.load(Ordering::Relaxed) as HWND;
                     reregister_lookup_hotkey(tray_h, def_hk);
                     if let Ok(mut cfg) = a.config.lock() {
@@ -3443,7 +3642,7 @@ unsafe extern "system" fn main_wndproc(
                     set_window_text(GetDlgItem(hwnd, ID_EDIT_LOOKUP_HK), def_hk);
                     set_window_text(GetDlgItem(hwnd, ID_BTN_RECORD_HK), "点击录制");
                     update_header_hotkey_hint(hwnd, def_hk);
-                    show_toast("已恢复默认快捷键", "划词快捷键已恢复为 Alt+Q", 2200);
+                    show_toast("已恢复默认快捷键", "划词快捷键已恢复为 Ctrl+Q", 2200);
                 }
                 ID_RADIO_BUBBLE | ID_RADIO_AUTO | ID_RADIO_OFF if code == BN_CLICKED => {
                     let mode = match id {
@@ -3588,7 +3787,7 @@ unsafe fn create_main_window(hinst: HINSTANCE) -> HWND {
         .config
         .lock()
         .map(|c| c.lookup_hotkey.clone())
-        .unwrap_or_else(|_| "Alt+Q".to_string());
+        .unwrap_or_else(|_| "Ctrl+Q".to_string());
     add_label(66, 11, 636, 26, "HarperWin · 英语纠错 · 11 语种翻译 · 划词单词本", f_title, 100);
     add_label(
         66,
@@ -3679,7 +3878,7 @@ unsafe fn create_main_window(hinst: HINSTANCE) -> HWND {
     add_label(316, 258, 96, 20, "划词快捷键：", f_bold, 107);
 
     let ed_hk = CreateWindowExW(
-        WS_EX_CLIENTEDGE, to_wide("EDIT").as_ptr(), to_wide("Alt+Q").as_ptr(),
+        WS_EX_CLIENTEDGE, to_wide("EDIT").as_ptr(), to_wide("Ctrl+Q").as_ptr(),
         WS_CHILD | WS_VISIBLE | ES_CENTER as u32 | ES_READONLY as u32,
         sc(414, s), sc(256, s), sc(134, s), sc(27, s),
         hwnd, ID_EDIT_LOOKUP_HK as HMENU, hinst, null(),
@@ -3937,7 +4136,7 @@ unsafe fn process_ui_events(tray_hwnd: HWND) {
                     .config
                     .lock()
                     .map(|c| c.lookup_hotkey.clone())
-                    .unwrap_or_else(|_| "Alt+Q".to_string());
+                    .unwrap_or_else(|_| "Ctrl+Q".to_string());
                 if reregister_lookup_hotkey(tray_hwnd, &hotkey) {
                     if let Ok(mut cfg) = a.config.lock() {
                         cfg.lookup_hotkey = hotkey.clone();
@@ -4294,7 +4493,7 @@ fn main() {
             thread::sleep(Duration::from_millis(350));
         }
 
-        let mname = to_wide("Global\\HarperWinPureRustMutexV2");
+        let mname = to_wide("Global\\StudyPopMutex");
         let mutex = CreateMutexW(null(), 0, mname.as_ptr());
         if GetLastError() == ERROR_ALREADY_EXISTS {
             control_server::open_control_center_port(control_server::DEFAULT_CONTROL_PORT);
@@ -4351,7 +4550,7 @@ fn main() {
         let hinst = GetModuleHandleW(null());
 
         // Hidden Tray/Hotkey Window
-        let tray_cls = to_wide("HarperWinRustTrayClass");
+        let tray_cls = to_wide("StudyPopTrayClass");
         let wc = WNDCLASSW {
             style: 0,
             lpfnWndProc: Some(tray_wndproc),

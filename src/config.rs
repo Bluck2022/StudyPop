@@ -20,7 +20,7 @@ pub struct AppConfig {
     pub llm_base_url: String,
     pub llm_api_key: String,
     pub llm_model: String,
-    pub lookup_hotkey: String, // Any custom combo, default "Alt+Q"
+    pub lookup_hotkey: String, // Any custom combo, default "Ctrl+Q"
     pub default_save_deck: String, // Default deck when saving via hotkey / translate bar
     pub popup_enabled: bool,
     pub popup_interval_minutes: f64,
@@ -28,6 +28,7 @@ pub struct AppConfig {
     pub popup_deck: String,        // Legacy single deck ("ALL" or path)
     pub popup_decks: Vec<String>,  // Multi-select decks (empty = ALL decks)
     pub popup_mode: String,        // "smart" (due first, then cycle practice) | "due_only" (strict SRS)
+    pub popup_position: String,    // "auto" (adaptive: compact bottom-right, wide/mandala centered) | "bottom_right" | "center"
     pub tts_voices: BTreeMap<String, String>, // Per-language preferred voice name (empty = auto Edge Natural)
     pub tts_rate: f64,             // Speech rate (0.6 ~ 1.5, default 0.95)
 }
@@ -68,7 +69,7 @@ impl Default for AppConfig {
             llm_base_url: "https://api.deepseek.com/v1".to_string(),
             llm_api_key: String::new(),
             llm_model: "deepseek-chat".to_string(),
-            lookup_hotkey: "Alt+Q".to_string(),
+            lookup_hotkey: "Ctrl+Q".to_string(),
             default_save_deck: "默认卡片组".to_string(),
             popup_enabled: true,
             popup_interval_minutes: 1.0,
@@ -76,6 +77,7 @@ impl Default for AppConfig {
             popup_deck: "ALL".to_string(),
             popup_decks: Vec::new(),
             popup_mode: "smart".to_string(),
+            popup_position: "auto".to_string(),
             tts_voices: BTreeMap::new(),
             tts_rate: 0.95,
         }
@@ -163,7 +165,7 @@ pub fn parse_lookup_hotkey(name: &str) -> (u32, u32) {
 
     match vk {
         Some(code) => (mods, code),
-        None => (ALT | NOREPEAT, 0x51), // Fallback Alt+Q
+        None => (CTRL | NOREPEAT, 0x51), // Fallback Ctrl+Q
     }
 }
 

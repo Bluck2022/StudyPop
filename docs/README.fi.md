@@ -7,7 +7,7 @@
 **Kevyt puhtaasti Rustilla toteutettu Windows-työkalupaketti: offline-monikielinen oikoluku, reaaliaikainen syöttökäännös, luonnolliset neuroverkkopuheäänet ja paikallinen kertauskorttisovellus**
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-0078D4?style=flat-square&logo=windows)
-![Version](https://img.shields.io/badge/Release-v2.2.0-10B981?style=flat-square)
+![Version](https://img.shields.io/badge/Release-v3.0.0-10B981?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-3B82F6?style=flat-square)
 
 **🌐 Kieli:**
@@ -48,7 +48,7 @@ StudyPop sisältää valmiiksi sisäänrakennetun **Harper-englannin kielioppi- 
 
 ---
 
-## 2. Luonnolliset Edge-neuroverkkopuheäänet (Uutta v2.2.0)
+## 2. Luonnolliset Edge-neuroverkkopuheäänet (Uutta v3.0.0)
 
 <p align="center">
   <img src="screenshots/voice-settings.png" alt="Monikieliset puheääniasetukset" width="820" />
@@ -71,17 +71,17 @@ StudyPop sisältää valmiiksi sisäänrakennetun **Harper-englannin kielioppi- 
 
 - **Monikielinen oikoluku**: Kuplavihje (`F2` hyväksy), automaattinen korjaus tai manuaalinen (`Ctrl+Alt+G`).
 - **Reaaliaikainen käännöspalkki (`Ctrl+Alt+T`)**: Kääntää kirjoittaessa ja syöttää tekstin `Enter`-näppäimellä.
-- **Pikahaku ja tallennus (`Alt+Q`)**: Tallenna sanoja ja lauseita sisäkkäisiin korttipakkoihin (`Suomi::Arki`).
+- **Pikahaku ja tallennus (`Ctrl+Q`)**: Tallenna sanoja ja lauseita sisäkkäisiin korttipakkoihin (`Suomi::Arki`).
 - **Ajastetut ponnahduskortit**: Valitse vapaasti useita korttipakkoja ja synkronoi suoraan **StudyPop**-sanaston kanssa.
 
 ## 4. Pikanäppäimet & Lataus
 
 | Pikanäppäin | Toiminto |
 | :--- | :--- |
-| `Alt + Q` | Pikahaku ja tallennus korttipakkaan (muokattavissa) |
+| `Ctrl + Q` | Pikahaku ja tallennus korttipakkaan (muokattavissa) |
 | `Ctrl + Alt + T` | Reaaliaikainen käännöspalkki |
 | `Ctrl + Alt + G` | Manuaalinen oikoluku |
 | `F2` | Hyväksy oikolukuehdotus |
 | `Ctrl + Alt + H` | Avaa **StudyPop Asetukset** |
 
-Lataa uusin versio **[Releases](https://github.com/Bluck2022/StudyPop/releases)** -sivulta (`StudyPop-v2.2.0-win-x64.zip`), pura samaan kansioon ja käynnistä `StudyPop.exe`. ([MIT-lisenssi](../LICENSE))
+Lataa uusin versio **[Releases](https://github.com/Bluck2022/StudyPop/releases)** -sivulta (`StudyPop-v3.0.0-win-x64.zip`), pura samaan kansioon ja käynnistä `StudyPop.exe`. ([MIT-lisenssi](../LICENSE))

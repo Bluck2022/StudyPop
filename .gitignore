@@ -18,3 +18,5 @@
 /benchmark.txt
 /study_selftest.txt
 *.log
+media/
+*.zip

@@ -4,7 +4,8 @@
 
 use crate::config::{load_config, save_config, save_user_words};
 use crate::vocab::{
-    create_deck, deck_matches, deck_matches_any, list_all_decks, load_store, normalize_deck,
+    apply_review, create_deck, deck_matches, deck_matches_any, list_all_decks, load_store,
+    normalize_deck, read_media_file, record_practice_review, save_media_data_url,
 };
 use crate::win_util::get_window_text;
 use crate::{app, post_ui, UiEvent};
@@ -25,11 +26,17 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 };
 
 const CONTROL_HTML: &str = include_str!("../web/control_center.html");
+const POPUP_HTML: &str = include_str!("../web/popup.html");
+const CARD_RENDERER_JS: &str = include_str!("../web/card_renderer.js");
 const APP_FAVICON: &[u8] = include_bytes!("../assets/harper_win.ico");
 pub const DEFAULT_CONTROL_PORT: u16 = 18766;
 
 static BOUND_PORT: AtomicU16 = AtomicU16::new(DEFAULT_CONTROL_PORT);
 static SHUTTING_DOWN: AtomicBool = AtomicBool::new(false);
+
+pub fn bound_port() -> u16 {
+    BOUND_PORT.load(Ordering::Relaxed)
+}
 
 const SETTINGS_WIN_TITLES: &[&str] = &[
     "StudyPop 设置",
@@ -45,6 +52,22 @@ const SETTINGS_WIN_TITLES: &[&str] = &[
 fn is_settings_app_title(title: &str) -> bool {
     let t = title.trim();
     SETTINGS_WIN_TITLES.iter().any(|&exact| t == exact)
+}
+
+const POPUP_WIN_TITLES: &[&str] = &[
+    "StudyPop 学习卡片",
+    "StudyPop Flashcards",
+    "StudyPop Kertaus",
+    "StudyPop Kort",
+    "StudyPop Lernkarten",
+    "StudyPop Cartes",
+    "StudyPop Tarjetas",
+    "StudyPop フラッシュカード",
+];
+
+fn is_closeable_app_title(title: &str) -> bool {
+    let t = title.trim();
+    POPUP_WIN_TITLES.iter().any(|&exact| t == exact) || is_settings_app_title(t)
 }
 
 fn is_browser_app_window(hwnd: HWND) -> bool {
@@ -65,7 +88,7 @@ fn is_browser_app_window(hwnd: HWND) -> bool {
 unsafe extern "system" fn enum_close_settings_proc(hwnd: HWND, _lparam: LPARAM) -> BOOL {
     if is_browser_app_window(hwnd) {
         let title = get_window_text(hwnd);
-        if is_settings_app_title(&title) {
+        if is_closeable_app_title(&title) {
             PostMessageW(hwnd, WM_CLOSE, 0, 0);
         }
     }
@@ -157,7 +180,7 @@ fn prepare_clean_profile(profile_dir: &Path) {
 pub fn open_control_center_port(port: u16) {
     let url = format!("http://127.0.0.1:{}", port);
     let app_arg = format!("--app={}", url);
-    let profile_dir = crate::config::app_dir().join("ui_profile_ctrl_v2");
+    let profile_dir = crate::config::app_dir().join("ui_profile_ctrl");
     prepare_clean_profile(&profile_dir);
     let user_data_arg = format!("--user-data-dir={}", profile_dir.display());
 
@@ -217,6 +240,7 @@ fn build_state_json() -> Value {
         c.popup_decks = disk_cfg.popup_decks;
         c.popup_deck = disk_cfg.popup_deck;
         c.popup_mode = disk_cfg.popup_mode;
+        c.popup_position = disk_cfg.popup_position;
         c.ui_lang = disk_cfg.ui_lang;
         c.tts_voices = disk_cfg.tts_voices;
         c.tts_rate = disk_cfg.tts_rate;
@@ -287,9 +311,9 @@ fn build_state_json() -> Value {
 }
 
 fn handle_client(mut stream: TcpStream) {
-    let _ = stream.set_read_timeout(Some(Duration::from_secs(3)));
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(30)));
     let mut buf = Vec::with_capacity(4096);
-    let mut tmp = [0u8; 4096];
+    let mut tmp = [0u8; 8192];
 
     let header_end;
     loop {
@@ -318,15 +342,18 @@ fn handle_client(mut stream: TcpStream) {
     let path = full_path.split('?').next().unwrap_or("/").to_string();
 
     let mut content_len: usize = 0;
+    let mut range_hdr: Option<String> = None;
     for line in lines {
         if let Some((k, v)) = line.split_once(':') {
             if k.trim().eq_ignore_ascii_case("content-length") {
                 content_len = v.trim().parse().unwrap_or(0);
+            } else if k.trim().eq_ignore_ascii_case("range") {
+                range_hdr = Some(v.trim().to_string());
             }
         }
     }
 
-    while buf.len() < header_end + content_len && buf.len() < 1_000_000 {
+    while buf.len() < header_end + content_len && buf.len() < 80_000_000 {
         match stream.read(&mut tmp) {
             Ok(0) | Err(_) => break,
             Ok(n) => buf.extend_from_slice(&tmp[..n]),
@@ -334,6 +361,16 @@ fn handle_client(mut stream: TcpStream) {
     }
     let body_bytes = &buf[header_end..(header_end + content_len).min(buf.len())];
     let body_str = String::from_utf8_lossy(body_bytes);
+
+    if method == "GET" && path.starts_with("/media/") {
+        let name = &path["/media/".len()..];
+        if let Some((ct, data)) = read_media_file(name) {
+            send_media_with_range(&mut stream, ct, &data, range_hdr.as_deref());
+        } else {
+            send_response(&mut stream, "404 Not Found", "text/plain", b"not found");
+        }
+        return;
+    }
 
     match (method.as_str(), path.as_str()) {
         ("GET", "/") | ("GET", "/index.html") => {
@@ -344,8 +381,58 @@ fn handle_client(mut stream: TcpStream) {
                 CONTROL_HTML.as_bytes(),
             );
         }
+        ("GET", "/popup") => {
+            send_response(
+                &mut stream,
+                "200 OK",
+                "text/html; charset=utf-8",
+                POPUP_HTML.as_bytes(),
+            );
+        }
+        ("GET", "/shared/card_renderer.js") => {
+            send_response(
+                &mut stream,
+                "200 OK",
+                "application/javascript; charset=utf-8",
+                CARD_RENDERER_JS.as_bytes(),
+            );
+        }
         ("GET", "/favicon.ico") => {
             send_response(&mut stream, "200 OK", "image/x-icon", APP_FAVICON);
+        }
+        ("GET", "/api/popup/session") => {
+            send_json(&mut stream, &crate::review_popup::get_web_popup_session_json());
+        }
+        ("POST", "/api/popup/grade") => {
+            let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+            let id = v.get("id").and_then(|x| x.as_str()).unwrap_or("");
+            let rating = v.get("rating").and_then(|x| x.as_u64()).unwrap_or(3) as u8;
+            let practice = v.get("practice_cycle").and_then(|x| x.as_bool()).unwrap_or(false);
+            if !id.is_empty() {
+                if practice && rating != 1 {
+                    let _ = record_practice_review(id);
+                } else {
+                    let _ = apply_review(id, rating);
+                }
+            }
+            send_json(&mut stream, &json!({ "ok": true }));
+        }
+        ("POST", "/api/popup/resize") => {
+            let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+            let mode = v.get("mode").and_then(|x| x.as_str()).unwrap_or("auto");
+            crate::review_popup::resize_web_popup_window(mode);
+            send_json(&mut stream, &json!({ "ok": true }));
+        }
+        ("POST", "/api/media/upload") => {
+            let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+            let data_url = v.get("data_url").and_then(|x| x.as_str()).unwrap_or("");
+            match save_media_data_url(data_url) {
+                Ok(fname) => send_json(
+                    &mut stream,
+                    &json!({ "ok": true, "filename": fname, "url": format!("/media/{}", fname) }),
+                ),
+                Err(e) => send_json(&mut stream, &json!({ "ok": false, "error": e })),
+            }
         }
         ("GET", "/api/state") => {
             send_json(&mut stream, &build_state_json());
@@ -403,6 +490,11 @@ fn handle_client(mut stream: TcpStream) {
                     } else {
                         "smart".to_string()
                     };
+                }
+                if let Some(pp) = v.get("popup_position").and_then(|x| x.as_str()) {
+                    if matches!(pp, "auto" | "bottom_right" | "center") {
+                        cfg.popup_position = pp.to_string();
+                    }
                 }
                 if let Some(arr) = v.get("popup_decks").and_then(|x| x.as_array()) {
                     let mut clean = Vec::new();
@@ -631,6 +723,40 @@ fn find_bytes(haystack: &[u8], needle: &[u8]) -> Option<usize> {
 fn send_json(stream: &mut TcpStream, v: &Value) {
     let data = serde_json::to_vec(v).unwrap_or_else(|_| b"{}".to_vec());
     send_response(stream, "200 OK", "application/json; charset=utf-8", &data);
+}
+
+fn send_media_with_range(stream: &mut TcpStream, content_type: &str, data: &[u8], range: Option<&str>) {
+    let total = data.len();
+    if let Some(r) = range {
+        if let Some(spec) = r.strip_prefix("bytes=") {
+            if let Some((s_str, e_str)) = spec.split_once('-') {
+                let start: usize = s_str.trim().parse().unwrap_or(0);
+                let end: usize = if e_str.trim().is_empty() {
+                    total.saturating_sub(1)
+                } else {
+                    e_str.trim().parse().unwrap_or(total.saturating_sub(1)).min(total.saturating_sub(1))
+                };
+                if start < total && start <= end {
+                    let slice = &data[start..=end];
+                    let header = format!(
+                        "HTTP/1.1 206 Partial Content\r\nContent-Type: {}\r\nAccept-Ranges: bytes\r\nContent-Range: bytes {}-{}/{}\r\nContent-Length: {}\r\nCache-Control: public, max-age=86400\r\nConnection: close\r\n\r\n",
+                        content_type, start, end, total, slice.len()
+                    );
+                    let _ = stream.write_all(header.as_bytes());
+                    let _ = stream.write_all(slice);
+                    let _ = stream.flush();
+                    return;
+                }
+            }
+        }
+    }
+    let header = format!(
+        "HTTP/1.1 200 OK\r\nContent-Type: {}\r\nAccept-Ranges: bytes\r\nContent-Length: {}\r\nCache-Control: public, max-age=86400\r\nConnection: close\r\n\r\n",
+        content_type, total
+    );
+    let _ = stream.write_all(header.as_bytes());
+    let _ = stream.write_all(data);
+    let _ = stream.flush();
 }
 
 fn send_response(stream: &mut TcpStream, status: &str, content_type: &str, body: &[u8]) {
