@@ -4599,7 +4599,7 @@ fn main() {
         nid.uID = 1;
         nid.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
         nid.uCallbackMessage = WM_TRAYICON;
-        nid.hIcon = state.icon.load(Ordering::Relaxed) as HICON;
+        nid.hIcon = create_embedded_small_icon();
         let tip = to_wide("StudyPop (多语种纠错 · 实时翻译 · 定时闪卡)");
         let tip_len = tip.len().min(nid.szTip.len());
         nid.szTip[..tip_len].copy_from_slice(&tip[..tip_len]);

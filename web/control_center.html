@@ -4,6 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>StudyPop 设置</title>
+<link rel="icon" type="image/png" sizes="256x256" href="/icon-256.png" />
+<link rel="icon" type="image/png" sizes="64x64" href="/icon-64.png" />
 <link rel="icon" type="image/x-icon" href="/favicon.ico" />
 <link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
 <style>
@@ -1090,7 +1092,7 @@ body.dark .seg-btn:hover {
 <header class="topbar">
   <div class="topbar-inner">
     <div class="brand">
-      <div class="brand-logo"><img src="/favicon.ico" alt="StudyPop" style="width:100%;height:100%;object-fit:cover;border-radius:10px;display:block;" /></div>
+      <div class="brand-logo"><img src="/icon-256.png" alt="StudyPop" style="width:100%;height:100%;object-fit:cover;border-radius:10px;display:block;" /></div>
       <span class="brand-title" data-i18n="appTitle">StudyPop 设置</span>
     </div>
     <div class="hk-bar">
@@ -1218,7 +1220,7 @@ body.dark .seg-btn:hover {
         <div class="deck-tree-pop" id="popupDeckMenu"></div>
       </div>
 
-      <div class="row-between" style="padding:2px 2px 0;">
+      <div class="row-between" style="padding:2px 2px 0;gap:10px;flex-wrap:wrap;">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <span style="font-size:12.5px;font-weight:600;color:var(--text-sec);" data-i18n="popModeLbl">复习策略：</span>
           <div class="dialect-group" id="popupModeGroup" style="padding:3px;">
@@ -1233,6 +1235,13 @@ body.dark .seg-btn:hover {
             <button class="dialect-btn" data-ppos="center" type="button" data-i18n="posCenter">◎ 始终居中</button>
           </div>
         </div>
+        <label class="toggle-label" style="font-size:12.5px;font-weight:600;color:var(--text-sec);">
+          <span data-i18n="popAutoSpeakLbl">弹出自动朗读</span>
+          <span class="switch">
+            <input type="checkbox" id="chkPopupAutoSpeak" />
+            <span class="slider"></span>
+          </span>
+        </label>
       </div>
 
       <div class="row-between">
@@ -1635,7 +1644,7 @@ const I18N = {
 
 const EXTRA_I18N = {
   zh: {
-    defDeck: "默认卡片组", popModeLbl: "复习策略：", popPosLbl: "弹出位置：", posBr: "↘ 始终右下角（推荐）", posCenter: "◎ 始终居中",
+    defDeck: "默认卡片组", popModeLbl: "复习策略：", popPosLbl: "弹出位置：", posBr: "↘ 始终右下角（推荐）", posCenter: "◎ 始终居中", popAutoSpeakLbl: "弹出自动朗读",
     btnStartRemind: "开始弹窗提醒", btnRemindRunning: "✓ 提醒已启用",
     selectAllDecks: "☐ 全选全部卡片组", deselectAllDecks: "☑ 全不选", noneDeckSelected: "未选择卡片组",
     needSelectDeck: "请先选择至少一个弹出学习卡片组", toastRemindStarted: "✓ 已保存设置并开始定时弹窗提醒",
@@ -1662,7 +1671,7 @@ const EXTRA_I18N = {
     promptNewDeck: "新建卡片组（支持 :: 嵌套子组，如 英语::Unit 1）：", toastPopupNow: "已弹出一轮复习卡片", toastApiSaved: "翻译引擎配置已保存", toastVoiceReset: "已恢复全部自动推荐发音"
   },
   en: {
-    defDeck: "Default Deck", popModeLbl: "Mode:", popPosLbl: "Position:", posBr: "↘ Bottom-Right (Recommended)", posCenter: "◎ Centered",
+    defDeck: "Default Deck", popModeLbl: "Mode:", popPosLbl: "Position:", posBr: "↘ Bottom-Right (Recommended)", posCenter: "◎ Centered", popAutoSpeakLbl: "Auto-Speak on Popup",
     btnStartRemind: "Start Reminders", btnRemindRunning: "✓ Reminders Active",
     selectAllDecks: "☐ Select All", deselectAllDecks: "☑ Deselect All", noneDeckSelected: "No decks selected",
     needSelectDeck: "Please select at least one study deck first", toastRemindStarted: "✓ Settings saved — scheduled reminders active",
@@ -1689,7 +1698,7 @@ const EXTRA_I18N = {
     promptNewDeck: "New deck name (supports :: nested decks, e.g. English::Unit 1):", toastPopupNow: "Review popup launched", toastApiSaved: "Translation API settings saved", toastVoiceReset: "Reset all voices to Auto"
   },
   fi: {
-    defDeck: "Oletuspakka", popModeLbl: "Tila:", popPosLbl: "Sijainti:", posBr: "↘ Oikea alakulma", posCenter: "◎ Keskitetty",
+    defDeck: "Oletuspakka", popModeLbl: "Tila:", popPosLbl: "Sijainti:", posBr: "↘ Oikea alakulma", posCenter: "◎ Keskitetty", popAutoSpeakLbl: "Automaattinen ääneenluku",
     btnStartRemind: "Käynnistä muistutukset", btnRemindRunning: "✓ Muistutukset päällä",
     selectAllDecks: "☐ Valitse kaikki", deselectAllDecks: "☑ Poista valinnat", noneDeckSelected: "Ei pakkoja valittuna",
     ptabSchedule: "Ajastus", ptabSizes: "Ikkunakoot", psModeAuto: "Automaattinen", psModeCustom: "Mukautettu", psReset: "Palauta oletukset", psSave: "Tallenna koot",
@@ -1702,7 +1711,7 @@ const EXTRA_I18N = {
     promptNewDeck: "Uuden pakan nimi (esim. Suomi::Osa 1):", toastPopupNow: "Kertausikkuna avattu", toastApiSaved: "API-asetukset tallennettu", toastVoiceReset: "Äänet palautettu automaattisiksi"
   },
   sv: {
-    defDeck: "Standardlek", popModeLbl: "Läge:", popPosLbl: "Position:", posBr: "↘ Nedre högra", posCenter: "◎ Centrerad",
+    defDeck: "Standardlek", popModeLbl: "Läge:", popPosLbl: "Position:", posBr: "↘ Nedre högra", posCenter: "◎ Centrerad", popAutoSpeakLbl: "Läs upp automatiskt",
     btnStartRemind: "Starta påminnelser", btnRemindRunning: "✓ Påminnelser aktiva",
     selectAllDecks: "☐ Markera alla", deselectAllDecks: "☑ Avmarkera alla", noneDeckSelected: "Inga kortlekar valda",
     ptabSchedule: "Schema", ptabSizes: "Popup-storlek", psModeAuto: "Smart auto", psModeCustom: "Anpassad", psReset: "Återställ", psSave: "Spara storlek",
@@ -1715,7 +1724,7 @@ const EXTRA_I18N = {
     promptNewDeck: "Nytt namn på kortlek (t.ex. Svenska::Del 1):", toastPopupNow: "Repetitionskort öppnade", toastApiSaved: "API-inställningar sparade", toastVoiceReset: "Alla röster återställda"
   },
   de: {
-    defDeck: "Standardstapel", popModeLbl: "Modus:", popPosLbl: "Position:", posBr: "↘ Unten rechts", posCenter: "◎ Zentriert",
+    defDeck: "Standardstapel", popModeLbl: "Modus:", popPosLbl: "Position:", posBr: "↘ Unten rechts", posCenter: "◎ Zentriert", popAutoSpeakLbl: "Automatisch vorlesen",
     btnStartRemind: "Erinnerungen starten", btnRemindRunning: "✓ Erinnerungen aktiv",
     selectAllDecks: "☐ Alle auswählen", deselectAllDecks: "☑ Alle abwählen", noneDeckSelected: "Keine Stapel gewählt",
     ptabSchedule: "Zeitplan", ptabSizes: "Popup-Größen", psModeAuto: "Automatisch", psModeCustom: "Benutzerdefiniert", psReset: "Zurücksetzen", psSave: "Größen speichern",
@@ -1728,7 +1737,7 @@ const EXTRA_I18N = {
     promptNewDeck: "Neuer Stapelname (z. B. Deutsch::Teil 1):", toastPopupNow: "Lernkarten geöffnet", toastApiSaved: "API-Einstellungen gespeichert", toastVoiceReset: "Stimmen zurückgesetzt"
   },
   fr: {
-    defDeck: "Paquet par défaut", popModeLbl: "Mode :", popPosLbl: "Position :", posBr: "↘ En bas à droite", posCenter: "◎ Centré",
+    defDeck: "Paquet par défaut", popModeLbl: "Mode :", popPosLbl: "Position :", posBr: "↘ En bas à droite", posCenter: "◎ Centré", popAutoSpeakLbl: "Lecture audio auto",
     btnStartRemind: "Démarrer les rappels", btnRemindRunning: "✓ Rappels actifs",
     selectAllDecks: "☐ Tout sélectionner", deselectAllDecks: "☑ Tout désélectionner", noneDeckSelected: "Aucun paquet",
     ptabSchedule: "Planification", ptabSizes: "Tailles popup", psModeAuto: "Auto", psModeCustom: "Personnalisé", psReset: "Réinitialiser", psSave: "Enregistrer",
@@ -1741,7 +1750,7 @@ const EXTRA_I18N = {
     promptNewDeck: "Nouveau paquet (ex. Français::Unité 1) :", toastPopupNow: "Cartes ouvertes", toastApiSaved: "API enregistrée", toastVoiceReset: "Voix réinitialisées"
   },
   es: {
-    defDeck: "Mazo por defecto", popModeLbl: "Modo:", popPosLbl: "Posición:", posBr: "↘ Abajo derecha", posCenter: "◎ Centrado",
+    defDeck: "Mazo por defecto", popModeLbl: "Modo:", popPosLbl: "Posición:", posBr: "↘ Abajo derecha", posCenter: "◎ Centrado", popAutoSpeakLbl: "Lectura automática",
     btnStartRemind: "Iniciar recordatorios", btnRemindRunning: "✓ Recordatorios activos",
     selectAllDecks: "☐ Seleccionar todo", deselectAllDecks: "☑ Deseleccionar todo", noneDeckSelected: "Sin mazos",
     ptabSchedule: "Horario", ptabSizes: "Tamaños popup", psModeAuto: "Automático", psModeCustom: "Personalizado", psReset: "Restablecer", psSave: "Guardar tamaños",
@@ -1754,7 +1763,7 @@ const EXTRA_I18N = {
     promptNewDeck: "Nuevo mazo (ej. Español::Unidad 1):", toastPopupNow: "Tarjetas abiertas", toastApiSaved: "Configuración API guardada", toastVoiceReset: "Voces restablecidas"
   },
   ja: {
-    defDeck: "デフォルトデッキ", popModeLbl: "モード：", popPosLbl: "表示位置：", posBr: "↘ 常に右下（推奨）", posCenter: "◎ 常に中央",
+    defDeck: "デフォルトデッキ", popModeLbl: "モード：", popPosLbl: "表示位置：", posBr: "↘ 常に右下（推奨）", posCenter: "◎ 常に中央", popAutoSpeakLbl: "ポップアップ自動読み上げ",
     btnStartRemind: "リマインダー開始", btnRemindRunning: "✓ リマインダー有効",
     selectAllDecks: "☐ すべて選択", deselectAllDecks: "☑ すべて解除", noneDeckSelected: "デッキ未選択",
     ptabSchedule: "スケジュール", ptabSizes: "ウィンドウサイズ", psModeAuto: "自動調整", psModeCustom: "カスタムサイズ", psReset: "初期値に戻す", psSave: "サイズを保存",
@@ -1890,13 +1899,17 @@ function renderState(data) {
 
   const savedMode = c.popup_mode === "due_only" ? "due_only" : "smart";
   const savedPos = c.popup_position === "center" ? "center" : "bottom_right";
+  const savedAutoSpeak = !!c.popup_auto_speak;
 
   if (!state.popupDirty) {
     state.popupDecks = state.savedPopupDecks.slice();
     state.draftPopupMode = savedMode;
     state.draftPopupPos = savedPos;
+    state.draftPopupAutoSpeak = savedAutoSpeak;
     document.getElementById("inpPopupMin").value = fmtMin(c.popup_interval_minutes ?? 1);
     document.getElementById("inpPopupCnt").value = String(c.popup_batch_size ?? 5);
+    const chkSpeak = document.getElementById("chkPopupAutoSpeak");
+    if (chkSpeak) chkSpeak.checked = savedAutoSpeak;
   }
 
   document.querySelectorAll("#popupModeGroup .dialect-btn").forEach(b => {
@@ -2386,6 +2399,11 @@ document.querySelectorAll("#popupPosGroup .dialect-btn").forEach(btn => {
   });
 });
 
+document.getElementById("chkPopupAutoSpeak").addEventListener("change", (e) => {
+  state.draftPopupAutoSpeak = !!e.target.checked;
+  syncPopupDirtyState();
+});
+
 document.getElementById("chkPopupEnabled").addEventListener("change", (e) => {
   saveConfigPatch({ popup_enabled: e.target.checked }, t("savedOk"));
 });
@@ -2396,10 +2414,12 @@ function syncPopupDirtyState() {
   const savedCnt = Number(c.popup_batch_size ?? 5);
   const savedMode = c.popup_mode === "due_only" ? "due_only" : "smart";
   const savedPos = c.popup_position === "center" ? "center" : "bottom_right";
+  const savedAutoSpeak = !!c.popup_auto_speak;
   const curMin = parseFloat(document.getElementById("inpPopupMin").value);
   const curCnt = parseInt(document.getElementById("inpPopupCnt").value, 10);
   const curMode = state.draftPopupMode || savedMode;
   const curPos = state.draftPopupPos || savedPos;
+  const curAutoSpeak = typeof state.draftPopupAutoSpeak === "boolean" ? state.draftPopupAutoSpeak : savedAutoSpeak;
   const decksChanged = normDeckListKey(state.popupDecks) !== normDeckListKey(state.savedPopupDecks);
   const dirty =
     !isFinite(curMin) ||
@@ -2408,6 +2428,7 @@ function syncPopupDirtyState() {
     curCnt !== savedCnt ||
     curMode !== savedMode ||
     curPos !== savedPos ||
+    curAutoSpeak !== savedAutoSpeak ||
     decksChanged ||
     psDirty;
   state.popupDirty = dirty;
@@ -2475,7 +2496,8 @@ async function applyPopupSettings(andLaunch) {
     popup_batch_size: cnt,
     popup_decks: state.popupDecks || ["__NONE__"],
     popup_mode: state.draftPopupMode || "smart",
-    popup_position: state.draftPopupPos || "bottom_right"
+    popup_position: state.draftPopupPos || "bottom_right",
+    popup_auto_speak: !!document.getElementById("chkPopupAutoSpeak")?.checked
   };
   if (!andLaunch) {
     patch.popup_enabled = true;

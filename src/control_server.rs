@@ -7,7 +7,7 @@ use crate::vocab::{
     apply_review, create_deck, deck_matches, deck_matches_any, list_all_decks, load_store,
     normalize_deck, read_media_file, record_practice_review, save_media_data_url,
 };
-use crate::win_util::get_window_text;
+use crate::win_util::{apply_crisp_window_icon, extract_ico_png, get_window_text};
 use crate::{app, post_ui, UiEvent};
 use serde_json::{json, Value};
 use std::io::{Read, Write};
@@ -51,7 +51,12 @@ const SETTINGS_WIN_TITLES: &[&str] = &[
 
 fn is_settings_app_title(title: &str) -> bool {
     let t = title.trim();
-    SETTINGS_WIN_TITLES.iter().any(|&exact| t == exact)
+    if t.is_empty() {
+        return false;
+    }
+    SETTINGS_WIN_TITLES
+        .iter()
+        .any(|&p| t.starts_with(p) || t.contains(p))
 }
 
 const POPUP_WIN_TITLES: &[&str] = &[
@@ -95,20 +100,87 @@ unsafe extern "system" fn enum_close_settings_proc(hwnd: HWND, _lparam: LPARAM) 
     1
 }
 
+unsafe extern "system" fn enum_find_settings_proc(hwnd: HWND, lparam: LPARAM) -> BOOL {
+    if is_browser_app_window(hwnd) || IsIconic(hwnd) != 0 {
+        let mut cls = [0u16; 64];
+        let len = GetClassNameW(hwnd, cls.as_mut_ptr(), cls.len() as i32);
+        if len > 0 && String::from_utf16_lossy(&cls[..len as usize]) == "Chrome_WidgetWin_1" {
+            let title = get_window_text(hwnd);
+            if is_settings_app_title(&title) {
+                *(lparam as *mut usize) = hwnd as usize;
+                return 0;
+            }
+        }
+    }
+    1
+}
+
+fn find_settings_window_hwnd() -> Option<HWND> {
+    let mut found: usize = 0;
+    unsafe {
+        EnumWindows(
+            Some(enum_find_settings_proc),
+            (&mut found as *mut usize) as LPARAM,
+        );
+    }
+    if found != 0 {
+        Some(found as HWND)
+    } else {
+        None
+    }
+}
+
+pub fn ensure_settings_window_icon() {
+    if let Some(hwnd) = find_settings_window_hwnd() {
+        unsafe {
+            apply_crisp_window_icon(hwnd);
+        }
+    }
+}
+
+fn spawn_settings_icon_enforcer() {
+    thread::spawn(|| {
+        for _ in 0..120 {
+            thread::sleep(Duration::from_millis(60));
+            if let Some(hwnd) = find_settings_window_hwnd() {
+                unsafe {
+                    apply_crisp_window_icon(hwnd);
+                }
+                for delay_ms in [150u64, 350, 700, 1200, 2200, 4000] {
+                    thread::sleep(Duration::from_millis(delay_ms));
+                    if let Some(h) = find_settings_window_hwnd() {
+                        unsafe {
+                            apply_crisp_window_icon(h);
+                        }
+                    } else {
+                        break;
+                    }
+                }
+                break;
+            }
+        }
+    });
+}
+
 unsafe extern "system" fn enum_focus_settings_proc(hwnd: HWND, lparam: LPARAM) -> BOOL {
-    if is_browser_app_window(hwnd) {
-        let title = get_window_text(hwnd);
-        if is_settings_app_title(&title) {
-            if IsIconic(hwnd) != 0 {
-                ShowWindow(hwnd, SW_RESTORE);
-            } else {
-                ShowWindow(hwnd, SW_SHOW);
+    if is_browser_app_window(hwnd) || IsIconic(hwnd) != 0 {
+        let mut cls = [0u16; 64];
+        let len = GetClassNameW(hwnd, cls.as_mut_ptr(), cls.len() as i32);
+        if len > 0 && String::from_utf16_lossy(&cls[..len as usize]) == "Chrome_WidgetWin_1" {
+            let title = get_window_text(hwnd);
+            if is_settings_app_title(&title) {
+                if IsIconic(hwnd) != 0 {
+                    ShowWindow(hwnd, SW_RESTORE);
+                } else {
+                    ShowWindow(hwnd, SW_SHOW);
+                }
+                SetForegroundWindow(hwnd);
+                apply_crisp_window_icon(hwnd);
+                if lparam != 0 {
+                    *(lparam as *mut bool) = true;
+                }
+                return 0;
             }
-            SetForegroundWindow(hwnd);
-            if lparam != 0 {
-                *(lparam as *mut bool) = true;
-            }
-            return 0;
         }
     }
     1
@@ -210,6 +282,7 @@ pub fn open_control_center_port(port: u16) {
                 .spawn()
                 .is_ok()
             {
+                spawn_settings_icon_enforcer();
                 return;
             }
         }
@@ -241,6 +314,7 @@ fn build_state_json() -> Value {
         c.popup_deck = disk_cfg.popup_deck;
         c.popup_mode = disk_cfg.popup_mode;
         c.popup_position = disk_cfg.popup_position;
+        c.popup_auto_speak = disk_cfg.popup_auto_speak;
         c.popup_sizes = disk_cfg.popup_sizes;
         c.ui_lang = disk_cfg.ui_lang;
         c.tts_voices = disk_cfg.tts_voices;
@@ -401,7 +475,22 @@ fn handle_client(mut stream: TcpStream) {
         ("GET", "/favicon.ico") => {
             send_response(&mut stream, "200 OK", "image/x-icon", APP_FAVICON);
         }
+        ("GET", "/icon-256.png") => {
+            if let Some(png) = extract_ico_png(APP_FAVICON, 256) {
+                send_response(&mut stream, "200 OK", "image/png", png);
+            } else {
+                send_response(&mut stream, "200 OK", "image/x-icon", APP_FAVICON);
+            }
+        }
+        ("GET", "/icon-64.png") => {
+            if let Some(png) = extract_ico_png(APP_FAVICON, 64) {
+                send_response(&mut stream, "200 OK", "image/png", png);
+            } else {
+                send_response(&mut stream, "200 OK", "image/x-icon", APP_FAVICON);
+            }
+        }
         ("GET", "/api/popup/session") => {
+            crate::review_popup::ensure_web_popup_icon();
             send_json(&mut stream, &crate::review_popup::get_web_popup_session_json());
         }
         ("POST", "/api/popup/grade") => {
@@ -437,6 +526,7 @@ fn handle_client(mut stream: TcpStream) {
             }
         }
         ("GET", "/api/state") => {
+            ensure_settings_window_icon();
             send_json(&mut stream, &build_state_json());
         }
         ("POST", "/api/config") => {
@@ -497,6 +587,9 @@ fn handle_client(mut stream: TcpStream) {
                     if matches!(pp, "auto" | "bottom_right" | "center") {
                         cfg.popup_position = pp.to_string();
                     }
+                }
+                if let Some(b) = v.get("popup_auto_speak").and_then(|x| x.as_bool()) {
+                    cfg.popup_auto_speak = b;
                 }
                 if let Some(ps) = v.get("popup_sizes").and_then(|x| x.as_object()) {
                     if let Some(m) = ps.get("mode").and_then(|x| x.as_str()) {

@@ -4,6 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>StudyPop 学习卡片</title>
+<link rel="icon" type="image/png" sizes="256x256" href="/icon-256.png" />
+<link rel="icon" type="image/png" sizes="64x64" href="/icon-64.png" />
 <link rel="icon" type="image/x-icon" href="/favicon.ico" />
 <style>
 :root {
@@ -242,9 +244,10 @@ function applyPopLang(lang) {
   document.getElementById('footHint').textContent = pt('hint');
 }
 
-let SESSION = { cards: [], previews: {}, practice_cycle: false, preview_mode: false, effective_ui_lang: 'en', tts_voices: {}, tts_rate: 0.95, grammar_lang: 'auto', expanded: false };
+let SESSION = { cards: [], previews: {}, practice_cycle: false, preview_mode: false, effective_ui_lang: 'en', tts_voices: {}, tts_rate: 0.95, popup_auto_speak: false, grammar_lang: 'auto', expanded: false };
 let IDX = 0;
 let LAST_RESIZED_IDX = -1;
+let LAST_AUTO_SPOKEN_IDX = -1;
 let CARD_STATE = resetCardState();
 let glanceTimer = null;
 
@@ -280,6 +283,7 @@ async function loadSession() {
     SESSION = Object.assign(SESSION, data);
     applyPopLang(SESSION.effective_ui_lang || (navigator.language || 'en').slice(0, 2));
     IDX = 0;
+    LAST_AUTO_SPOKEN_IDX = -1;
     CARD_STATE = resetCardState();
     renderCurrent();
   } catch {
@@ -338,6 +342,36 @@ function renderCurrent() {
       if (!CARD_STATE.flipped) flipCard();
     }, c.mandala_glance_sec * 1000);
   }
+  maybeAutoSpeakCurrent(c);
+}
+
+const AUTO_SPEAK_KINDS = new Set(['', 'word', 'sentence', 'basic', 'reverse', 'typing', 'audio']);
+function maybeAutoSpeakCurrent(c) {
+  if (!SESSION.popup_auto_speak || !c || CARD_STATE.flipped || IDX === LAST_AUTO_SPOKEN_IDX) return;
+  const k = String(c.kind || 'word');
+  if (!AUTO_SPEAK_KINDS.has(k)) return;
+  LAST_AUTO_SPOKEN_IDX = IDX;
+  if (k === 'audio' && c.audio_file) {
+    setTimeout(() => {
+      const a = document.querySelector('#cardMount audio');
+      if (a) a.play().catch(() => { if (c.text) speakCurrent(); });
+      else if (c.text) speakCurrent();
+    }, 60);
+    return;
+  }
+  if (c.text) {
+    speakCurrent();
+  }
+}
+
+function stopPopupAudio() {
+  POP_SPEAK_SEQ++;
+  try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch {}
+  try {
+    document.querySelectorAll('#cardMount audio, #cardMount video').forEach(el => {
+      try { el.pause(); } catch {}
+    });
+  } catch {}
 }
 
 function onStageClick(e) {
@@ -420,6 +454,7 @@ function onTypeInput(v) { CARD_STATE.typedVal = v; }
 
 async function grade(rating) {
   clearGlance();
+  stopPopupAudio();
   const c = SESSION.cards[IDX];
   if (!c) { window.close(); return; }
   if (!SESSION.preview_mode) {
@@ -560,6 +595,8 @@ document.addEventListener('keydown', e => {
   else if (e.key.toLowerCase() === 'r') speakCurrent();
   else if (['1','2','3','4'].includes(e.key)) grade(parseInt(e.key, 10));
 });
+
+window.addEventListener('beforeunload', stopPopupAudio);
 
 loadSession();
 </script>

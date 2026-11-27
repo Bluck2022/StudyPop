@@ -1,6 +1,7 @@
 use std::ffi::OsStr;
 use std::os::windows::ffi::OsStrExt;
 use std::ptr::{copy_nonoverlapping, null, null_mut};
+use std::sync::OnceLock;
 use std::thread;
 use std::time::{Duration, Instant};
 use windows_sys::Win32::Foundation::*;
@@ -53,6 +54,143 @@ pub fn dpi_scale() -> f32 {
 
 pub fn sc(px: i32, scale: f32) -> i32 {
     ((px as f32) * scale).round() as i32
+}
+
+/// Snap a requested pixel size up to the closest crisp native frame in our 7-size ICO
+/// (`16, 24, 32, 48, 64, 128, 256`) so Windows LoadImageW never performs crude GDI upscaling.
+fn snap_icon_px(px: i32, min_px: i32) -> i32 {
+    let target = px.max(min_px);
+    for &sz in &[16, 24, 32, 48, 64, 128, 256] {
+        if target <= sz {
+            return sz;
+        }
+    }
+    256
+}
+
+/// Load a crisp HiDPI large icon (minimum 64px, or 128/256px on >200% DPI) for taskbar & Alt-Tab.
+pub fn create_embedded_big_icon() -> HICON {
+    unsafe {
+        let hinst = GetModuleHandleW(null());
+        let px = snap_icon_px(GetSystemMetrics(SM_CXICON), 64);
+        let hicon = LoadImageW(
+            hinst,
+            1 as *const u16,
+            IMAGE_ICON,
+            px,
+            px,
+            LR_SHARED,
+        ) as HICON;
+        if !hicon.is_null() {
+            return hicon;
+        }
+    }
+    create_embedded_icon()
+}
+
+/// Load the native DPI small icon (`SM_CXSMICON`: 16@100%, 24@150%, 32@200%) for tray & titlebar.
+pub fn create_embedded_small_icon() -> HICON {
+    unsafe {
+        let hinst = GetModuleHandleW(null());
+        let px = snap_icon_px(GetSystemMetrics(SM_CXSMICON), 16);
+        let hicon = LoadImageW(
+            hinst,
+            1 as *const u16,
+            IMAGE_ICON,
+            px,
+            px,
+            LR_SHARED,
+        ) as HICON;
+        if !hicon.is_null() {
+            return hicon;
+        }
+    }
+    create_embedded_icon()
+}
+
+/// Force a crisp native multi-DPI HICON onto a window (e.g., an Edge `--app=` window whose
+/// Chromium FaviconDriver otherwise sets a blurry 16x16/32x32 bitmap as `ICON_BIG` on HiDPI taskbars).
+pub unsafe fn apply_crisp_window_icon(hwnd: HWND) {
+    if hwnd.is_null() {
+        return;
+    }
+    static BIG_HICON: OnceLock<usize> = OnceLock::new();
+    static SMALL_HICON: OnceLock<usize> = OnceLock::new();
+    let big = *BIG_HICON.get_or_init(|| create_embedded_big_icon() as usize);
+    let small = *SMALL_HICON.get_or_init(|| create_embedded_small_icon() as usize);
+
+    if big != 0 {
+        let mut cur_big: usize = 0;
+        let ok = SendMessageTimeoutW(
+            hwnd,
+            WM_GETICON,
+            ICON_BIG as usize,
+            0,
+            SMTO_ABORTIFHUNG | SMTO_NORMAL,
+            250,
+            &mut cur_big,
+        );
+        if ok == 0 || cur_big != big {
+            let mut _res: usize = 0;
+            SendMessageTimeoutW(
+                hwnd,
+                WM_SETICON,
+                ICON_BIG as usize,
+                big as isize,
+                SMTO_ABORTIFHUNG | SMTO_NORMAL,
+                250,
+                &mut _res,
+            );
+        }
+    }
+    if small != 0 {
+        let mut cur_small: usize = 0;
+        let ok = SendMessageTimeoutW(
+            hwnd,
+            WM_GETICON,
+            ICON_SMALL as usize,
+            0,
+            SMTO_ABORTIFHUNG | SMTO_NORMAL,
+            250,
+            &mut cur_small,
+        );
+        if ok == 0 || cur_small != small {
+            let mut _res: usize = 0;
+            SendMessageTimeoutW(
+                hwnd,
+                WM_SETICON,
+                ICON_SMALL as usize,
+                small as isize,
+                SMTO_ABORTIFHUNG | SMTO_NORMAL,
+                250,
+                &mut _res,
+            );
+        }
+    }
+}
+
+/// Extract an embedded PNG frame of `target_size` (e.g. 64 or 256) from a static `.ico` byte slice.
+pub fn extract_ico_png(ico: &'static [u8], target_size: u16) -> Option<&'static [u8]> {
+    if ico.len() < 6 {
+        return None;
+    }
+    let count = u16::from_le_bytes([ico[4], ico[5]]) as usize;
+    for i in 0..count {
+        let off = 6 + i * 16;
+        if off + 16 > ico.len() {
+            break;
+        }
+        let w = if ico[off] == 0 { 256u16 } else { ico[off] as u16 };
+        let size = u32::from_le_bytes([ico[off + 8], ico[off + 9], ico[off + 10], ico[off + 11]]) as usize;
+        let img_off = u32::from_le_bytes([ico[off + 12], ico[off + 13], ico[off + 14], ico[off + 15]]) as usize;
+        if w == target_size && img_off + size <= ico.len() && size >= 8 {
+            let slice = &ico[img_off..img_off + size];
+            if slice.starts_with(b"\x89PNG\r\n\x1a\n") {
+                return Some(slice);
+            }
+        }
+    }
+    None
 }
 
 /// Load the embedded multi-DPI app icon resource (ID 1) for tray & windows, with fallback.

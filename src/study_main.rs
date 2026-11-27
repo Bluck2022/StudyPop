@@ -18,17 +18,265 @@ use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::Path;
 use std::process::Command;
-use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
-use std::sync::Arc;
+use std::ptr::null;
+use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU16, Ordering};
+use std::sync::{Arc, OnceLock};
 use std::thread;
 use std::time::Duration;
+use windows_sys::Win32::Foundation::{BOOL, HWND, LPARAM};
+use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows_sys::Win32::UI::HiDpi::{
+    SetProcessDpiAwarenessContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2,
+};
+use windows_sys::Win32::UI::WindowsAndMessaging::{
+    EnumWindows, GetClassNameW, GetSystemMetrics, GetWindowTextLengthW, GetWindowTextW, IsIconic,
+    IsWindowVisible, LoadImageW, SendMessageTimeoutW, SetForegroundWindow, ShowWindow, HICON,
+    ICON_BIG, ICON_SMALL, IMAGE_ICON, LR_DEFAULTSIZE, LR_SHARED, SMTO_ABORTIFHUNG, SMTO_NORMAL,
+    SM_CXICON, SM_CXSMICON, SW_RESTORE, SW_SHOW, WM_GETICON, WM_SETICON,
+};
 
 const STUDY_HTML: &str = include_str!("../web/study.html");
 const CARD_RENDERER_JS: &str = include_str!("../web/card_renderer.js");
 const STUDY_FAVICON: &[u8] = include_bytes!("../assets/harper_study.ico");
 const DEFAULT_PORT: u16 = 18765;
+static BOUND_PORT: AtomicU16 = AtomicU16::new(DEFAULT_PORT);
+
+const STUDY_WIN_TITLES: &[&str] = &[
+    "StudyPop 单词本",
+    "StudyPop Vocabulary",
+    "StudyPop Sanasto",
+    "StudyPop Ordlista",
+    "StudyPop Vokabeln",
+    "StudyPop Vocabulaire",
+    "StudyPop Vocabulario",
+    "StudyPop 単語帳",
+];
+
+fn snap_icon_px(px: i32, min_px: i32) -> i32 {
+    let target = px.max(min_px);
+    for &sz in &[16, 24, 32, 48, 64, 128, 256] {
+        if target <= sz {
+            return sz;
+        }
+    }
+    256
+}
+
+fn load_study_icon(big: bool) -> HICON {
+    unsafe {
+        let hinst = GetModuleHandleW(null());
+        let px = if big {
+            snap_icon_px(GetSystemMetrics(SM_CXICON), 64)
+        } else {
+            snap_icon_px(GetSystemMetrics(SM_CXSMICON), 16)
+        };
+        let h = LoadImageW(hinst, 1 as *const u16, IMAGE_ICON, px, px, LR_SHARED) as HICON;
+        if !h.is_null() {
+            return h;
+        }
+        LoadImageW(
+            hinst,
+            1 as *const u16,
+            IMAGE_ICON,
+            0,
+            0,
+            LR_DEFAULTSIZE | LR_SHARED,
+        ) as HICON
+    }
+}
+
+unsafe fn apply_study_window_icon(hwnd: HWND) {
+    if hwnd.is_null() {
+        return;
+    }
+    static BIG_HICON: OnceLock<usize> = OnceLock::new();
+    static SMALL_HICON: OnceLock<usize> = OnceLock::new();
+    let big = *BIG_HICON.get_or_init(|| load_study_icon(true) as usize);
+    let small = *SMALL_HICON.get_or_init(|| load_study_icon(false) as usize);
+
+    if big != 0 {
+        let mut cur_big: usize = 0;
+        let ok = SendMessageTimeoutW(
+            hwnd,
+            WM_GETICON,
+            ICON_BIG as usize,
+            0,
+            SMTO_ABORTIFHUNG | SMTO_NORMAL,
+            250,
+            &mut cur_big,
+        );
+        if ok == 0 || cur_big != big {
+            let mut _res: usize = 0;
+            SendMessageTimeoutW(
+                hwnd,
+                WM_SETICON,
+                ICON_BIG as usize,
+                big as isize,
+                SMTO_ABORTIFHUNG | SMTO_NORMAL,
+                250,
+                &mut _res,
+            );
+        }
+    }
+    if small != 0 {
+        let mut cur_small: usize = 0;
+        let ok = SendMessageTimeoutW(
+            hwnd,
+            WM_GETICON,
+            ICON_SMALL as usize,
+            0,
+            SMTO_ABORTIFHUNG | SMTO_NORMAL,
+            250,
+            &mut cur_small,
+        );
+        if ok == 0 || cur_small != small {
+            let mut _res: usize = 0;
+            SendMessageTimeoutW(
+                hwnd,
+                WM_SETICON,
+                ICON_SMALL as usize,
+                small as isize,
+                SMTO_ABORTIFHUNG | SMTO_NORMAL,
+                250,
+                &mut _res,
+            );
+        }
+    }
+}
+
+fn get_win_title(hwnd: HWND) -> String {
+    unsafe {
+        let len = GetWindowTextLengthW(hwnd);
+        if len <= 0 {
+            return String::new();
+        }
+        let mut buf = vec![0u16; (len + 1) as usize];
+        let copied = GetWindowTextW(hwnd, buf.as_mut_ptr(), buf.len() as i32);
+        String::from_utf16_lossy(&buf[..copied as usize])
+    }
+}
+
+fn is_study_app_title(title: &str) -> bool {
+    let t = title.trim();
+    if t.is_empty() {
+        return false;
+    }
+    STUDY_WIN_TITLES
+        .iter()
+        .any(|&p| t.starts_with(p) || t.contains(p))
+}
+
+unsafe extern "system" fn enum_find_study_proc(hwnd: HWND, lparam: LPARAM) -> BOOL {
+    if IsWindowVisible(hwnd) != 0 || IsIconic(hwnd) != 0 {
+        let mut cls = [0u16; 64];
+        let len = GetClassNameW(hwnd, cls.as_mut_ptr(), cls.len() as i32);
+        if len > 0 && String::from_utf16_lossy(&cls[..len as usize]) == "Chrome_WidgetWin_1" {
+            let title = get_win_title(hwnd);
+            if is_study_app_title(&title) {
+                *(lparam as *mut usize) = hwnd as usize;
+                return 0;
+            }
+        }
+    }
+    1
+}
+
+fn find_study_window_hwnd() -> Option<HWND> {
+    let mut found: usize = 0;
+    unsafe {
+        EnumWindows(
+            Some(enum_find_study_proc),
+            (&mut found as *mut usize) as LPARAM,
+        );
+    }
+    if found != 0 {
+        Some(found as HWND)
+    } else {
+        None
+    }
+}
+
+fn ensure_study_window_icon() {
+    if let Some(hwnd) = find_study_window_hwnd() {
+        unsafe {
+            apply_study_window_icon(hwnd);
+        }
+    }
+}
+
+fn focus_existing_study_window() -> bool {
+    if let Some(hwnd) = find_study_window_hwnd() {
+        unsafe {
+            if IsIconic(hwnd) != 0 {
+                ShowWindow(hwnd, SW_RESTORE);
+            } else {
+                ShowWindow(hwnd, SW_SHOW);
+            }
+            SetForegroundWindow(hwnd);
+            apply_study_window_icon(hwnd);
+        }
+        return true;
+    }
+    false
+}
+
+fn spawn_study_icon_enforcer() {
+    thread::spawn(|| {
+        for _ in 0..120 {
+            thread::sleep(Duration::from_millis(60));
+            if let Some(hwnd) = find_study_window_hwnd() {
+                unsafe {
+                    apply_study_window_icon(hwnd);
+                }
+                for delay_ms in [150u64, 350, 700, 1200, 2200, 4000] {
+                    thread::sleep(Duration::from_millis(delay_ms));
+                    if let Some(h) = find_study_window_hwnd() {
+                        unsafe {
+                            apply_study_window_icon(h);
+                        }
+                    } else {
+                        break;
+                    }
+                }
+                break;
+            }
+        }
+    });
+}
+
+fn extract_ico_png(ico: &'static [u8], target_size: u16) -> Option<&'static [u8]> {
+    if ico.len() < 6 {
+        return None;
+    }
+    let count = u16::from_le_bytes([ico[4], ico[5]]) as usize;
+    for i in 0..count {
+        let off = 6 + i * 16;
+        if off + 16 > ico.len() {
+            break;
+        }
+        let w = if ico[off] == 0 { 256u16 } else { ico[off] as u16 };
+        let size =
+            u32::from_le_bytes([ico[off + 8], ico[off + 9], ico[off + 10], ico[off + 11]]) as usize;
+        let img_off = u32::from_le_bytes([
+            ico[off + 12],
+            ico[off + 13],
+            ico[off + 14],
+            ico[off + 15],
+        ]) as usize;
+        if w == target_size && img_off + size <= ico.len() && size >= 8 {
+            let slice = &ico[img_off..img_off + size];
+            if slice.starts_with(b"\x89PNG\r\n\x1a\n") {
+                return Some(slice);
+            }
+        }
+    }
+    None
+}
 
 fn main() {
+    unsafe {
+        SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+    }
     let args: Vec<String> = std::env::args().collect();
     if args.iter().any(|a| a == "--selftest") {
         run_selftest();
@@ -101,8 +349,20 @@ fn main() {
         }
     }
 
-    // If HarperStudy is already listening on DEFAULT_PORT, just open a window to it and exit
-    if TcpStream::connect(("127.0.0.1", DEFAULT_PORT)).is_ok() {
+    // If StudyPopVocab is already listening on DEFAULT_PORT, ask the long-lived server to focus/open the window
+    // so the server process owns the persistent crisp HICON handle for the window's full lifetime.
+    if let Ok(mut s) = TcpStream::connect(("127.0.0.1", DEFAULT_PORT)) {
+        let _ = s.set_write_timeout(Some(Duration::from_secs(2)));
+        let _ = s.set_read_timeout(Some(Duration::from_secs(2)));
+        let req = format!(
+            "POST /api/focus HTTP/1.1\r\nHost: 127.0.0.1:{}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+            DEFAULT_PORT
+        );
+        if s.write_all(req.as_bytes()).is_ok() {
+            let mut resp = [0u8; 64];
+            let _ = s.read(&mut resp);
+            return;
+        }
         open_app_window(DEFAULT_PORT);
         return;
     }
@@ -111,6 +371,7 @@ fn main() {
         .or_else(|_| TcpListener::bind(("127.0.0.1", 0)))
         .expect("Failed to bind local port");
     let port = listener.local_addr().map(|a| a.port()).unwrap_or(DEFAULT_PORT);
+    BOUND_PORT.store(port, Ordering::Relaxed);
     let _ = listener.set_nonblocking(true);
 
     let shutdown = Arc::new(AtomicBool::new(false));
@@ -203,6 +464,7 @@ fn open_app_window(port: u16) {
                 .spawn()
                 .is_ok()
             {
+                spawn_study_icon_enforcer();
                 return;
             }
         }
@@ -361,6 +623,26 @@ fn handle_client(mut stream: TcpStream, shutdown: Arc<AtomicBool>, last_ping: Ar
         ("GET", "/favicon.ico") => {
             send_response(&mut stream, "200 OK", "image/x-icon", STUDY_FAVICON, None);
         }
+        ("GET", "/icon-256.png") => {
+            if let Some(png) = extract_ico_png(STUDY_FAVICON, 256) {
+                send_response(&mut stream, "200 OK", "image/png", png, None);
+            } else {
+                send_response(&mut stream, "200 OK", "image/x-icon", STUDY_FAVICON, None);
+            }
+        }
+        ("GET", "/icon-64.png") => {
+            if let Some(png) = extract_ico_png(STUDY_FAVICON, 64) {
+                send_response(&mut stream, "200 OK", "image/png", png, None);
+            } else {
+                send_response(&mut stream, "200 OK", "image/x-icon", STUDY_FAVICON, None);
+            }
+        }
+        ("POST", "/api/focus") => {
+            if !focus_existing_study_window() {
+                open_app_window(BOUND_PORT.load(Ordering::Relaxed));
+            }
+            send_json(&mut stream, "200 OK", &json!({ "ok": true }));
+        }
         ("POST", "/api/media/upload") => {
             let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
             let data_url = v.get("data_url").and_then(|x| x.as_str()).unwrap_or("");
@@ -383,6 +665,7 @@ fn handle_client(mut stream: TcpStream, shutdown: Arc<AtomicBool>, last_ping: Ar
             }
         }
         ("GET", "/api/ping") => {
+            ensure_study_window_icon();
             send_json(&mut stream, "200 OK", &json!({ "ok": true }));
         }
         ("POST", "/api/shutdown") => {
@@ -399,6 +682,7 @@ fn handle_client(mut stream: TcpStream, shutdown: Arc<AtomicBool>, last_ping: Ar
             });
         }
         ("GET", "/api/state") => {
+            ensure_study_window_icon();
             let store = load_store();
             let now = now_unix();
             let today = unix_to_ymd(now);

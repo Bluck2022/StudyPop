@@ -1093,6 +1093,15 @@ unsafe fn force_popup_topmost_rect(hwnd: HWND, x: i32, y: i32, w: i32, h: i32) {
             SWP_SHOWWINDOW | SWP_NOACTIVATE | SWP_FRAMECHANGED,
         );
     }
+    crate::win_util::apply_crisp_window_icon(hwnd);
+}
+
+pub fn ensure_web_popup_icon() {
+    if let Some(hwnd) = find_web_popup_hwnd() {
+        unsafe {
+            crate::win_util::apply_crisp_window_icon(hwnd);
+        }
+    }
 }
 
 fn find_web_popup_hwnd() -> Option<HWND> {
@@ -1176,6 +1185,7 @@ pub fn get_web_popup_session_json() -> Value {
         "effective_ui_lang": eff_ui_lang,
         "tts_voices": cfg.tts_voices,
         "tts_rate": cfg.tts_rate,
+        "popup_auto_speak": cfg.popup_auto_speak,
         "grammar_lang": cfg.grammar_lang,
     })
 }
@@ -1269,6 +1279,7 @@ fn launch_adaptive_web_popup(x: i32, y: i32, w: i32, h: i32) {
                     "--no-default-browser-check",
                     "--disable-signin-promo",
                     "--disable-features=msEdgeFRE,msImplicitSignIn,msEdgeImplicitSignIn,msAccountConsistency,msEdgeMiniMenu,msEdgeSidebarV2,msUndersideButton",
+                    "--autoplay-policy=no-user-gesture-required",
                     "--force-dark-mode",
                     &size_arg,
                     &pos_arg,
@@ -1296,8 +1307,8 @@ fn launch_adaptive_web_popup(x: i32, y: i32, w: i32, h: i32) {
                 unsafe {
                     force_popup_topmost_rect(hwnd, x, y, w, h);
                 }
-                // Re-enforce after Edge finishes startup layout & initial web paint
-                for delay_ms in [220u64, 500u64, 900u64] {
+                // Re-enforce after Edge finishes startup layout, initial web paint & async favicon fetch
+                for delay_ms in [220u64, 500u64, 900u64, 1800u64, 3500u64] {
                     thread::sleep(Duration::from_millis(delay_ms));
                     if let Some(hwnd_cur) = find_web_popup_hwnd() {
                         unsafe {
@@ -1311,6 +1322,8 @@ fn launch_adaptive_web_popup(x: i32, y: i32, w: i32, h: i32) {
                                 || ((rc.bottom - rc.top) - h).abs() > 16;
                             if !is_top || bad_pos {
                                 force_popup_topmost_rect(hwnd_cur, x, y, w, h);
+                            } else {
+                                crate::win_util::apply_crisp_window_icon(hwnd_cur);
                             }
                         }
                     } else {
