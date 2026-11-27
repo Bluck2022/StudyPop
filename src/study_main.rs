@@ -1,5 +1,6 @@
 #![windows_subsystem = "windows"]
 
+mod apkg;
 mod config;
 mod vocab;
 
@@ -32,6 +33,72 @@ fn main() {
     if args.iter().any(|a| a == "--selftest") {
         run_selftest();
         return;
+    }
+
+    // CLI / drag-and-drop import support (.apkg / .csv / .tsv / .md):
+    //   StudyPopVocab.exe --import <file> [--deck <prefix>] [--report <out.json>] [--no-browser]
+    //   (also supports --import-apkg or dragging a .apkg/.csv/.md file onto StudyPopVocab.exe)
+    let mut import_path_arg: Option<String> = None;
+    let mut import_deck_arg: Option<String> = None;
+    let mut import_report_arg: Option<String> = None;
+    let mut i = 1;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--import" | "--import-apkg" if i + 1 < args.len() => {
+                import_path_arg = Some(args[i + 1].clone());
+                i += 2;
+            }
+            "--deck" if i + 1 < args.len() => {
+                import_deck_arg = Some(args[i + 1].clone());
+                i += 2;
+            }
+            "--report" if i + 1 < args.len() => {
+                import_report_arg = Some(args[i + 1].clone());
+                i += 2;
+            }
+            a if import_path_arg.is_none() && {
+                let low = a.to_ascii_lowercase();
+                low.ends_with(".apkg") || low.ends_with(".csv") || low.ends_with(".tsv") || low.ends_with(".md")
+            } => {
+                import_path_arg = Some(a.to_string());
+                i += 1;
+            }
+            _ => {
+                i += 1;
+            }
+        }
+    }
+    if let Some(imp_file) = import_path_arg {
+        let low = imp_file.to_ascii_lowercase();
+        let res_json = match std::fs::read(&imp_file) {
+            Ok(bytes) => {
+                let r = if low.ends_with(".csv") || low.ends_with(".tsv") {
+                    apkg::import_csv_bytes(&bytes, import_deck_arg.as_deref())
+                } else if low.ends_with(".md") {
+                    apkg::import_markdown_bytes(&bytes, import_deck_arg.as_deref())
+                } else {
+                    apkg::import_apkg_bytes(&bytes, import_deck_arg.as_deref())
+                };
+                match r {
+                    Ok(rep) => json!({
+                        "ok": true,
+                        "imported_cards": rep.imported_cards,
+                        "skipped_duplicates": rep.skipped_duplicates,
+                        "imported_decks": rep.imported_decks,
+                        "imported_media": rep.imported_media,
+                        "format": rep.format
+                    }),
+                    Err(e) => json!({ "ok": false, "error": e }),
+                }
+            }
+            Err(e) => json!({ "ok": false, "error": format!("Failed to read file: {}", e) }),
+        };
+        if let Some(rp) = import_report_arg {
+            let _ = std::fs::write(rp, res_json.to_string());
+        }
+        if args.iter().any(|a| a == "--no-browser") {
+            return;
+        }
     }
 
     // If HarperStudy is already listening on DEFAULT_PORT, just open a window to it and exit
@@ -174,7 +241,9 @@ fn handle_client(mut stream: TcpStream, shutdown: Arc<AtomicBool>, last_ping: Ar
     let mut parts = req_line.split_whitespace();
     let method = parts.next().unwrap_or("GET").to_string();
     let full_path = parts.next().unwrap_or("/");
-    let path = full_path.split('?').next().unwrap_or("/").to_string();
+    let (path_s, query_s) = full_path.split_once('?').unwrap_or((full_path, ""));
+    let path = path_s.to_string();
+    let query = query_s.to_string();
 
     let mut content_len: usize = 0;
     let mut range_hdr: Option<String> = None;
@@ -188,16 +257,67 @@ fn handle_client(mut stream: TcpStream, shutdown: Arc<AtomicBool>, last_ping: Ar
         }
     }
 
-    while buf.len() < header_end + content_len && buf.len() < 80_000_000 {
+    let max_body = if path == "/api/import/apkg" {
+        let _ = stream.set_read_timeout(Some(Duration::from_secs(90)));
+        160_000_000usize
+    } else {
+        80_000_000usize
+    };
+
+    while buf.len() < header_end + content_len && buf.len() < max_body {
         match stream.read(&mut tmp) {
             Ok(0) | Err(_) => break,
             Ok(n) => buf.extend_from_slice(&tmp[..n]),
         }
     }
     let body_bytes = &buf[header_end..(header_end + content_len).min(buf.len())];
-    let body_str = String::from_utf8_lossy(body_bytes);
 
     last_ping.store(now_unix(), Ordering::Relaxed);
+
+    if method == "POST"
+        && matches!(
+            path.as_str(),
+            "/api/import/apkg" | "/api/import/csv" | "/api/import/md"
+        )
+    {
+        if body_bytes.is_empty() {
+            send_json(&mut stream, "400 Bad Request", &json!({ "ok": false, "error": "Empty file" }));
+            return;
+        }
+        let deck_prefix = query.split('&').find_map(|pair| {
+            let (k, v) = pair.split_once('=')?;
+            if k == "deck" {
+                let decoded = apkg::percent_decode_simple(v);
+                let trimmed = decoded.trim().to_string();
+                if trimmed.is_empty() { None } else { Some(trimmed) }
+            } else {
+                None
+            }
+        });
+        let res = match path.as_str() {
+            "/api/import/csv" => apkg::import_csv_bytes(body_bytes, deck_prefix.as_deref()),
+            "/api/import/md" => apkg::import_markdown_bytes(body_bytes, deck_prefix.as_deref()),
+            _ => apkg::import_apkg_bytes(body_bytes, deck_prefix.as_deref()),
+        };
+        match res {
+            Ok(rep) => send_json(
+                &mut stream,
+                "200 OK",
+                &json!({
+                    "ok": true,
+                    "imported_cards": rep.imported_cards,
+                    "skipped_duplicates": rep.skipped_duplicates,
+                    "imported_decks": rep.imported_decks,
+                    "imported_media": rep.imported_media,
+                    "format": rep.format
+                }),
+            ),
+            Err(e) => send_json(&mut stream, "400 Bad Request", &json!({ "ok": false, "error": e })),
+        }
+        return;
+    }
+
+    let body_str = String::from_utf8_lossy(body_bytes);
 
     if method == "GET" && path.starts_with("/media/") {
         let name = &path["/media/".len()..];

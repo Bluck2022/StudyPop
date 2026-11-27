@@ -137,6 +137,24 @@
   .btn-danger { color: #dc2626; border-color: rgba(220, 38, 38, 0.25); }
   .btn-danger:hover { background: rgba(220, 38, 38, 0.08); border-color: #dc2626; }
   .divider-v { width: 1px; height: 18px; background: var(--card-border); }
+  .menu-wrap { position: relative; display: inline-flex; }
+  .pop-menu {
+    position: absolute; top: calc(100% + 6px); right: 0; min-width: 196px;
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 12px;
+    padding: 5px; box-shadow: var(--shadow-md); display: none; flex-direction: column; gap: 2px; z-index: 80;
+  }
+  .pop-menu.open { display: flex; }
+  .pop-menu button {
+    border: 0; background: transparent; color: var(--text); text-align: left;
+    padding: 8px 11px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; transition: background 0.12s;
+    white-space: nowrap;
+  }
+  .pop-menu button:hover { background: var(--surface-low); color: var(--primary); }
+  .pop-menu .ext-tag {
+    font-size: 11px; padding: 1px 6px; border-radius: 5px;
+    background: var(--surface-high); color: var(--muted); font-family: "JetBrains Mono", Consolas, monospace;
+  }
 
   /* Main Container */
   .container { max-width: 1160px; margin: 0 auto; padding: 24px 24px 48px; display: flex; flex-direction: column; gap: 22px; }
@@ -541,7 +559,7 @@
         <div class="brand">
           <div class="logo">S</div>
           <span>StudyPop</span>
-          <span class="ver-pill mono">v3.0</span>
+          <span class="ver-pill mono">v3.1</span>
         </div>
         <nav class="nav-pill">
           <button id="tab-review" class="active" onclick="switchTab('review')">
@@ -554,10 +572,23 @@
       </div>
       <div class="actions">
         <button class="btn btn-primary" onclick="openModal()" data-i18n="addCard">+ 添加词条</button>
-        <button class="btn" onclick="openVoiceModal()" title="多语种自然发音设置" data-i18n="voiceSettings">🎙 发音</button>
+        <div class="menu-wrap">
+          <button class="btn" onclick="toggleTopMenu('import-menu', event)" data-i18n="importMenu">📥 导入 ▾</button>
+          <div id="import-menu" class="pop-menu">
+            <button onclick="openImportModal('apkg')"><span data-i18n="impOptApkg">📦 Anki 卡包</span><span class="ext-tag">.apkg</span></button>
+            <button onclick="openImportModal('csv')"><span data-i18n="impOptCsv">📄 CSV / TSV 表格</span><span class="ext-tag">.csv</span></button>
+            <button onclick="openImportModal('md')"><span data-i18n="impOptMd">📝 Markdown 笔记</span><span class="ext-tag">.md</span></button>
+          </div>
+        </div>
+        <div class="menu-wrap">
+          <button class="btn" onclick="toggleTopMenu('export-menu', event)" data-i18n="exportMenu">📤 导出 ▾</button>
+          <div id="export-menu" class="pop-menu">
+            <button onclick="closeTopMenus(); exportFile('obsidian')"><span data-i18n="expOptMd">📝 Markdown 笔记</span><span class="ext-tag">.md</span></button>
+            <button onclick="closeTopMenus(); exportFile('csv')"><span data-i18n="expOptCsv">📄 CSV 词库表格</span><span class="ext-tag">.csv</span></button>
+          </div>
+        </div>
+        <button class="btn" onclick="openVoiceModal()" title="Voices" data-i18n="voiceSettings">🎙 发音</button>
         <div class="divider-v"></div>
-        <button class="btn btn-icon mono" onclick="exportFile('obsidian')" title="Export Markdown">MD</button>
-        <button class="btn btn-icon mono" onclick="exportFile('csv')" title="Export CSV">CSV</button>
         <select id="sel-ui-lang" onchange="changeUiLang(this.value)" style="height:34px;padding:0 8px;border-radius:9px;border:1px solid var(--card-border);background:var(--surface-low);color:var(--text-sec);font-size:12px;font-weight:600;cursor:pointer;outline:none;">
           <option value="auto">🌐 Auto (OS)</option>
           <option value="zh">简体中文</option>
@@ -1007,6 +1038,36 @@
     </div>
   </div>
 
+  <!-- Unified Import Modal (.apkg / .csv / .md) -->
+  <div id="apkg-modal-bg" class="modal-bg" onclick="if(event.target===this) closeApkgModal()">
+    <div class="modal" style="max-width:560px;">
+      <h3 id="imp-modal-title" data-i18n="impModalTitle">📥 导入词卡组</h3>
+      <div class="pills" style="margin:-4px 0 12px;">
+        <button type="button" class="pill active" id="imp-tab-apkg" onclick="setImportFormat('apkg')">📦 Anki (.apkg)</button>
+        <button type="button" class="pill" id="imp-tab-csv" onclick="setImportFormat('csv')">📄 CSV / TSV (.csv)</button>
+        <button type="button" class="pill" id="imp-tab-md" onclick="setImportFormat('md')">📝 Markdown (.md)</button>
+      </div>
+      <div id="imp-modal-desc" style="font-size:12.5px;color:var(--muted);margin-bottom:12px;line-height:1.55;"></div>
+      <div id="apkg-dropzone" onclick="document.getElementById('apkg-file-input').click()"
+           ondragover="apkgDragOver(event)" ondragleave="apkgDragLeave(event)" ondrop="apkgDrop(event)"
+           style="border:1.5px dashed var(--card-border);border-radius:14px;padding:24px 18px;text-align:center;cursor:pointer;background:var(--surface-low);transition:all 0.15s;margin-bottom:14px;">
+        <div id="apkg-drop-icon" style="font-size:28px;line-height:1;margin-bottom:8px;">📦</div>
+        <div id="apkg-file-label" style="font-size:14px;font-weight:600;color:var(--text);"></div>
+        <div id="apkg-file-sub" style="font-size:12px;color:var(--muted);margin-top:4px;"></div>
+        <input type="file" id="apkg-file-input" accept=".apkg,.csv,.tsv,.md,.markdown" style="display:none;" onchange="onApkgFileSelected(this)" />
+      </div>
+      <div class="field">
+        <label data-i18n="apkgPrefixLbl">目标父卡片组（可选；留空则保留原卡组层级或默认卡组）</label>
+        <input id="apkg-deck-prefix" list="deck-datalist" data-i18n-ph="apkgPrefixPh" placeholder="例如：Anki导入 或 英语（留空按原卡组导入）" />
+      </div>
+      <div id="apkg-result" style="display:none;padding:12px 14px;border-radius:12px;background:var(--surface-low);border:1px solid var(--card-border);font-size:13px;line-height:1.65;margin-top:8px;"></div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeApkgModal()" data-i18n="cancel">取消</button>
+        <button class="btn btn-primary" id="btn-run-apkg" onclick="runApkgImport()" data-i18n="apkgStart">开始导入</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
 <script src="/shared/card_renderer.js"></script>
@@ -1127,7 +1188,23 @@ const HS_EXTRA = {
     lblErrFront: '📕 错题原题截图（可选，支持 Ctrl+V）', lblErrBack: '✅ 正确答案 / 解析截图（可选）',
     lblOptFront: '配图 · 正面（可选）', lblOptBack: '配图 · 背面（可选）',
     optPh: '输入选项内容（支持 $公式$）', matchLeftPh: '左侧条目', matchRightPh: '右侧对应',
-    savedOk: '已保存', uploadedOk: '上传成功', delConfirm: '确定要删除这条记录吗？'
+    savedOk: '已保存', uploadedOk: '上传成功', delConfirm: '确定要删除这条记录吗？',
+    importMenu: '📥 导入 ▾', exportMenu: '📤 导出 ▾',
+    impOptApkg: '📦 Anki 卡包', impOptCsv: '📄 CSV / TSV 表格', impOptMd: '📝 Markdown 笔记',
+    expOptMd: '📝 Markdown 笔记', expOptCsv: '📄 CSV 词库表格',
+    expToastMd: '正在导出 Markdown 笔记', expToastCsv: '正在导出 CSV 词库表格',
+    impModalTitle: '📥 导入词卡组',
+    apkgDesc: '支持标准 Anki 2.0 / 2.1 及新版 Anki 23.10+ (.anki21b) 卡包，自动解析多级子卡组、挖空题、图片、音视频与数学公式，完全本地离线导入。',
+    csvDesc: '支持 StudyPop 导出的 CSV、Anki 导出的 CSV / TSV 表格，自动识别表头（Deck / Front / Back / Phonetic / Note / Tags）与多行内容。',
+    mdDesc: '支持 StudyPop 导出的 Obsidian Markdown 笔记、Markdown 表格（| 正面 | 背面 |）、Q:/A: 问答以及 Front :: Back 闪卡语法。',
+    apkgDropHint: '点击选择 .apkg 文件，或拖拽到此处', apkgDropSub: '支持最大 150 MB 的 Anki 卡包文件',
+    csvDropHint: '点击选择 .csv / .tsv 文件，或拖拽到此处', csvDropSub: '支持 UTF-8 逗号 / Tab 分隔表格',
+    mdDropHint: '点击选择 .md 文件，或拖拽到此处', mdDropSub: '支持 Obsidian / StudyPop Markdown 笔记',
+    apkgPrefixLbl: '目标父卡片组（可选；留空则保留原卡组层级或默认卡组）', apkgPrefixPh: '例如：Anki导入 或 英语（留空按原卡组导入）',
+    apkgStart: '开始导入', apkgImporting: '正在解析并导入…', apkgNeedFile: '请先选择要导入的文件',
+    apkgBadExt: '仅支持 .apkg、.csv、.tsv 或 .md 文件', apkgFail: '导入失败：',
+    apkgDoneTitle: '✅ 导入完成', apkgStatCards: '新增卡片', apkgStatDup: '跳过重复', apkgStatDecks: '卡片组', apkgStatMedia: '提取媒体', apkgStatFmt: '格式',
+    apkgEmptyWarn: '未导入新卡片（可能全部已存在或文件为空）'
   },
   en: {
     defDeck: 'Default Deck', fVisual: 'Images / Media',
@@ -1172,7 +1249,23 @@ const HS_EXTRA = {
     lblErrFront: '📕 Question Screenshot (optional, Ctrl+V)', lblErrBack: '✅ Solution Screenshot (optional)',
     lblOptFront: 'Front Image (optional)', lblOptBack: 'Back Image (optional)',
     optPh: 'Option text (supports $math$)', matchLeftPh: 'Left item', matchRightPh: 'Right match',
-    savedOk: 'Saved', uploadedOk: 'Uploaded', delConfirm: 'Delete this card?'
+    savedOk: 'Saved', uploadedOk: 'Uploaded', delConfirm: 'Delete this card?',
+    importMenu: '📥 Import ▾', exportMenu: '📤 Export ▾',
+    impOptApkg: '📦 Anki Package', impOptCsv: '📄 CSV / TSV Table', impOptMd: '📝 Markdown Notes',
+    expOptMd: '📝 Markdown Notes', expOptCsv: '📄 CSV Spreadsheet',
+    expToastMd: 'Exporting Markdown notes…', expToastCsv: 'Exporting CSV backup…',
+    impModalTitle: '📥 Import Flashcards',
+    apkgDesc: 'Supports classic Anki 2.0 / 2.1 and modern Anki 23.10+ (.anki21b) packages. Automatically imports nested decks, Cloze cards, images, audio/video, and MathJax formulas 100% offline.',
+    csvDesc: 'Supports StudyPop CSV and Anki CSV / TSV files. Automatically detects headers (Deck, Front, Back, Phonetic, Note, Tags) and multi-line cells.',
+    mdDesc: 'Supports StudyPop Obsidian exports, Markdown tables (| Front | Back |), Q:/A: pairs, and Front :: Back spaced-repetition syntax.',
+    apkgDropHint: 'Click to select an .apkg file, or drag & drop here', apkgDropSub: 'Supports Anki packages up to 150 MB',
+    csvDropHint: 'Click to select a .csv / .tsv file, or drag & drop here', csvDropSub: 'Supports UTF-8 comma or tab delimited spreadsheets',
+    mdDropHint: 'Click to select a .md file, or drag & drop here', mdDropSub: 'Supports Obsidian / StudyPop Markdown notes',
+    apkgPrefixLbl: 'Target Parent Deck (optional; leave blank to keep original deck hierarchy)', apkgPrefixPh: 'e.g. Anki Imports (leave blank to preserve original decks)',
+    apkgStart: 'Import', apkgImporting: 'Parsing & importing…', apkgNeedFile: 'Please select a file to import first',
+    apkgBadExt: 'Supported formats: .apkg, .csv, .tsv, or .md', apkgFail: 'Import failed: ',
+    apkgDoneTitle: '✅ Import Complete', apkgStatCards: 'Cards imported', apkgStatDup: 'Duplicates skipped', apkgStatDecks: 'Decks', apkgStatMedia: 'Media extracted', apkgStatFmt: 'Format',
+    apkgEmptyWarn: 'No new cards imported (all cards may already exist or file is empty)'
   },
   fi: {
     defDeck: 'Oletuspakka', fVisual: 'Kuvat / Media', hmLess: 'Vähemmän', hmMore: 'Enemmän', hm12w: '12 vk sitten', hm6w: '6 vk sitten', hmNow: 'Tämä viikko',
@@ -1180,7 +1273,8 @@ const HS_EXTRA = {
     libAll: 'Kaikki', libWord: 'Sanat', libSent: 'Lauseet', libDue: 'Erääntyneet', libMastered: 'Hallittu',
     btnEdit: 'Muokkaa', btnReset: 'Nollaa', btnDel: 'Poista', done: 'Valmis', cancel: 'Peruuta', saveCard: 'Tallenna',
     btnNew: '+ Uusi', bellOn: '🔔 Popup', bellOff: '🔕 Mykistetty', btnSubDeck: '+ Alipakka', btnRename: 'Nimeä',
-    mCreateTitle: 'Luo kortti', mEditTitle: 'Muokkaa korttia', voiceTitle: '🎙 Puheäänet', voiceRateLbl: 'Nopeus', voiceReset: 'Palauta oletukset', voicePreview: '▶ Kuuntele'
+    mCreateTitle: 'Luo kortti', mEditTitle: 'Muokkaa korttia', voiceTitle: '🎙 Puheäänet', voiceRateLbl: 'Nopeus', voiceReset: 'Palauta oletukset', voicePreview: '▶ Kuuntele',
+    importMenu: '📥 Tuo ▾', exportMenu: '📤 Vie ▾', impOptApkg: '📦 Anki-pakka', impOptCsv: '📄 CSV / TSV', impOptMd: '📝 Markdown', expOptMd: '📝 Markdown', expOptCsv: '📄 CSV', impModalTitle: '📥 Tuo kortteja', apkgStart: 'Tuo', apkgImporting: 'Tuodaan…', apkgDoneTitle: '✅ Tuonti valmis'
   },
   sv: {
     defDeck: 'Standardlek', fVisual: 'Bilder / Media', hmLess: 'Mindre', hmMore: 'Mer', hm12w: '12v sedan', hm6w: '6v sedan', hmNow: 'Denna vecka',
@@ -1188,7 +1282,8 @@ const HS_EXTRA = {
     libAll: 'Alla', libWord: 'Ord', libSent: 'Meningar', libDue: 'Att öva', libMastered: 'Bemästrad',
     btnEdit: 'Redigera', btnReset: 'Nollställ', btnDel: 'Ta bort', done: 'Klar', cancel: 'Avbryt', saveCard: 'Spara',
     btnNew: '+ Ny', bellOn: '🔔 Popup', bellOff: '🔕 Av', btnSubDeck: '+ Underlek', btnRename: 'Byt namn',
-    mCreateTitle: 'Skapa kort', mEditTitle: 'Redigera kort', voiceTitle: '🎙 Röster', voiceRateLbl: 'Hastighet', voiceReset: 'Återställ alla', voicePreview: '▶ Testa'
+    mCreateTitle: 'Skapa kort', mEditTitle: 'Redigera kort', voiceTitle: '🎙 Röster', voiceRateLbl: 'Hastighet', voiceReset: 'Återställ alla', voicePreview: '▶ Testa',
+    importMenu: '📥 Importera ▾', exportMenu: '📤 Exportera ▾', impOptApkg: '📦 Anki-paket', impOptCsv: '📄 CSV / TSV', impOptMd: '📝 Markdown', expOptMd: '📝 Markdown', expOptCsv: '📄 CSV', impModalTitle: '📥 Importera kort', apkgStart: 'Importera', apkgImporting: 'Importerar…', apkgDoneTitle: '✅ Import klar'
   },
   de: {
     defDeck: 'Standardstapel', fVisual: 'Bilder / Medien', hmLess: 'Weniger', hmMore: 'Mehr', hm12w: 'vor 12 W.', hm6w: 'vor 6 W.', hmNow: 'Diese Woche',
@@ -1196,7 +1291,8 @@ const HS_EXTRA = {
     libAll: 'Alle', libWord: 'Wörter', libSent: 'Sätze', libDue: 'Fällig', libMastered: 'Gemeistert',
     btnEdit: 'Bearbeiten', btnReset: 'Zurücksetzen', btnDel: 'Löschen', done: 'Fertig', cancel: 'Abbrechen', saveCard: 'Speichern',
     btnNew: '+ Neu', bellOn: '🔔 Popup', bellOff: '🔕 Aus', btnSubDeck: '+ Unterstapel', btnRename: 'Umbenennen',
-    mCreateTitle: 'Karte erstellen', mEditTitle: 'Karte bearbeiten', voiceTitle: '🎙 Stimmen', voiceRateLbl: 'Tempo', voiceReset: 'Zurücksetzen', voicePreview: '▶ Test'
+    mCreateTitle: 'Karte erstellen', mEditTitle: 'Karte bearbeiten', voiceTitle: '🎙 Stimmen', voiceRateLbl: 'Tempo', voiceReset: 'Zurücksetzen', voicePreview: '▶ Test',
+    importMenu: '📥 Importieren ▾', exportMenu: '📤 Exportieren ▾', impOptApkg: '📦 Anki-Paket', impOptCsv: '📄 CSV / TSV', impOptMd: '📝 Markdown', expOptMd: '📝 Markdown', expOptCsv: '📄 CSV', impModalTitle: '📥 Karten importieren', apkgStart: 'Importieren', apkgImporting: 'Importiere…', apkgDoneTitle: '✅ Import abgeschlossen'
   },
   fr: {
     defDeck: 'Paquet par défaut', fVisual: 'Images / Médias', hmLess: 'Moins', hmMore: 'Plus', hm12w: 'il y a 12 sem.', hm6w: 'il y a 6 sem.', hmNow: 'Cette semaine',
@@ -1204,7 +1300,8 @@ const HS_EXTRA = {
     libAll: 'Tout', libWord: 'Mots', libSent: 'Phrases', libDue: 'À revoir', libMastered: 'Maîtrisé',
     btnEdit: 'Modifier', btnReset: 'Réinit.', btnDel: 'Supprimer', done: 'Terminé', cancel: 'Annuler', saveCard: 'Enregistrer',
     btnNew: '+ Nouveau', bellOn: '🔔 Popup', bellOff: '🔕 Muet', btnSubDeck: '+ Sous-paquet', btnRename: 'Renommer',
-    mCreateTitle: 'Créer une carte', mEditTitle: 'Modifier la carte', voiceTitle: '🎙 Voix naturelles', voiceRateLbl: 'Vitesse', voiceReset: 'Réinitialiser', voicePreview: '▶ Tester'
+    mCreateTitle: 'Créer une carte', mEditTitle: 'Modifier la carte', voiceTitle: '🎙 Voix naturelles', voiceRateLbl: 'Vitesse', voiceReset: 'Réinitialiser', voicePreview: '▶ Tester',
+    importMenu: '📥 Importer ▾', exportMenu: '📤 Exporter ▾', impOptApkg: '📦 Paquet Anki', impOptCsv: '📄 CSV / TSV', impOptMd: '📝 Markdown', expOptMd: '📝 Markdown', expOptCsv: '📄 CSV', impModalTitle: '📥 Importer des cartes', apkgStart: 'Importer', apkgImporting: 'Importation…', apkgDoneTitle: '✅ Import terminé'
   },
   es: {
     defDeck: 'Mazo por defecto', fVisual: 'Imágenes / Media', hmLess: 'Menos', hmMore: 'Más', hm12w: 'hace 12 sem.', hm6w: 'hace 6 sem.', hmNow: 'Esta semana',
@@ -1212,7 +1309,8 @@ const HS_EXTRA = {
     libAll: 'Todo', libWord: 'Palabras', libSent: 'Frases', libDue: 'Pendientes', libMastered: 'Dominado',
     btnEdit: 'Editar', btnReset: 'Reiniciar', btnDel: 'Eliminar', done: 'Listo', cancel: 'Cancelar', saveCard: 'Guardar',
     btnNew: '+ Nuevo', bellOn: '🔔 Popup', bellOff: '🔕 Silencio', btnSubDeck: '+ Submazo', btnRename: 'Renombrar',
-    mCreateTitle: 'Crear tarjeta', mEditTitle: 'Editar tarjeta', voiceTitle: '🎙 Voces naturales', voiceRateLbl: 'Velocidad', voiceReset: 'Restablecer', voicePreview: '▶ Probar'
+    mCreateTitle: 'Crear tarjeta', mEditTitle: 'Editar tarjeta', voiceTitle: '🎙 Voces naturales', voiceRateLbl: 'Velocidad', voiceReset: 'Restablecer', voicePreview: '▶ Probar',
+    importMenu: '📥 Importar ▾', exportMenu: '📤 Exportar ▾', impOptApkg: '📦 Paquete Anki', impOptCsv: '📄 CSV / TSV', impOptMd: '📝 Markdown', expOptMd: '📝 Markdown', expOptCsv: '📄 CSV', impModalTitle: '📥 Importar tarjetas', apkgStart: 'Importar', apkgImporting: 'Importando…', apkgDoneTitle: '✅ Importación completa'
   },
   ja: {
     defDeck: 'デフォルトデッキ', fVisual: '画像 / メディア', hmLess: '少', hmMore: '多', hm12w: '12週前', hm6w: '6週前', hmNow: '今週',
@@ -1220,7 +1318,8 @@ const HS_EXTRA = {
     libAll: 'すべて', libWord: '単語', libSent: '例文', libDue: '復習待ち', libMastered: '習得済み',
     btnEdit: '編集', btnReset: 'リセット', btnDel: '削除', done: '完了', cancel: 'キャンセル', saveCard: '保存',
     btnNew: '+ 新規', bellOn: '🔔 通知', bellOff: '🔕 オフ', btnSubDeck: '+ サブ', btnRename: '名前変更',
-    mCreateTitle: 'カードを作成', mEditTitle: 'カードを編集', voiceTitle: '🎙 ナチュラル音声設定', voiceRateLbl: '再生速度', voiceReset: '自動に戻す', voicePreview: '▶ 試聴'
+    mCreateTitle: 'カードを作成', mEditTitle: 'カードを編集', voiceTitle: '🎙 ナチュラル音声設定', voiceRateLbl: '再生速度', voiceReset: '自動に戻す', voicePreview: '▶ 試聴',
+    importMenu: '📥 インポート ▾', exportMenu: '📤 エクスポート ▾', impOptApkg: '📦 Anki デッキ', impOptCsv: '📄 CSV / TSV', impOptMd: '📝 Markdown', expOptMd: '📝 Markdown', expOptCsv: '📄 CSV', impModalTitle: '📥 カードをインポート', apkgStart: 'インポート', apkgImporting: 'インポート中…', apkgDoneTitle: '✅ インポート完了'
   }
 };
 
@@ -2806,13 +2905,185 @@ async function resetCard(id) {
 
 function exportFile(type) {
   window.location.href = type === 'obsidian' ? '/api/export/obsidian' : '/api/export/csv';
-  showToast(type === 'obsidian' ? '正在导出 Markdown 笔记' : '正在导出 CSV 词库备份');
+  showToast(type === 'obsidian' ? ht('expToastMd') : ht('expToastCsv'));
+}
+
+// --- Topbar Dropdown Menus (Import / Export) ---
+function closeTopMenus() {
+  document.querySelectorAll('.pop-menu.open').forEach(m => m.classList.remove('open'));
+}
+function toggleTopMenu(id, ev) {
+  if (ev) ev.stopPropagation();
+  const target = document.getElementById(id);
+  const wasOpen = target && target.classList.contains('open');
+  closeTopMenus();
+  if (target && !wasOpen) target.classList.add('open');
+}
+document.addEventListener('click', () => closeTopMenus());
+
+// --- Unified Import Modal (.apkg / .csv / .md) ---
+let APKG_FILE = null;
+let IMPORT_FMT = 'apkg';
+
+function setImportFormat(fmt, keepFile) {
+  IMPORT_FMT = (fmt === 'csv' || fmt === 'md') ? fmt : 'apkg';
+  ['apkg', 'csv', 'md'].forEach(k => {
+    const t = document.getElementById('imp-tab-' + k);
+    if (t) t.classList.toggle('active', k === IMPORT_FMT);
+  });
+  const cfg = {
+    apkg: { icon: '📦', desc: ht('apkgDesc'), hint: ht('apkgDropHint'), sub: ht('apkgDropSub'), acc: '.apkg' },
+    csv:  { icon: '📄', desc: ht('csvDesc'),  hint: ht('csvDropHint'),  sub: ht('csvDropSub'),  acc: '.csv,.tsv,.txt' },
+    md:   { icon: '📝', desc: ht('mdDesc'),   hint: ht('mdDropHint'),   sub: ht('mdDropSub'),   acc: '.md,.markdown,.txt' }
+  }[IMPORT_FMT];
+  document.getElementById('imp-modal-desc').textContent = cfg.desc;
+  document.getElementById('apkg-drop-icon').textContent = cfg.icon;
+  const inp = document.getElementById('apkg-file-input');
+  if (inp) inp.setAttribute('accept', cfg.acc);
+  if (!keepFile) {
+    APKG_FILE = null;
+    if (inp) inp.value = '';
+    document.getElementById('apkg-file-label').textContent = cfg.hint;
+    document.getElementById('apkg-file-sub').textContent = cfg.sub;
+    const resEl = document.getElementById('apkg-result');
+    resEl.style.display = 'none';
+    resEl.innerHTML = '';
+  }
+}
+
+function openImportModal(fmt) {
+  closeTopMenus();
+  document.getElementById('apkg-deck-prefix').value = '';
+  setImportFormat(fmt || 'apkg', false);
+  const btn = document.getElementById('btn-run-apkg');
+  btn.disabled = false;
+  btn.textContent = ht('apkgStart');
+  document.getElementById('apkg-modal-bg').classList.add('open');
+}
+
+function openApkgModal() { openImportModal('apkg'); }
+
+function closeApkgModal() {
+  document.getElementById('apkg-modal-bg').classList.remove('open');
+}
+
+function setSelectedApkgFile(file) {
+  if (!file) return;
+  const low = file.name.toLowerCase();
+  if (low.endsWith('.apkg')) {
+    setImportFormat('apkg', true);
+  } else if (low.endsWith('.csv') || low.endsWith('.tsv')) {
+    setImportFormat('csv', true);
+  } else if (low.endsWith('.md') || low.endsWith('.markdown')) {
+    setImportFormat('md', true);
+  } else {
+    showToast(ht('apkgBadExt'));
+    return;
+  }
+  APKG_FILE = file;
+  const sz = file.size >= 1024 * 1024
+    ? (file.size / (1024 * 1024)).toFixed(2) + ' MB'
+    : Math.max(1, Math.round(file.size / 1024)) + ' KB';
+  const icon = IMPORT_FMT === 'apkg' ? '📦 ' : (IMPORT_FMT === 'csv' ? '📄 ' : '📝 ');
+  document.getElementById('apkg-file-label').textContent = icon + file.name;
+  document.getElementById('apkg-file-sub').textContent = sz;
+  const resEl = document.getElementById('apkg-result');
+  resEl.style.display = 'none';
+}
+
+function onApkgFileSelected(input) {
+  if (input.files && input.files[0]) setSelectedApkgFile(input.files[0]);
+}
+
+function apkgDragOver(e) {
+  e.preventDefault();
+  const dz = document.getElementById('apkg-dropzone');
+  dz.style.borderColor = 'var(--primary-bright)';
+  dz.style.background = 'var(--primary-tint)';
+}
+
+function apkgDragLeave(e) {
+  e.preventDefault();
+  const dz = document.getElementById('apkg-dropzone');
+  dz.style.borderColor = 'var(--card-border)';
+  dz.style.background = 'var(--surface-low)';
+}
+
+function apkgDrop(e) {
+  e.preventDefault();
+  apkgDragLeave(e);
+  if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+    setSelectedApkgFile(e.dataTransfer.files[0]);
+  }
+}
+
+async function runApkgImport() {
+  if (!APKG_FILE) {
+    showToast(ht('apkgNeedFile'));
+    return;
+  }
+  const btn = document.getElementById('btn-run-apkg');
+  const resEl = document.getElementById('apkg-result');
+  btn.disabled = true;
+  btn.textContent = ht('apkgImporting');
+  resEl.style.display = 'block';
+  resEl.style.borderColor = 'var(--card-border)';
+  resEl.innerHTML = `<span style="color:var(--muted);">${esc(ht('apkgImporting'))}</span>`;
+
+  try {
+    const prefix = document.getElementById('apkg-deck-prefix').value.trim();
+    const qs = prefix ? '?deck=' + encodeURIComponent(prefix) : '';
+    const endpoint = IMPORT_FMT === 'csv' ? '/api/import/csv'
+      : (IMPORT_FMT === 'md' ? '/api/import/md' : '/api/import/apkg');
+    const r = await fetch(endpoint + qs, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/octet-stream' },
+      body: APKG_FILE
+    });
+    const data = await r.json();
+    if (!data.ok) {
+      resEl.style.borderColor = 'var(--r-again-bd)';
+      resEl.innerHTML = `<div style="color:var(--r-again-fg);font-weight:600;">${esc(ht('apkgFail'))}${esc(data.error || 'Unknown error')}</div>`;
+      btn.disabled = false;
+      btn.textContent = ht('apkgStart');
+      return;
+    }
+    const decksList = (data.imported_decks || []).map(d => `<span class="chip deck" style="margin:2px;">${esc(d)}</span>`).join(' ');
+    const warn = data.imported_cards === 0 ? `<div style="color:var(--muted);margin-top:4px;">${esc(ht('apkgEmptyWarn'))}</div>` : '';
+    resEl.style.borderColor = 'var(--primary-bright)';
+    resEl.innerHTML = `
+      <div style="font-weight:700;color:var(--primary);margin-bottom:6px;">${esc(ht('apkgDoneTitle'))}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:12.5px;">
+        <div>${esc(ht('apkgStatCards'))}: <b>${data.imported_cards}</b></div>
+        <div>${esc(ht('apkgStatDup'))}: <b>${data.skipped_duplicates}</b></div>
+        ${data.imported_media > 0 ? `<div>${esc(ht('apkgStatMedia'))}: <b>${data.imported_media}</b></div>` : ''}
+        <div>${esc(ht('apkgStatFmt'))}: <span class="mono">${esc(data.format || IMPORT_FMT)}</span></div>
+      </div>
+      ${decksList ? `<div style="margin-top:8px;font-size:12px;">${esc(ht('apkgStatDecks'))}: ${decksList}</div>` : ''}
+      ${warn}
+    `;
+    showToast(`${ht('apkgDoneTitle')} (+${data.imported_cards})`);
+    await fetchState(true);
+    if (data.imported_decks && data.imported_decks.length === 1) {
+      selectDeck(data.imported_decks[0]);
+    }
+  } catch (err) {
+    resEl.style.borderColor = 'var(--r-again-bd)';
+    resEl.innerHTML = `<div style="color:var(--r-again-fg);font-weight:600;">${esc(ht('apkgFail'))}${esc(String(err))}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = ht('apkgStart');
+  }
 }
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
+    closeTopMenus();
     const lb = document.getElementById('sp-lightbox');
     if (lb && lb.style.display === 'flex') { lb.style.display = 'none'; return; }
+    if (document.getElementById('apkg-modal-bg').classList.contains('open')) { closeApkgModal(); return; }
+    if (document.getElementById('deck-modal-bg').classList.contains('open')) { closeDeckModal(); return; }
+    if (document.getElementById('voice-modal-bg').classList.contains('open')) { closeVoiceModal(); return; }
   }
   if (document.getElementById('modal-bg').classList.contains('open')) {
     if (e.key === 'Escape') closeModal();
