@@ -136,11 +136,12 @@ fn main() {
             Err(ref e) if e.kind() == std::io::ErrorKind::WouldBlock => {
                 thread::sleep(Duration::from_millis(25));
                 let now = now_unix();
-                // Auto-exit cleanly 25s after user closes the window (no heartbeat)
-                if ever_connected && now - last_ping.load(Ordering::Relaxed) > 25 {
+                // Rely on /api/shutdown beacon when window closes; keep a generous 1-hour fallback
+                // so opening native Windows file pickers or minimizing the app never kills the server.
+                if ever_connected && now - last_ping.load(Ordering::Relaxed) > 3600 {
                     break;
                 }
-                if !ever_connected && now - start_ts > 60 {
+                if !ever_connected && now - start_ts > 120 {
                     break;
                 }
             }
@@ -196,7 +197,7 @@ fn open_app_window(port: u16) {
                     "--disable-signin-promo",
                     "--disable-features=msEdgeFRE,msImplicitSignIn,msEdgeImplicitSignIn,msAccountConsistency,msEdgeMiniMenu,msEdgeSidebarV2,msUndersideButton",
                     "--force-dark-mode",
-                    "--window-size=1140,780",
+                    "--window-size=1240,800",
                     "--proxy-bypass-list=127.0.0.1;localhost",
                 ])
                 .spawn()
@@ -212,9 +213,10 @@ fn open_app_window(port: u16) {
 }
 
 fn handle_client(mut stream: TcpStream, shutdown: Arc<AtomicBool>, last_ping: Arc<AtomicI64>) {
-    let _ = stream.set_read_timeout(Some(Duration::from_secs(30)));
-    let mut buf = Vec::with_capacity(4096);
-    let mut tmp = [0u8; 8192];
+    last_ping.store(now_unix(), Ordering::Relaxed);
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(60)));
+    let mut buf = Vec::with_capacity(8192);
+    let mut tmp = vec![0u8; 65536];
 
     // Read headers + optional body
     let header_end;
@@ -231,6 +233,7 @@ fn handle_client(mut stream: TcpStream, shutdown: Arc<AtomicBool>, last_ping: Ar
                     return;
                 }
             }
+            Err(ref e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
             Err(_) => return,
         }
     }
@@ -247,27 +250,46 @@ fn handle_client(mut stream: TcpStream, shutdown: Arc<AtomicBool>, last_ping: Ar
 
     let mut content_len: usize = 0;
     let mut range_hdr: Option<String> = None;
+    let mut expect_continue = false;
     for line in lines {
         if let Some((k, v)) = line.split_once(':') {
             if k.trim().eq_ignore_ascii_case("content-length") {
                 content_len = v.trim().parse().unwrap_or(0);
             } else if k.trim().eq_ignore_ascii_case("range") {
                 range_hdr = Some(v.trim().to_string());
+            } else if k.trim().eq_ignore_ascii_case("expect")
+                && v.trim().eq_ignore_ascii_case("100-continue")
+            {
+                expect_continue = true;
             }
         }
     }
 
     let max_body = if path == "/api/import/apkg" {
-        let _ = stream.set_read_timeout(Some(Duration::from_secs(90)));
+        let _ = stream.set_read_timeout(Some(Duration::from_secs(120)));
         160_000_000usize
     } else {
         80_000_000usize
     };
 
-    while buf.len() < header_end + content_len && buf.len() < max_body {
+    if expect_continue && content_len <= max_body {
+        let _ = stream.write_all(b"HTTP/1.1 100 Continue\r\n\r\n");
+        let _ = stream.flush();
+    }
+
+    let target_len = (header_end + content_len).min(max_body);
+    if target_len > buf.len() {
+        buf.reserve(target_len - buf.len());
+    }
+    while buf.len() < target_len {
         match stream.read(&mut tmp) {
-            Ok(0) | Err(_) => break,
-            Ok(n) => buf.extend_from_slice(&tmp[..n]),
+            Ok(0) => break,
+            Ok(n) => {
+                buf.extend_from_slice(&tmp[..n]);
+                last_ping.store(now_unix(), Ordering::Relaxed);
+            }
+            Err(ref e) if e.kind() == std::io::ErrorKind::Interrupted => continue,
+            Err(_) => break,
         }
     }
     let body_bytes = &buf[header_end..(header_end + content_len).min(buf.len())];

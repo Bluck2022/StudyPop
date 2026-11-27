@@ -1132,6 +1132,12 @@ pub fn import_apkg_bytes(
         }
         imported_decks_set.insert(deck_clean.clone());
 
+        let window_hint = if kind == "image_card" || !front_image.is_empty() || !video_file.is_empty() {
+            "wide".to_string()
+        } else {
+            String::new()
+        };
+
         let card = VocabCard {
             id: format!("apkg-{}-{}", now, seq),
             kind,
@@ -1149,6 +1155,7 @@ pub fn import_apkg_bytes(
             cloze_index,
             audio_file,
             video_file,
+            window_hint,
             ..Default::default()
         };
         seq += 1;

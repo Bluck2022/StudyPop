@@ -87,8 +87,8 @@
     border-bottom: 1px solid var(--card-border);
   }
   .topbar-inner {
-    max-width: 1160px; height: 100%; margin: 0 auto; padding: 0 24px;
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    max-width: 100%; height: 100%; margin: 0 auto; padding: 0 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
   }
   .brand-group { display: flex; align-items: center; gap: 20px; }
   .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
@@ -156,68 +156,182 @@
     background: var(--surface-high); color: var(--muted); font-family: "JetBrains Mono", Consolas, monospace;
   }
 
-  /* Main Container */
-  .container { max-width: 1160px; margin: 0 auto; padding: 24px 24px 48px; display: flex; flex-direction: column; gap: 22px; }
+  /* Dual-Pane App Shell: Left Deck Tree Sidebar + Right Main Workspace */
+  .app-shell { display: flex; min-height: calc(100vh - 62px); }
+  .deck-sidebar {
+    width: 248px; flex-shrink: 0; position: sticky; top: 62px; height: calc(100vh - 62px);
+    background: var(--card); border-right: 1px solid var(--card-border);
+    display: flex; flex-direction: column; overflow: hidden;
+    transition: width 0.18s ease, opacity 0.16s ease;
+  }
+  body.sidebar-collapsed .deck-sidebar {
+    width: 0; border-right: 0; opacity: 0; pointer-events: none;
+  }
+  .sb-head {
+    padding: 12px 12px 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    border-bottom: 1px solid var(--surface-low); flex-shrink: 0;
+  }
+  .sb-title { font-size: 13px; font-weight: 700; color: var(--text); letter-spacing: 0.01em; }
+  .sb-head-btn {
+    border: 1px solid var(--card-border); background: var(--surface-low); color: var(--text-sec);
+    padding: 3px 9px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer;
+    transition: all 0.12s;
+  }
+  .sb-head-btn:hover { border-color: var(--primary-bright); color: var(--primary); }
+  .sb-search-wrap { padding: 8px 10px 6px; flex-shrink: 0; }
+  .sb-search-in {
+    width: 100%; height: 32px; padding: 0 10px; border-radius: 8px;
+    border: 1px solid var(--card-border); background: var(--surface-low); color: var(--text);
+    font-size: 12.5px; outline: none; transition: border-color 0.14s;
+  }
+  .sb-search-in:focus { border-color: var(--primary-bright); background: var(--surface); }
+  .sb-tree {
+    flex: 1; overflow-y: auto; padding: 4px 8px 12px; display: flex; flex-direction: column; gap: 2px;
+  }
+  .sb-tree::-webkit-scrollbar { width: 5px; }
+  .sb-tree::-webkit-scrollbar-thumb { background: var(--surface-high); border-radius: 99px; }
+  .sb-tree::-webkit-scrollbar-track { background: transparent; }
+  .sb-node {
+    position: relative; display: flex; align-items: center; gap: 5px;
+    height: 34px; padding: 0 8px; border-radius: 8px; cursor: pointer; flex-shrink: 0;
+    color: var(--text-sec); font-size: 13px; font-weight: 500; user-select: none;
+    transition: background 0.12s, color 0.12s;
+  }
+  .sb-node:hover { background: var(--surface-low); color: var(--text); }
+  .sb-node.active {
+    background: var(--primary-tint); color: var(--primary-bright); font-weight: 600;
+    box-shadow: inset 3px 0 0 var(--primary-bright);
+  }
+  body:not(.dark) .sb-node.active { color: var(--primary); }
+  .sb-chev {
+    width: 16px; height: 20px; border: 0; background: transparent; color: var(--muted);
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    cursor: pointer; border-radius: 4px; font-size: 10px; padding: 0;
+  }
+  .sb-chev:hover { background: var(--surface-high); color: var(--text); }
+  .sb-chev.is-leaf { visibility: hidden; pointer-events: none; }
+  .sb-ico { width: 14px; height: 14px; flex-shrink: 0; opacity: 0.72; }
+  .sb-node.active .sb-ico { opacity: 1; color: var(--primary-bright); }
+  .sb-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sb-counts { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .sb-due {
+    font-size: 10.5px; padding: 1px 6px; border-radius: 999px; font-weight: 700;
+    background: var(--primary-fixed); color: var(--on-primary-var);
+    font-family: "JetBrains Mono", Consolas, monospace;
+  }
+  .sb-tot {
+    font-size: 11px; color: var(--muted); font-family: "JetBrains Mono", Consolas, monospace;
+    min-width: 16px; text-align: right;
+  }
+  .sb-ops {
+    display: none; align-items: center; gap: 2px; flex-shrink: 0;
+  }
+  .sb-node:hover .sb-ops { display: inline-flex; }
+  .sb-node:hover .sb-counts { display: none; }
+  .sb-op-btn {
+    width: 22px; height: 22px; border: 0; border-radius: 5px; background: transparent;
+    color: var(--muted); cursor: pointer; font-size: 12px; display: inline-flex;
+    align-items: center; justify-content: center; padding: 0; transition: all 0.12s;
+  }
+  .sb-op-btn:hover { background: var(--surface-high); color: var(--text); }
+  .sb-op-btn.bell-on { color: var(--primary-bright); }
+  .sb-op-btn.danger:hover { background: rgba(239,68,68,0.16); color: #ef4444; }
+  .sb-sep { height: 1px; background: var(--surface-low); margin: 5px 4px; flex-shrink: 0; }
+  .sb-foot {
+    padding: 9px 10px; border-top: 1px solid var(--surface-low); flex-shrink: 0;
+  }
+  .sb-foot .btn { width: 100%; justify-content: center; padding: 6px 10px; font-size: 12.5px; }
 
-  /* Stitch Top Overview Strip: Left 2x2 KPI + Right 12-Week Heatmap */
-  .overview-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 18px; align-items: stretch; }
-  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  /* Right Main Container (Unified Alignment Grid) */
+  .container {
+    flex: 1; min-width: 0; max-width: 980px; margin: 0 auto;
+    padding: 14px 24px 36px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .ws-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 0 2px;
+  }
+  .ws-crumb {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    font-size: 13px; color: var(--muted); font-weight: 500;
+  }
+  .ws-crumb-btn {
+    border: 0; background: transparent; color: var(--text-sec); cursor: pointer;
+    font-size: 13px; font-weight: 600; padding: 2px 6px; border-radius: 6px;
+  }
+  .ws-crumb-btn:hover { background: var(--surface-container); color: var(--primary); }
+  .ws-crumb-cur { color: var(--text); font-weight: 700; padding: 2px 4px; }
+  .overview-grid.collapsed { display: none; }
+  @media (max-width: 820px) {
+    .deck-sidebar { position: fixed; left: 0; top: 62px; z-index: 45; box-shadow: var(--shadow-md); }
+  }
+
+  /* Compact Overview Strip: Left 2x2 KPI + Right 12-Week Micro-Heatmap */
+  .overview-grid { display: grid; grid-template-columns: minmax(360px, 46%) 1fr; gap: 14px; align-items: stretch; }
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .kpi-card {
-    background: var(--card); border: 1px solid var(--card-border); border-radius: 14px;
-    padding: 15px 16px; display: flex; flex-direction: column; justify-content: space-between;
-    box-shadow: var(--shadow-sm); transition: border-color 0.15s;
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 12px;
+    padding: 11px 14px; display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: var(--shadow-sm); transition: border-color 0.15s; min-width: 0;
   }
   .kpi-card:hover { border-color: var(--card-border-hover); }
-  .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; display: flex; align-items: center; gap: 5px; }
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+  .kpi-label {
+    font-size: 12px; color: var(--muted); font-weight: 500; display: inline-flex;
+    align-items: center; gap: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
   .kpi-badge {
-    font-size: 11px; padding: 2px 7px; border-radius: 999px; font-weight: 600;
+    font-size: 10.5px; padding: 2px 7px; border-radius: 999px; font-weight: 600;
     background: var(--primary-fixed); color: var(--on-primary-var);
+    white-space: nowrap; flex-shrink: 0;
   }
   .kpi-badge.sec { background: var(--sec-container); color: var(--on-sec-container); }
   .kpi-badge.plain { background: transparent; color: var(--muted); font-weight: 500; padding: 0; }
-  .kpi-bottom { margin-top: 10px; display: flex; align-items: baseline; justify-content: space-between; }
-  .kpi-val { font-size: 30px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; }
-  .kpi-sub { font-size: 11px; color: var(--muted); }
+  .kpi-bottom { margin-top: 7px; display: flex; align-items: baseline; justify-content: space-between; gap: 6px; min-width: 0; }
+  .kpi-val { font-size: 24px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.05; }
+  .kpi-val.accent { color: var(--primary-bright); }
+  body:not(.dark) .kpi-val.accent { color: var(--primary); }
+  .kpi-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .heatmap-card {
-    background: var(--card); border: 1px solid var(--card-border); border-radius: 14px;
-    padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between;
-    box-shadow: var(--shadow-sm);
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 12px;
+    padding: 11px 16px; display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: var(--shadow-sm); min-width: 0;
   }
-  .hm-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-  .hm-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .hm-title { font-size: 15px; font-weight: 600; }
+  .hm-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .hm-title-row { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: nowrap; }
+  .hm-title { font-size: 13px; font-weight: 600; white-space: nowrap; }
   .streak-pill {
-    display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px;
-    background: var(--surface-container); color: var(--text-sec); font-size: 11px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px;
+    background: var(--surface-container); color: var(--text-sec); font-size: 10.5px; font-weight: 500;
+    white-space: nowrap;
   }
-  .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary-bright); display: inline-block; }
-  .hm-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
-  .hm-legend { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
-  .hm-leg-box { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--primary-bright); display: inline-block; }
+  .hm-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hm-legend { display: flex; align-items: center; gap: 3px; font-size: 10.5px; color: var(--muted); flex-shrink: 0; }
+  .hm-leg-box { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
   .hm-matrix {
-    display: grid; grid-template-columns: repeat(12, 1fr); gap: 7px; margin: 12px 0 8px;
+    display: grid; grid-template-columns: repeat(12, 1fr); gap: 5px; margin: 8px 0 6px;
   }
-  .hm-col { display: flex; flex-direction: column; gap: 5px; align-items: center; }
-  .hm-cell { width: 15px; height: 15px; border-radius: 4px; background: var(--hm-0); transition: transform 0.12s; }
-  .hm-cell:hover { transform: scale(1.2); }
+  .hm-col { display: flex; flex-direction: column; gap: 3px; align-items: center; }
+  .hm-cell { width: 10px; height: 10px; border-radius: 2.5px; background: var(--hm-0); transition: transform 0.12s; }
+  .hm-cell:hover { transform: scale(1.25); }
   .hm-cell.l1 { background: var(--hm-1); }
   .hm-cell.l2 { background: var(--hm-2); }
   .hm-cell.l3 { background: var(--hm-3); }
   .hm-cell.l4 { background: var(--hm-4); }
-  .hm-cell.today { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .hm-cell.today { outline: 1.5px solid var(--primary-bright); outline-offset: 1px; }
   .hm-foot {
-    display: flex; justify-content: space-between; padding-top: 8px;
-    border-top: 1px solid var(--surface-container); font-size: 11px; color: var(--muted);
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 6px;
+    border-top: 1px solid var(--surface-container); font-size: 10.5px; color: var(--muted);
   }
 
   /* Views */
   .view { display: none; }
   .view.active { display: block; }
 
-  /* Centered Flashcard Stage (Stitch Screen 1, max-w 680px) */
-  .stage-wrap { max-width: 700px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  /* Full-Width Aligned Flashcard Stage */
+  .stage-wrap { width: 100%; max-width: 100%; margin: 0; display: flex; flex-direction: column; gap: 11px; }
   .stage-bar {
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
   }
@@ -241,8 +355,8 @@
   }
 
   .flashcard {
-    background: var(--card); border: 1px solid var(--card-border); border-radius: 18px;
-    padding: 28px 32px; min-height: 350px; box-shadow: var(--shadow-md);
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 16px;
+    padding: 22px 28px; min-height: 290px; box-shadow: var(--shadow-md);
     display: flex; flex-direction: column; justify-content: space-between;
     cursor: pointer; transition: border-color 0.2s, transform 0.15s;
   }
@@ -556,10 +670,13 @@
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand-group">
+        <button class="btn btn-icon" id="btn-sidebar-toggle" onclick="toggleSidebar()" title="Toggle Deck Sidebar ([)" style="padding:6px 8px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+        </button>
         <div class="brand">
           <div class="logo">S</div>
           <span>StudyPop</span>
-          <span class="ver-pill mono">v3.1</span>
+          <span class="ver-pill mono">v3.2</span>
         </div>
         <nav class="nav-pill">
           <button id="tab-review" class="active" onclick="switchTab('review')">
@@ -573,21 +690,21 @@
       <div class="actions">
         <button class="btn btn-primary" onclick="openModal()" data-i18n="addCard">+ 添加词条</button>
         <div class="menu-wrap">
-          <button class="btn" onclick="toggleTopMenu('import-menu', event)" data-i18n="importMenu">📥 导入 ▾</button>
+          <button class="btn" onclick="toggleTopMenu('import-menu', event)" data-i18n="importMenu">导入 ▾</button>
           <div id="import-menu" class="pop-menu">
-            <button onclick="openImportModal('apkg')"><span data-i18n="impOptApkg">📦 Anki 卡包</span><span class="ext-tag">.apkg</span></button>
-            <button onclick="openImportModal('csv')"><span data-i18n="impOptCsv">📄 CSV / TSV 表格</span><span class="ext-tag">.csv</span></button>
-            <button onclick="openImportModal('md')"><span data-i18n="impOptMd">📝 Markdown 笔记</span><span class="ext-tag">.md</span></button>
+            <button onclick="openImportModal('apkg')"><span data-i18n="impOptApkg">Anki 卡包</span><span class="ext-tag">.apkg</span></button>
+            <button onclick="openImportModal('csv')"><span data-i18n="impOptCsv">CSV / TSV 表格</span><span class="ext-tag">.csv</span></button>
+            <button onclick="openImportModal('md')"><span data-i18n="impOptMd">Markdown 笔记</span><span class="ext-tag">.md</span></button>
           </div>
         </div>
         <div class="menu-wrap">
-          <button class="btn" onclick="toggleTopMenu('export-menu', event)" data-i18n="exportMenu">📤 导出 ▾</button>
+          <button class="btn" onclick="toggleTopMenu('export-menu', event)" data-i18n="exportMenu">导出 ▾</button>
           <div id="export-menu" class="pop-menu">
-            <button onclick="closeTopMenus(); exportFile('obsidian')"><span data-i18n="expOptMd">📝 Markdown 笔记</span><span class="ext-tag">.md</span></button>
-            <button onclick="closeTopMenus(); exportFile('csv')"><span data-i18n="expOptCsv">📄 CSV 词库表格</span><span class="ext-tag">.csv</span></button>
+            <button onclick="closeTopMenus(); exportFile('obsidian')"><span data-i18n="expOptMd">Markdown 笔记</span><span class="ext-tag">.md</span></button>
+            <button onclick="closeTopMenus(); exportFile('csv')"><span data-i18n="expOptCsv">CSV 词库表格</span><span class="ext-tag">.csv</span></button>
           </div>
         </div>
-        <button class="btn" onclick="openVoiceModal()" title="Voices" data-i18n="voiceSettings">🎙 发音</button>
+        <button class="btn" onclick="openVoiceModal()" data-i18n="voiceSettings">发音</button>
         <div class="divider-v"></div>
         <select id="sel-ui-lang" onchange="changeUiLang(this.value)" style="height:34px;padding:0 8px;border-radius:9px;border:1px solid var(--card-border);background:var(--surface-low);color:var(--text-sec);font-size:12px;font-weight:600;cursor:pointer;outline:none;">
           <option value="auto">🌐 Auto (OS)</option>
@@ -605,87 +722,98 @@
     </div>
   </header>
 
-  <main class="container">
-    <!-- Top Section: 2x2 KPI Cards + 12-Week Emerald Heatmap (Stitch Screen 1) -->
-    <section class="overview-grid">
-      <div class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-top">
-            <span class="kpi-label" data-i18n="kpiDue">🕒 今日待复习</span>
-            <span id="st-due-pill" class="kpi-badge mono">就绪</span>
-          </div>
-          <div class="kpi-bottom">
-            <span id="st-due" class="kpi-val">0</span>
-            <span id="st-today-sub" class="kpi-sub">今日已学 0 次</span>
-          </div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-top">
-            <span class="kpi-label" data-i18n="kpiWords">📖 单词本</span>
-            <span class="kpi-badge plain mono" data-i18n="kpiCap">总容量</span>
-          </div>
-          <div class="kpi-bottom">
-            <span id="st-words" class="kpi-val">0</span>
-            <span class="kpi-sub" data-i18n="kpiWordsSub">收录核心词汇</span>
-          </div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-top">
-            <span class="kpi-label" data-i18n="kpiSents">❝ 句子本</span>
-            <span class="kpi-badge plain mono" data-i18n="kpiCtx">语境库</span>
-          </div>
-          <div class="kpi-bottom">
-            <span id="st-sents" class="kpi-val">0</span>
-            <span class="kpi-sub" data-i18n="kpiSentsSub">语境沉浸例句</span>
-          </div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-top">
-            <span class="kpi-label" data-i18n="kpiMastered">✓ 已掌握</span>
-            <span id="st-rate" class="kpi-badge sec mono">0%</span>
-          </div>
-          <div class="kpi-bottom">
-            <span id="st-mastered" class="kpi-val">0</span>
-            <span class="kpi-sub" data-i18n="kpiMasteredSub">稳固记忆 (≥21天)</span>
-          </div>
-        </div>
+  <div class="app-shell">
+    <!-- Left Collapsible Nested Deck Tree Sidebar -->
+    <aside class="deck-sidebar" id="deck-sidebar">
+      <div class="sb-head">
+        <span class="sb-title" data-i18n="sbDecksTitle">卡片组</span>
+        <button class="sb-head-btn" onclick="quickCreateRootDeck()" data-i18n="btnNew">+ 新建</button>
+      </div>
+      <div class="sb-search-wrap">
+        <input id="sb-deck-search" class="sb-search-in" data-i18n-ph="sbSearchPh" placeholder="搜索卡片组…" oninput="renderDeckBar()" />
+      </div>
+      <div class="sb-tree" id="deck-sidebar-tree"></div>
+      <div class="sb-foot">
+        <button class="btn" onclick="openDeckModal()" data-i18n="manageDecks">管理卡片组</button>
+      </div>
+    </aside>
+
+    <main class="container">
+      <!-- Workspace Breadcrumb & Overview Collapse Bar -->
+      <div class="ws-bar">
+        <div class="ws-crumb" id="ws-crumb"></div>
+        <button class="btn" id="btn-overview-toggle" onclick="toggleOverview()" style="padding:4px 10px;font-size:12px;" data-i18n="hideStats">收起统计 ▴</button>
       </div>
 
-      <div class="heatmap-card">
-        <div class="hm-head">
-          <div>
+      <!-- Compact Overview Strip: 2x2 KPI + 12-Week Micro-Heatmap -->
+      <section class="overview-grid" id="overview-grid">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label" data-i18n="kpiDue">今日待复习</span>
+              <span id="st-due-pill" class="kpi-badge mono">就绪</span>
+            </div>
+            <div class="kpi-bottom">
+              <span id="st-due" class="kpi-val accent">0</span>
+              <span id="st-today-sub" class="kpi-sub">今日已学 0 次</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label" data-i18n="kpiWords">单词本</span>
+              <span class="kpi-badge plain mono" data-i18n="kpiCap">总容量</span>
+            </div>
+            <div class="kpi-bottom">
+              <span id="st-words" class="kpi-val">0</span>
+              <span class="kpi-sub" data-i18n="kpiWordsSub">核心词汇</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label" data-i18n="kpiSents">句子本</span>
+              <span class="kpi-badge plain mono" data-i18n="kpiCtx">语境库</span>
+            </div>
+            <div class="kpi-bottom">
+              <span id="st-sents" class="kpi-val">0</span>
+              <span class="kpi-sub" data-i18n="kpiSentsSub">语境例句</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label" data-i18n="kpiMastered">已掌握</span>
+              <span id="st-rate" class="kpi-badge sec mono">0%</span>
+            </div>
+            <div class="kpi-bottom">
+              <span id="st-mastered" class="kpi-val">0</span>
+              <span class="kpi-sub" data-i18n="kpiMasteredSub">稳固 ≥21天</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="heatmap-card">
+          <div class="hm-head">
             <div class="hm-title-row">
               <span class="hm-title" data-i18n="hmTitle">12周记忆与复习热力</span>
               <span class="streak-pill mono"><span class="pulse-dot"></span><span id="st-streak">连续打卡 0 天</span></span>
             </div>
-            <div id="st-week-summary" class="hm-sub">本周已复习 0 次 · 100% 本地独立存储</div>
+            <div class="hm-legend">
+              <span data-i18n="hmLess">少</span>
+              <span class="hm-leg-box" style="background:var(--hm-0)"></span>
+              <span class="hm-leg-box" style="background:var(--hm-1)"></span>
+              <span class="hm-leg-box" style="background:var(--hm-2)"></span>
+              <span class="hm-leg-box" style="background:var(--hm-3)"></span>
+              <span class="hm-leg-box" style="background:var(--hm-4)"></span>
+              <span data-i18n="hmMore">多</span>
+            </div>
           </div>
-          <div class="hm-legend">
-            <span data-i18n="hmLess">少</span>
-            <span class="hm-leg-box" style="background:var(--hm-0)"></span>
-            <span class="hm-leg-box" style="background:var(--hm-1)"></span>
-            <span class="hm-leg-box" style="background:var(--hm-2)"></span>
-            <span class="hm-leg-box" style="background:var(--hm-3)"></span>
-            <span class="hm-leg-box" style="background:var(--hm-4)"></span>
-            <span data-i18n="hmMore">多</span>
+          <div id="heatmap" class="hm-matrix"></div>
+          <div class="hm-foot mono">
+            <span data-i18n="hm12w">12 周前</span>
+            <span id="st-week-summary" class="hm-sub">近 7 天累计复习 0 次</span>
+            <span style="color:var(--primary-bright);font-weight:600;" data-i18n="hmNow">本周 (进行中)</span>
           </div>
         </div>
-        <div id="heatmap" class="hm-matrix"></div>
-        <div class="hm-foot mono">
-          <span data-i18n="hm12w">12 周前</span>
-          <span data-i18n="hm6w">6 周前</span>
-          <span style="color:var(--primary);font-weight:600;" data-i18n="hmNow">本周 (进行中)</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Nested Deck Switcher Bar (Anki-style parent::child) -->
-    <section class="deck-bar">
-      <div class="deck-chips" id="deck-bar-chips"></div>
-      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
-        <button class="btn" onclick="openDeckModal()" style="padding:6px 12px;font-size:12.5px;" data-i18n="manageDecks">📂 管理卡片组</button>
-      </div>
-    </section>
+      </section>
 
     <!-- View 1: Flashcard Review -->
     <section id="view-review" class="view active">
@@ -748,6 +876,7 @@
       <span id="foot-summary">0 Cards · 100% Local</span>
     </footer>
   </main>
+  </div>
 
   <!-- Multi-Type Rich Card Add / Edit Modal (v3.0) -->
   <div id="modal-bg" class="modal-bg" onclick="if(event.target===this) closeModal()">
@@ -1080,67 +1209,67 @@ let currentTab = 'review';
 const HS_I18N = {
   zh: {
     pageTitle: 'StudyPop 单词本', addCard: '+ 添加词条', tabReview: '闪卡复习', tabRecall: '拼写与完形回忆', tabLibrary: '单词与句子本',
-    kpiDue: '🕒 今日待复习', kpiWords: '📖 单词本', kpiCap: '总容量', kpiWordsSub: '收录核心词汇',
-    kpiSents: '❝ 句子本', kpiCtx: '语境库', kpiSentsSub: '语境沉浸例句', kpiMastered: '✓ 已掌握', kpiMasteredSub: '稳固记忆 (≥21天)',
-    hmTitle: '12周记忆与复习热力', manageDecks: '📂 管理卡片组', allDecks: '全部卡片组',
+    kpiDue: '今日待复习', kpiWords: '单词本', kpiCap: '总容量', kpiWordsSub: '核心词汇',
+    kpiSents: '句子本', kpiCtx: '语境库', kpiSentsSub: '语境例句', kpiMastered: '已掌握', kpiMasteredSub: '稳固 ≥21天',
+    hmTitle: '12周记忆与复习热力', manageDecks: '管理卡片组', allDecks: '全部卡片组',
     fDue: '全部待复习', fWord: '仅单词', fSent: '仅句子', fAll: '提前练习全部', autoSpeak: '自动朗读',
-    kbdHint: '按空格翻转 · 1-4 评级 · R 朗读', r1: '重来', r2: '困难', r3: '良好', r4: '简单', speak: '🔊 朗读', voiceSettings: '🎙 发音'
+    kbdHint: '按空格翻转 · 1-4 评级 · R 朗读', r1: '重来', r2: '困难', r3: '良好', r4: '简单', speak: '🔊 朗读', voiceSettings: '发音'
   },
   en: {
     pageTitle: 'StudyPop Vocabulary', addCard: '+ Add Card', tabReview: 'Flashcards', tabRecall: 'Spelling & Cloze', tabLibrary: 'Library',
-    kpiDue: '🕒 Due Today', kpiWords: '📖 Words', kpiCap: 'Total', kpiWordsSub: 'Core vocabulary',
-    kpiSents: '❝ Sentences', kpiCtx: 'Context', kpiSentsSub: 'Example sentences', kpiMastered: '✓ Mastered', kpiMasteredSub: 'Long-term (≥21d)',
-    hmTitle: '12-Week Review Heatmap', manageDecks: '📂 Manage Decks', allDecks: 'All Decks',
+    kpiDue: 'Due Today', kpiWords: 'Words', kpiCap: 'Total', kpiWordsSub: 'Core vocab',
+    kpiSents: 'Sentences', kpiCtx: 'Context', kpiSentsSub: 'Examples', kpiMastered: 'Mastered', kpiMasteredSub: 'Long-term ≥21d',
+    hmTitle: '12-Week Review Heatmap', manageDecks: 'Manage Decks', allDecks: 'All Decks',
     fDue: 'All Due', fWord: 'Words', fSent: 'Sentences', fAll: 'Practice All', autoSpeak: 'Auto Speak',
-    kbdHint: 'Space flip · 1-4 rate · R speak', r1: 'Again', r2: 'Hard', r3: 'Good', r4: 'Easy', speak: '🔊 Speak', voiceSettings: '🎙 Voices'
+    kbdHint: 'Space flip · 1-4 rate · R speak', r1: 'Again', r2: 'Hard', r3: 'Good', r4: 'Easy', speak: '🔊 Speak', voiceSettings: 'Voices'
   },
   fi: {
     pageTitle: 'StudyPop Sanasto', addCard: '+ Lisää kortti', tabReview: 'Kertaus', tabRecall: 'Kirjoitus & Aukko', tabLibrary: 'Sanakirja',
     kpiDue: '🕒 Tänään', kpiWords: '📖 Sanat', kpiCap: 'Yht.', kpiWordsSub: 'Keskeiset sanat',
     kpiSents: '❝ Lauseet', kpiCtx: 'Konteksti', kpiSentsSub: 'Esimerkkilauseet', kpiMastered: '✓ Hallittu', kpiMasteredSub: 'Pitkä muisti (≥21pv)',
-    hmTitle: '12 viikon aktiivisuus', manageDecks: '📂 Hallitse pakkoja', allDecks: 'Kaikki pakat',
+    hmTitle: '12 viikon aktiivisuus', manageDecks: 'Hallitse pakkoja', allDecks: 'Kaikki pakat',
     fDue: 'Erääntyneet', fWord: 'Vain sanat', fSent: 'Vain lauseet', fAll: 'Harjoittele kaikki', autoSpeak: 'Automaattinen puhe',
-    kbdHint: 'Välilyönti käännä · 1-4 arvioi · R puhu', r1: 'Uudelleen', r2: 'Vaikea', r3: 'Hyvä', r4: 'Helppo', speak: '🔊 Puhu', voiceSettings: '🎙 Äänet'
+    kbdHint: 'Välilyönti käännä · 1-4 arvioi · R puhu', r1: 'Uudelleen', r2: 'Vaikea', r3: 'Hyvä', r4: 'Helppo', speak: '🔊 Puhu', voiceSettings: 'Äänet'
   },
   sv: {
     pageTitle: 'StudyPop Ordlista', addCard: '+ Lägg till', tabReview: 'Flashcards', tabRecall: 'Stavning & Lucktext', tabLibrary: 'Bibliotek',
     kpiDue: '🕒 Att repetera', kpiWords: '📖 Ord', kpiCap: 'Totalt', kpiWordsSub: 'Viktiga ord',
     kpiSents: '❝ Meningar', kpiCtx: 'Kontext', kpiSentsSub: 'Exempelmeningar', kpiMastered: '✓ Bemästrad', kpiMasteredSub: 'Långtidsminne (≥21d)',
-    hmTitle: '12 veckors aktivitet', manageDecks: '📂 Hantera lekar', allDecks: 'Alla kortlekar',
+    hmTitle: '12 veckors aktivitet', manageDecks: 'Hantera lekar', allDecks: 'Alla kortlekar',
     fDue: 'Att öva', fWord: 'Endast ord', fSent: 'Endast meningar', fAll: 'Öva alla', autoSpeak: 'Läs upp',
-    kbdHint: 'Mellanslag vänd · 1-4 betyg · R läs', r1: 'Igen', r2: 'Svår', r3: 'Bra', r4: 'Lätt', speak: '🔊 Läs', voiceSettings: '🎙 Röster'
+    kbdHint: 'Mellanslag vänd · 1-4 betyg · R läs', r1: 'Igen', r2: 'Svår', r3: 'Bra', r4: 'Lätt', speak: '🔊 Läs', voiceSettings: 'Röster'
   },
   de: {
     pageTitle: 'StudyPop Vokabeln', addCard: '+ Neue Karte', tabReview: 'Lernkarten', tabRecall: 'Schreiben & Lücke', tabLibrary: 'Bibliothek',
     kpiDue: '🕒 Heute fällig', kpiWords: '📖 Wörter', kpiCap: 'Gesamt', kpiWordsSub: 'Kernwortschatz',
     kpiSents: '❝ Sätze', kpiCtx: 'Kontext', kpiSentsSub: 'Beispielsätze', kpiMastered: '✓ Gemeistert', kpiMasteredSub: 'Langzeit (≥21T)',
-    hmTitle: '12-Wochen-Verlauf', manageDecks: '📂 Stapel verwalten', allDecks: 'Alle Stapel',
+    hmTitle: '12-Wochen-Verlauf', manageDecks: 'Stapel verwalten', allDecks: 'Alle Stapel',
     fDue: 'Alle fällig', fWord: 'Nur Wörter', fSent: 'Nur Sätze', fAll: 'Alle üben', autoSpeak: 'Vorlesen',
-    kbdHint: 'Leertaste drehen · 1-4 bewerten · R sprechen', r1: 'Nochmal', r2: 'Schwer', r3: 'Gut', r4: 'Einfach', speak: '🔊 Vorlesen', voiceSettings: '🎙 Stimmen'
+    kbdHint: 'Leertaste drehen · 1-4 bewerten · R sprechen', r1: 'Nochmal', r2: 'Schwer', r3: 'Gut', r4: 'Einfach', speak: '🔊 Vorlesen', voiceSettings: 'Stimmen'
   },
   fr: {
     pageTitle: 'StudyPop Vocabulaire', addCard: '+ Ajouter', tabReview: 'Cartes', tabRecall: 'Dictée & Texte à trous', tabLibrary: 'Bibliothèque',
     kpiDue: '🕒 À revoir', kpiWords: '📖 Mots', kpiCap: 'Total', kpiWordsSub: 'Vocabulaire clé',
     kpiSents: '❝ Phrases', kpiCtx: 'Contexte', kpiSentsSub: 'Phrases d’exemple', kpiMastered: '✓ Maîtrisé', kpiMasteredSub: 'Long terme (≥21j)',
-    hmTitle: 'Activité sur 12 semaines', manageDecks: '📂 Gérer paquets', allDecks: 'Tous les paquets',
+    hmTitle: 'Activité sur 12 semaines', manageDecks: 'Gérer paquets', allDecks: 'Tous les paquets',
     fDue: 'À revoir', fWord: 'Mots', fSent: 'Phrases', fAll: 'Tout pratiquer', autoSpeak: 'Lecture auto',
-    kbdHint: 'Espace retourner · 1-4 noter · R lire', r1: 'Revoir', r2: 'Difficile', r3: 'Bien', r4: 'Facile', speak: '🔊 Lire', voiceSettings: '🎙 Voix'
+    kbdHint: 'Espace retourner · 1-4 noter · R lire', r1: 'Revoir', r2: 'Difficile', r3: 'Bien', r4: 'Facile', speak: '🔊 Lire', voiceSettings: 'Voix'
   },
   es: {
     pageTitle: 'StudyPop Vocabulario', addCard: '+ Añadir', tabReview: 'Tarjetas', tabRecall: 'Ortografía y Huecos', tabLibrary: 'Biblioteca',
     kpiDue: '🕒 Pendientes', kpiWords: '📖 Palabras', kpiCap: 'Total', kpiWordsSub: 'Vocabulario clave',
     kpiSents: '❝ Frases', kpiCtx: 'Contexto', kpiSentsSub: 'Frases de ejemplo', kpiMastered: '✓ Dominado', kpiMasteredSub: 'Largo plazo (≥21d)',
-    hmTitle: 'Mapa de 12 semanas', manageDecks: '📂 Gestionar mazos', allDecks: 'Todos los mazos',
+    hmTitle: 'Mapa de 12 semanas', manageDecks: 'Gestionar mazos', allDecks: 'Todos los mazos',
     fDue: 'Pendientes', fWord: 'Palabras', fSent: 'Frases', fAll: 'Practicar todo', autoSpeak: 'Leer auto',
-    kbdHint: 'Espacio girar · 1-4 puntuar · R leer', r1: 'Otra vez', r2: 'Difícil', r3: 'Bien', r4: 'Fácil', speak: '🔊 Leer', voiceSettings: '🎙 Voces'
+    kbdHint: 'Espacio girar · 1-4 puntuar · R leer', r1: 'Otra vez', r2: 'Difícil', r3: 'Bien', r4: 'Fácil', speak: '🔊 Leer', voiceSettings: 'Voces'
   },
   ja: {
     pageTitle: 'StudyPop 単語帳', addCard: '+ 追加', tabReview: 'フラッシュカード', tabRecall: 'スペル・穴埋め', tabLibrary: '単語・例文一覧',
     kpiDue: '🕒 今日の復習', kpiWords: '📖 単語', kpiCap: '総数', kpiWordsSub: '収録単語',
     kpiSents: '❝ 例文', kpiCtx: '文脈', kpiSentsSub: '収録例文', kpiMastered: '✓ 習得済み', kpiMasteredSub: '定着 (≥21日)',
-    hmTitle: '12週間の学習ヒートマップ', manageDecks: '📂 デッキ管理', allDecks: 'すべてのデッキ',
+    hmTitle: '12週間の学習ヒートマップ', manageDecks: 'デッキ管理', allDecks: 'すべてのデッキ',
     fDue: '復習待ち', fWord: '単語のみ', fSent: '例文のみ', fAll: 'すべて練習', autoSpeak: '自動音声',
-    kbdHint: 'Space 反転 · 1-4 評価 · R 音声', r1: 'もう一度', r2: '難しい', r3: '普通', r4: '簡単', speak: '🔊 音声', voiceSettings: '🎙 音声設定'
+    kbdHint: 'Space 反転 · 1-4 評価 · R 音声', r1: 'もう一度', r2: '難しい', r3: '普通', r4: '簡単', speak: '🔊 音声', voiceSettings: '音声設定'
   }
 };
 
@@ -1189,9 +1318,11 @@ const HS_EXTRA = {
     lblOptFront: '配图 · 正面（可选）', lblOptBack: '配图 · 背面（可选）',
     optPh: '输入选项内容（支持 $公式$）', matchLeftPh: '左侧条目', matchRightPh: '右侧对应',
     savedOk: '已保存', uploadedOk: '上传成功', delConfirm: '确定要删除这条记录吗？',
-    importMenu: '📥 导入 ▾', exportMenu: '📤 导出 ▾',
-    impOptApkg: '📦 Anki 卡包', impOptCsv: '📄 CSV / TSV 表格', impOptMd: '📝 Markdown 笔记',
-    expOptMd: '📝 Markdown 笔记', expOptCsv: '📄 CSV 词库表格',
+    importMenu: '导入 ▾', exportMenu: '导出 ▾',
+    sbDecksTitle: '卡片组', sbSearchPh: '搜索卡片组…', sbNoMatch: '未找到匹配的卡片组',
+    hideStats: '收起统计 ▴', showStats: '展开统计 ▾', newDeckPrompt: '新建卡片组名称（支持 :: 多级子组，例如 英语::Unit 1）：',
+    impOptApkg: 'Anki 卡包', impOptCsv: 'CSV / TSV 表格', impOptMd: 'Markdown 笔记',
+    expOptMd: 'Markdown 笔记', expOptCsv: 'CSV 词库表格',
     expToastMd: '正在导出 Markdown 笔记', expToastCsv: '正在导出 CSV 词库表格',
     impModalTitle: '📥 导入词卡组',
     apkgDesc: '支持标准 Anki 2.0 / 2.1 及新版 Anki 23.10+ (.anki21b) 卡包，自动解析多级子卡组、挖空题、图片、音视频与数学公式，完全本地离线导入。',
@@ -1250,9 +1381,11 @@ const HS_EXTRA = {
     lblOptFront: 'Front Image (optional)', lblOptBack: 'Back Image (optional)',
     optPh: 'Option text (supports $math$)', matchLeftPh: 'Left item', matchRightPh: 'Right match',
     savedOk: 'Saved', uploadedOk: 'Uploaded', delConfirm: 'Delete this card?',
-    importMenu: '📥 Import ▾', exportMenu: '📤 Export ▾',
-    impOptApkg: '📦 Anki Package', impOptCsv: '📄 CSV / TSV Table', impOptMd: '📝 Markdown Notes',
-    expOptMd: '📝 Markdown Notes', expOptCsv: '📄 CSV Spreadsheet',
+    importMenu: 'Import ▾', exportMenu: 'Export ▾',
+    sbDecksTitle: 'Decks', sbSearchPh: 'Filter decks…', sbNoMatch: 'No matching decks',
+    hideStats: 'Hide Stats ▴', showStats: 'Show Stats ▾', newDeckPrompt: 'New deck name (supports :: nesting, e.g. English::Unit 1):',
+    impOptApkg: 'Anki Package', impOptCsv: 'CSV / TSV Table', impOptMd: 'Markdown Notes',
+    expOptMd: 'Markdown Notes', expOptCsv: 'CSV Spreadsheet',
     expToastMd: 'Exporting Markdown notes…', expToastCsv: 'Exporting CSV backup…',
     impModalTitle: '📥 Import Flashcards',
     apkgDesc: 'Supports classic Anki 2.0 / 2.1 and modern Anki 23.10+ (.anki21b) packages. Automatically imports nested decks, Cloze cards, images, audio/video, and MathJax formulas 100% offline.',
@@ -1274,7 +1407,7 @@ const HS_EXTRA = {
     btnEdit: 'Muokkaa', btnReset: 'Nollaa', btnDel: 'Poista', done: 'Valmis', cancel: 'Peruuta', saveCard: 'Tallenna',
     btnNew: '+ Uusi', bellOn: '🔔 Popup', bellOff: '🔕 Mykistetty', btnSubDeck: '+ Alipakka', btnRename: 'Nimeä',
     mCreateTitle: 'Luo kortti', mEditTitle: 'Muokkaa korttia', voiceTitle: '🎙 Puheäänet', voiceRateLbl: 'Nopeus', voiceReset: 'Palauta oletukset', voicePreview: '▶ Kuuntele',
-    importMenu: '📥 Tuo ▾', exportMenu: '📤 Vie ▾', impOptApkg: '📦 Anki-pakka', impOptCsv: '📄 CSV / TSV', impOptMd: '📝 Markdown', expOptMd: '📝 Markdown', expOptCsv: '📄 CSV', impModalTitle: '📥 Tuo kortteja', apkgStart: 'Tuo', apkgImporting: 'Tuodaan…', apkgDoneTitle: '✅ Tuonti valmis'
+    importMenu: 'Tuo ▾', exportMenu: 'Vie ▾', sbDecksTitle: 'Pakat', sbSearchPh: 'Hae pakkoja…', hideStats: 'Piilota tilastot ▴', showStats: 'Näytä tilastot ▾', impOptApkg: 'Anki-pakka', impOptCsv: 'CSV / TSV', impOptMd: 'Markdown', expOptMd: 'Markdown', expOptCsv: 'CSV', impModalTitle: 'Tuo kortteja', apkgStart: 'Tuo', apkgImporting: 'Tuodaan…', apkgDoneTitle: '✅ Tuonti valmis'
   },
   sv: {
     defDeck: 'Standardlek', fVisual: 'Bilder / Media', hmLess: 'Mindre', hmMore: 'Mer', hm12w: '12v sedan', hm6w: '6v sedan', hmNow: 'Denna vecka',
@@ -1283,7 +1416,7 @@ const HS_EXTRA = {
     btnEdit: 'Redigera', btnReset: 'Nollställ', btnDel: 'Ta bort', done: 'Klar', cancel: 'Avbryt', saveCard: 'Spara',
     btnNew: '+ Ny', bellOn: '🔔 Popup', bellOff: '🔕 Av', btnSubDeck: '+ Underlek', btnRename: 'Byt namn',
     mCreateTitle: 'Skapa kort', mEditTitle: 'Redigera kort', voiceTitle: '🎙 Röster', voiceRateLbl: 'Hastighet', voiceReset: 'Återställ alla', voicePreview: '▶ Testa',
-    importMenu: '📥 Importera ▾', exportMenu: '📤 Exportera ▾', impOptApkg: '📦 Anki-paket', impOptCsv: '📄 CSV / TSV', impOptMd: '📝 Markdown', expOptMd: '📝 Markdown', expOptCsv: '📄 CSV', impModalTitle: '📥 Importera kort', apkgStart: 'Importera', apkgImporting: 'Importerar…', apkgDoneTitle: '✅ Import klar'
+    importMenu: 'Importera ▾', exportMenu: 'Exportera ▾', sbDecksTitle: 'Kortlekar', sbSearchPh: 'Sök kortlekar…', hideStats: 'Dölj statistik ▴', showStats: 'Visa statistik ▾', impOptApkg: 'Anki-paket', impOptCsv: 'CSV / TSV', impOptMd: 'Markdown', expOptMd: 'Markdown', expOptCsv: 'CSV', impModalTitle: 'Importera kort', apkgStart: 'Importera', apkgImporting: 'Importerar…', apkgDoneTitle: '✅ Import klar'
   },
   de: {
     defDeck: 'Standardstapel', fVisual: 'Bilder / Medien', hmLess: 'Weniger', hmMore: 'Mehr', hm12w: 'vor 12 W.', hm6w: 'vor 6 W.', hmNow: 'Diese Woche',
@@ -1292,7 +1425,7 @@ const HS_EXTRA = {
     btnEdit: 'Bearbeiten', btnReset: 'Zurücksetzen', btnDel: 'Löschen', done: 'Fertig', cancel: 'Abbrechen', saveCard: 'Speichern',
     btnNew: '+ Neu', bellOn: '🔔 Popup', bellOff: '🔕 Aus', btnSubDeck: '+ Unterstapel', btnRename: 'Umbenennen',
     mCreateTitle: 'Karte erstellen', mEditTitle: 'Karte bearbeiten', voiceTitle: '🎙 Stimmen', voiceRateLbl: 'Tempo', voiceReset: 'Zurücksetzen', voicePreview: '▶ Test',
-    importMenu: '📥 Importieren ▾', exportMenu: '📤 Exportieren ▾', impOptApkg: '📦 Anki-Paket', impOptCsv: '📄 CSV / TSV', impOptMd: '📝 Markdown', expOptMd: '📝 Markdown', expOptCsv: '📄 CSV', impModalTitle: '📥 Karten importieren', apkgStart: 'Importieren', apkgImporting: 'Importiere…', apkgDoneTitle: '✅ Import abgeschlossen'
+    importMenu: 'Importieren ▾', exportMenu: 'Exportieren ▾', sbDecksTitle: 'Stapel', sbSearchPh: 'Stapel suchen…', hideStats: 'Statistik ausblenden ▴', showStats: 'Statistik zeigen ▾', impOptApkg: 'Anki-Paket', impOptCsv: 'CSV / TSV', impOptMd: 'Markdown', expOptMd: 'Markdown', expOptCsv: 'CSV', impModalTitle: 'Karten importieren', apkgStart: 'Importieren', apkgImporting: 'Importiere…', apkgDoneTitle: '✅ Import abgeschlossen'
   },
   fr: {
     defDeck: 'Paquet par défaut', fVisual: 'Images / Médias', hmLess: 'Moins', hmMore: 'Plus', hm12w: 'il y a 12 sem.', hm6w: 'il y a 6 sem.', hmNow: 'Cette semaine',
@@ -1301,7 +1434,7 @@ const HS_EXTRA = {
     btnEdit: 'Modifier', btnReset: 'Réinit.', btnDel: 'Supprimer', done: 'Terminé', cancel: 'Annuler', saveCard: 'Enregistrer',
     btnNew: '+ Nouveau', bellOn: '🔔 Popup', bellOff: '🔕 Muet', btnSubDeck: '+ Sous-paquet', btnRename: 'Renommer',
     mCreateTitle: 'Créer une carte', mEditTitle: 'Modifier la carte', voiceTitle: '🎙 Voix naturelles', voiceRateLbl: 'Vitesse', voiceReset: 'Réinitialiser', voicePreview: '▶ Tester',
-    importMenu: '📥 Importer ▾', exportMenu: '📤 Exporter ▾', impOptApkg: '📦 Paquet Anki', impOptCsv: '📄 CSV / TSV', impOptMd: '📝 Markdown', expOptMd: '📝 Markdown', expOptCsv: '📄 CSV', impModalTitle: '📥 Importer des cartes', apkgStart: 'Importer', apkgImporting: 'Importation…', apkgDoneTitle: '✅ Import terminé'
+    importMenu: 'Importer ▾', exportMenu: 'Exporter ▾', sbDecksTitle: 'Paquets', sbSearchPh: 'Filtrer…', hideStats: 'Masquer stats ▴', showStats: 'Afficher stats ▾', impOptApkg: 'Paquet Anki', impOptCsv: 'CSV / TSV', impOptMd: 'Markdown', expOptMd: 'Markdown', expOptCsv: 'CSV', impModalTitle: 'Importer des cartes', apkgStart: 'Importer', apkgImporting: 'Importation…', apkgDoneTitle: '✅ Import terminé'
   },
   es: {
     defDeck: 'Mazo por defecto', fVisual: 'Imágenes / Media', hmLess: 'Menos', hmMore: 'Más', hm12w: 'hace 12 sem.', hm6w: 'hace 6 sem.', hmNow: 'Esta semana',
@@ -1310,7 +1443,7 @@ const HS_EXTRA = {
     btnEdit: 'Editar', btnReset: 'Reiniciar', btnDel: 'Eliminar', done: 'Listo', cancel: 'Cancelar', saveCard: 'Guardar',
     btnNew: '+ Nuevo', bellOn: '🔔 Popup', bellOff: '🔕 Silencio', btnSubDeck: '+ Submazo', btnRename: 'Renombrar',
     mCreateTitle: 'Crear tarjeta', mEditTitle: 'Editar tarjeta', voiceTitle: '🎙 Voces naturales', voiceRateLbl: 'Velocidad', voiceReset: 'Restablecer', voicePreview: '▶ Probar',
-    importMenu: '📥 Importar ▾', exportMenu: '📤 Exportar ▾', impOptApkg: '📦 Paquete Anki', impOptCsv: '📄 CSV / TSV', impOptMd: '📝 Markdown', expOptMd: '📝 Markdown', expOptCsv: '📄 CSV', impModalTitle: '📥 Importar tarjetas', apkgStart: 'Importar', apkgImporting: 'Importando…', apkgDoneTitle: '✅ Importación completa'
+    importMenu: 'Importar ▾', exportMenu: 'Exportar ▾', sbDecksTitle: 'Mazos', sbSearchPh: 'Buscar mazos…', hideStats: 'Ocultar stats ▴', showStats: 'Mostrar stats ▾', impOptApkg: 'Paquete Anki', impOptCsv: 'CSV / TSV', impOptMd: 'Markdown', expOptMd: 'Markdown', expOptCsv: 'CSV', impModalTitle: 'Importar tarjetas', apkgStart: 'Importar', apkgImporting: 'Importando…', apkgDoneTitle: '✅ Importación completa'
   },
   ja: {
     defDeck: 'デフォルトデッキ', fVisual: '画像 / メディア', hmLess: '少', hmMore: '多', hm12w: '12週前', hm6w: '6週前', hmNow: '今週',
@@ -1319,7 +1452,7 @@ const HS_EXTRA = {
     btnEdit: '編集', btnReset: 'リセット', btnDel: '削除', done: '完了', cancel: 'キャンセル', saveCard: '保存',
     btnNew: '+ 新規', bellOn: '🔔 通知', bellOff: '🔕 オフ', btnSubDeck: '+ サブ', btnRename: '名前変更',
     mCreateTitle: 'カードを作成', mEditTitle: 'カードを編集', voiceTitle: '🎙 ナチュラル音声設定', voiceRateLbl: '再生速度', voiceReset: '自動に戻す', voicePreview: '▶ 試聴',
-    importMenu: '📥 インポート ▾', exportMenu: '📤 エクスポート ▾', impOptApkg: '📦 Anki デッキ', impOptCsv: '📄 CSV / TSV', impOptMd: '📝 Markdown', expOptMd: '📝 Markdown', expOptCsv: '📄 CSV', impModalTitle: '📥 カードをインポート', apkgStart: 'インポート', apkgImporting: 'インポート中…', apkgDoneTitle: '✅ インポート完了'
+    importMenu: 'インポート ▾', exportMenu: 'エクスポート ▾', sbDecksTitle: 'デッキ', sbSearchPh: 'デッキを検索…', hideStats: '統計を隠す ▴', showStats: '統計を表示 ▾', impOptApkg: 'Anki デッキ', impOptCsv: 'CSV / TSV', impOptMd: 'Markdown', expOptMd: 'Markdown', expOptCsv: 'CSV', impModalTitle: 'カードをインポート', apkgStart: 'インポート', apkgImporting: 'インポート中…', apkgDoneTitle: '✅ インポート完了'
   }
 };
 
@@ -1348,6 +1481,7 @@ function applyStudyUiLang(eff) {
     const meta = StudyPopCards.getKindMeta(k);
     btn.innerHTML = meta.html || esc(meta.label);
   });
+  syncOverviewToggleUI();
 }
 
 async function changeUiLang(val) {
@@ -1653,35 +1787,208 @@ function selectDeck(deck) {
   if (currentTab === 'library') renderLibrary();
 }
 
+let COLLAPSED_DECKS = new Set(JSON.parse(localStorage.getItem('hs_collapsed_decks') || '[]'));
+
+function toggleSidebar() {
+  document.body.classList.toggle('sidebar-collapsed');
+  localStorage.setItem('hs_sb_collapsed', document.body.classList.contains('sidebar-collapsed') ? '1' : '0');
+}
+if (localStorage.getItem('hs_sb_collapsed') === '1') {
+  document.body.classList.add('sidebar-collapsed');
+}
+
+function syncOverviewToggleUI() {
+  const ov = document.getElementById('overview-grid');
+  const btn = document.getElementById('btn-overview-toggle');
+  if (!ov || !btn) return;
+  const hidden = ov.classList.contains('collapsed');
+  btn.textContent = ht(hidden ? 'showStats' : 'hideStats');
+}
+function toggleOverview() {
+  const ov = document.getElementById('overview-grid');
+  if (!ov) return;
+  ov.classList.toggle('collapsed');
+  localStorage.setItem('hs_hide_overview', ov.classList.contains('collapsed') ? '1' : '0');
+  syncOverviewToggleUI();
+}
+if (localStorage.getItem('hs_hide_overview') === '1') {
+  document.getElementById('overview-grid')?.classList.add('collapsed');
+}
+
+function toggleDeckCollapse(path, ev) {
+  if (ev) ev.stopPropagation();
+  if (COLLAPSED_DECKS.has(path)) COLLAPSED_DECKS.delete(path);
+  else COLLAPSED_DECKS.add(path);
+  localStorage.setItem('hs_collapsed_decks', JSON.stringify(Array.from(COLLAPSED_DECKS)));
+  renderDeckBar();
+}
+
+async function quickCreateRootDeck() {
+  const name = prompt(ht('newDeckPrompt'));
+  if (!name || !name.trim()) return;
+  const res = await fetch('/api/decks/create', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ name: name.trim() })
+  }).then(r => r.json());
+  if (res.ok) {
+    showToast(`${ht('savedOk')}: ${res.deck}`);
+    await fetchState(true);
+    selectDeck(res.deck);
+  } else {
+    showToast(res.error || 'Error');
+  }
+}
+
+function renderWorkspaceCrumb() {
+  const host = document.getElementById('ws-crumb');
+  if (!host) return;
+  syncOverviewToggleUI();
+  if (!currentDeck || currentDeck === 'ALL') {
+    host.innerHTML = `<span class="ws-crumb-cur">${esc(ht('allDecks'))}</span>`;
+    return;
+  }
+  const rawParts = currentDeck.split('::');
+  const dispParts = StudyPopCards.displayDeck(currentDeck).split('::');
+  let html = `<button class="ws-crumb-btn" onclick="selectDeck('ALL')">${esc(ht('allDecks'))}</button>`;
+  for (let i = 0; i < rawParts.length; i++) {
+    const partial = rawParts.slice(0, i + 1).join('::');
+    const label = dispParts[i] || rawParts[i];
+    html += `<span style="opacity:0.45;">/</span>`;
+    if (i === rawParts.length - 1) {
+      html += `<span class="ws-crumb-cur">${esc(label)}</span>`;
+    } else {
+      const pAttr = JSON.stringify(partial).replace(/"/g, '&quot;');
+      html += `<button class="ws-crumb-btn" onclick="selectDeck(${pAttr})">${esc(label)}</button>`;
+    }
+  }
+  host.innerHTML = html;
+}
+
+const SB_ICO_ALL = '<svg class="sb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
+const SB_ICO_FOLDER = '<svg class="sb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+const SB_ICO_DECK = '<svg class="sb-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="13" y2="14"/></svg>';
+
 function renderDeckBar() {
-  const decks = STATE.decks || ['默认卡片组'];
-  if (currentDeck !== 'ALL' && !decks.includes(currentDeck)) {
+  const rawDecks = STATE.decks || ['默认卡片组'];
+  // Ensure every parent path exists as a tree node even if cards only exist in a deep child
+  const deckSet = new Set();
+  for (const d of rawDecks) {
+    const parts = d.split('::');
+    for (let i = 1; i <= parts.length; i++) {
+      deckSet.add(parts.slice(0, i).join('::'));
+    }
+  }
+  const allPaths = Array.from(deckSet);
+  if (currentDeck !== 'ALL' && !deckSet.has(currentDeck)) {
     currentDeck = 'ALL';
   }
+
   const now = STATE.now;
   const allTotal = STATE.cards.length;
   const allDue = STATE.cards.filter(c => c.due_at <= now).length;
+  const q = (document.getElementById('sb-deck-search')?.value || '').trim().toLowerCase();
 
-  let html = `<button class="deck-chip ${currentDeck === 'ALL' ? 'active' : ''}" onclick="selectDeck('ALL')">
-    <span>${esc(ht('allDecks'))}</span><span class="deck-cnt">${allDue}/${allTotal}</span>
-  </button>`;
-
-  for (const d of decks) {
-    const disp = StudyPopCards.displayDeck(d);
-    const parts = disp.split('::');
-    const depth = parts.length - 1;
-    const shortName = depth > 0 ? '└ ' + parts[parts.length - 1] : disp;
-    const total = STATE.cards.filter(c => deckMatches(c.deck, d)).length;
-    const due = STATE.cards.filter(c => deckMatches(c.deck, d) && c.due_at <= now).length;
-    html += `<button class="deck-chip ${depth > 0 ? 'child' : ''} ${currentDeck === d ? 'active' : ''}" title="${esc(disp)}" onclick="selectDeck(${JSON.stringify(d).replace(/"/g, '&quot;')})">
-      <span>${esc(shortName)}</span><span class="deck-cnt">${due}/${total}</span>
-    </button>`;
+  // Build hierarchical tree structure
+  const childrenMap = new Map(); // parentPath ('' for root) -> [childFullPath]
+  childrenMap.set('', []);
+  for (const p of allPaths) {
+    const idx = p.lastIndexOf('::');
+    const parent = idx === -1 ? '' : p.slice(0, idx);
+    if (!childrenMap.has(parent)) childrenMap.set(parent, []);
+    childrenMap.get(parent).push(p);
   }
-  document.getElementById('deck-bar-chips').innerHTML = html;
+  for (const [k, arr] of childrenMap.entries()) {
+    arr.sort((a, b) => {
+      if (a === '默认卡片组') return -1;
+      if (b === '默认卡片组') return 1;
+      return a.localeCompare(b);
+    });
+  }
+
+  // Filter visibility when search query is active
+  let visibleSet = null;
+  if (q) {
+    visibleSet = new Set();
+    for (const p of allPaths) {
+      const disp = StudyPopCards.displayDeck(p).toLowerCase();
+      if (disp.includes(q) || p.toLowerCase().includes(q)) {
+        const parts = p.split('::');
+        for (let i = 1; i <= parts.length; i++) visibleSet.add(parts.slice(0, i).join('::'));
+      }
+    }
+  }
+
+  let html = '';
+  if (!q) {
+    html += `<div class="sb-node ${currentDeck === 'ALL' ? 'active' : ''}" onclick="selectDeck('ALL')" style="padding-left:8px;">
+      <span class="sb-chev is-leaf"></span>
+      ${SB_ICO_ALL}
+      <span class="sb-name">${esc(ht('allDecks'))}</span>
+      <span class="sb-counts">
+        ${allDue > 0 ? `<span class="sb-due">${allDue}</span>` : ''}
+        <span class="sb-tot">${allTotal}</span>
+      </span>
+    </div><div class="sb-sep"></div>`;
+  }
+
+  // Ensure ancestors of the currently active deck stay expanded
+  if (currentDeck && currentDeck !== 'ALL' && currentDeck.includes('::')) {
+    const ap = currentDeck.split('::');
+    for (let i = 1; i < ap.length; i++) COLLAPSED_DECKS.delete(ap.slice(0, i).join('::'));
+  }
+
+  let renderedCount = 0;
+  function renderBranch(parent, depth) {
+    const kids = childrenMap.get(parent) || [];
+    for (const d of kids) {
+      if (visibleSet && !visibleSet.has(d)) continue;
+      renderedCount++;
+      const subKids = (childrenMap.get(d) || []).filter(k => !visibleSet || visibleSet.has(k));
+      const hasKids = subKids.length > 0;
+      const isCollapsed = !q && hasKids && COLLAPSED_DECKS.has(d);
+      const disp = StudyPopCards.displayDeck(d);
+      const parts = disp.split('::');
+      const label = parts[parts.length - 1];
+      const total = STATE.cards.filter(c => deckMatches(c.deck, d)).length;
+      const due = STATE.cards.filter(c => deckMatches(c.deck, d) && c.due_at <= now).length;
+      const isDef = d === '默认卡片组';
+      const inPop = isDeckInPopup(d);
+      const dAttr = JSON.stringify(d).replace(/"/g, '&quot;');
+
+      html += `<div class="sb-node ${currentDeck === d ? 'active' : ''}" title="${esc(disp)}" style="padding-left:${8 + depth * 16}px;" onclick="selectDeck(${dAttr})">
+        <button type="button" class="sb-chev ${hasKids ? '' : 'is-leaf'}" onclick="toggleDeckCollapse(${dAttr}, event)">${isCollapsed ? '▸' : '▾'}</button>
+        ${hasKids ? SB_ICO_FOLDER : SB_ICO_DECK}
+        <span class="sb-name">${esc(label)}</span>
+        <span class="sb-counts">
+          ${due > 0 ? `<span class="sb-due">${due}</span>` : ''}
+          <span class="sb-tot">${total}</span>
+        </span>
+        <span class="sb-ops" onclick="event.stopPropagation()">
+          <button type="button" class="sb-op-btn ${inPop ? 'bell-on' : ''}" title="${esc(inPop ? ht('bellOn') : ht('bellOff'))}" onclick="toggleStudyPopupDeck(${dAttr})">${inPop ? '🔔' : '🔕'}</button>
+          <button type="button" class="sb-op-btn" title="${esc(ht('btnSubDeck'))}" onclick="addSubDeck(${dAttr})">+</button>
+          ${isDef ? '' : `<button type="button" class="sb-op-btn" title="${esc(ht('btnRename'))}" onclick="renameDeckPrompt(${dAttr})">✎</button>`}
+          ${isDef ? '' : `<button type="button" class="sb-op-btn danger" title="${esc(ht('btnDel'))}" onclick="deleteDeckPrompt(${dAttr})">×</button>`}
+        </span>
+      </div>`;
+
+      if (hasKids && !isCollapsed) {
+        renderBranch(d, depth + 1);
+      }
+    }
+  }
+  renderBranch('', 0);
+
+  if (q && renderedCount === 0) {
+    html += `<div style="padding:18px 10px;text-align:center;font-size:12px;color:var(--muted);">${esc(ht('sbNoMatch'))}</div>`;
+  }
+
+  const host = document.getElementById('deck-sidebar-tree');
+  if (host) host.innerHTML = html;
+
+  renderWorkspaceCrumb();
 
   const dl = document.getElementById('deck-datalist');
   if (dl) {
-    dl.innerHTML = decks.map(d => `<option value="${esc(d)}"></option>`).join('');
+    dl.innerHTML = allPaths.map(d => `<option value="${esc(d)}"></option>`).join('');
   }
 }
 
@@ -1725,8 +2032,9 @@ async function toggleStudyPopupDeck(deck) {
   }).then(r => r.json());
   if (res.ok) {
     STATE.popup_decks = res.popup_decks || [];
-    renderDeckTree();
-    showToast(isDeckInPopup(deck) ? `🔔 已加入右下角定时弹窗：${deck}` : `🔕 已移出右下角定时弹窗：${deck}`);
+    renderDeckBar();
+    if (document.getElementById('deck-modal-bg')?.classList.contains('open')) renderDeckTree();
+    showToast(isDeckInPopup(deck) ? `🔔 ${StudyPopCards.displayDeck(deck)}` : `🔕 ${StudyPopCards.displayDeck(deck)}`);
   }
 }
 
@@ -1867,14 +2175,14 @@ function renderStats() {
 
   document.getElementById('st-due').textContent = due;
   document.getElementById('due-badge').textContent = due;
-  document.getElementById('st-due-pill').textContent = due > 0 ? `${due} ${ht('duePillCnt')}` : ht('duePillZero');
+  document.getElementById('st-due-pill').textContent = due > 0 ? ht('duePillCnt') : ht('duePillZero');
   document.getElementById('st-today-sub').textContent = `${ht('todayStudied')} ${todayCount} ${ht('timesUnit')}`.trim();
   document.getElementById('st-words').textContent = words.toLocaleString();
   document.getElementById('st-sents').textContent = sents.toLocaleString();
   document.getElementById('st-mastered').textContent = mastered.toLocaleString();
   document.getElementById('st-rate').textContent = pct;
   document.getElementById('st-streak').textContent = `${ht('streakPre')} ${calcStreak()} ${ht('daysUnit')}`;
-  document.getElementById('st-week-summary').textContent = `${ht('weekPre')} ${weekSum} ${ht('weekPost')}`;
+  document.getElementById('st-week-summary').textContent = `${ht('weekPre')} ${weekSum} ${ht('timesUnit')}`.trim();
   document.getElementById('foot-summary').textContent = `Total: ${total} Cards · Reviewed Today: ${todayCount}`;
 }
 
@@ -3035,10 +3343,11 @@ async function runApkgImport() {
     const qs = prefix ? '?deck=' + encodeURIComponent(prefix) : '';
     const endpoint = IMPORT_FMT === 'csv' ? '/api/import/csv'
       : (IMPORT_FMT === 'md' ? '/api/import/md' : '/api/import/apkg');
+    const rawBuf = await APKG_FILE.arrayBuffer();
     const r = await fetch(endpoint + qs, {
       method: 'POST',
       headers: { 'Content-Type': 'application/octet-stream' },
-      body: APKG_FILE
+      body: rawBuf
     });
     const data = await r.json();
     if (!data.ok) {
@@ -3090,6 +3399,7 @@ document.addEventListener('keydown', e => {
     return;
   }
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+  if (e.key === '[') { toggleSidebar(); return; }
   if (currentTab === 'review' && reviewQueue.length > 0 && reviewIndex < reviewQueue.length) {
     const c = reviewQueue[reviewIndex];
     if (e.code === 'Space') { e.preventDefault(); flipCard(); }
@@ -3099,6 +3409,8 @@ document.addEventListener('keydown', e => {
 });
 
 setInterval(() => fetch('/api/ping').catch(() => {}), 8000);
+window.addEventListener('focus', () => fetch('/api/ping').catch(() => {}));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) fetch('/api/ping').catch(() => {}); });
 window.addEventListener('pagehide', () => { try { navigator.sendBeacon('/api/shutdown', ''); } catch {} });
 
 fetchState(true);
