@@ -1,0 +1,20 @@
+# Rust build artifacts
+/target/
+**/*.rs.bk
+
+# Machine-local cargo linker overrides & local build tools
+/.cargo/
+/tools/
+
+# Compiled executables & backup binaries (distributed via GitHub Releases)
+*.exe
+*.dll
+*.pdb
+
+# User local runtime data & isolated browser profiles
+/config.json
+/vocab.json
+/ui_profile_*/
+/benchmark.txt
+/study_selftest.txt
+*.log

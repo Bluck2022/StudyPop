@@ -1,0 +1,502 @@
+#![windows_subsystem = "windows"]
+
+mod config;
+mod vocab;
+
+use crate::config::{effective_ui_lang, load_config, save_config};
+
+use crate::vocab::{
+    apply_review, compute_next_schedule, create_deck, deck_matches, delete_deck, export_anki_csv,
+    export_obsidian_markdown, format_duration_zh, list_all_decks, load_store, normalize_deck,
+    now_unix, rename_deck, save_store, unix_to_ymd, upsert_card, upsert_card_in_deck,
+    DEFAULT_DECK,
+};
+use serde_json::{json, Value};
+use std::collections::HashMap;
+use std::io::{Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::path::Path;
+use std::process::Command;
+use std::sync::atomic::{AtomicBool, AtomicI64, Ordering};
+use std::sync::Arc;
+use std::thread;
+use std::time::Duration;
+
+const STUDY_HTML: &str = include_str!("../web/study.html");
+const STUDY_FAVICON: &[u8] = include_bytes!("../assets/harper_study.ico");
+const DEFAULT_PORT: u16 = 18765;
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    if args.iter().any(|a| a == "--selftest") {
+        run_selftest();
+        return;
+    }
+
+    // If HarperStudy is already listening on DEFAULT_PORT, just open a window to it and exit
+    if TcpStream::connect(("127.0.0.1", DEFAULT_PORT)).is_ok() {
+        open_app_window(DEFAULT_PORT);
+        return;
+    }
+
+    let listener = TcpListener::bind(("127.0.0.1", DEFAULT_PORT))
+        .or_else(|_| TcpListener::bind(("127.0.0.1", 0)))
+        .expect("Failed to bind local port");
+    let port = listener.local_addr().map(|a| a.port()).unwrap_or(DEFAULT_PORT);
+    let _ = listener.set_nonblocking(true);
+
+    let shutdown = Arc::new(AtomicBool::new(false));
+    let last_ping = Arc::new(AtomicI64::new(now_unix()));
+
+    // Launch standalone modern desktop app window via Edge --app= (fallback Chrome / default browser)
+    if !args.iter().any(|a| a == "--no-browser") {
+        open_app_window(port);
+    }
+
+    let start_ts = now_unix();
+    let mut ever_connected = false;
+
+    while !shutdown.load(Ordering::Relaxed) {
+        match listener.accept() {
+            Ok((stream, _)) => {
+                ever_connected = true;
+                last_ping.store(now_unix(), Ordering::Relaxed);
+                let sd = shutdown.clone();
+                let lp = last_ping.clone();
+                thread::spawn(move || handle_client(stream, sd, lp));
+            }
+            Err(ref e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                thread::sleep(Duration::from_millis(25));
+                let now = now_unix();
+                // Auto-exit cleanly 25s after user closes the window (no heartbeat)
+                if ever_connected && now - last_ping.load(Ordering::Relaxed) > 25 {
+                    break;
+                }
+                if !ever_connected && now - start_ts > 60 {
+                    break;
+                }
+            }
+            Err(_) => {
+                thread::sleep(Duration::from_millis(50));
+            }
+        }
+    }
+}
+
+fn prepare_clean_profile(profile_dir: &Path) {
+    let def_dir = profile_dir.join("Default");
+    let _ = std::fs::create_dir_all(&def_dir);
+    let first_run = profile_dir.join("First Run");
+    if !first_run.exists() {
+        let _ = std::fs::write(&first_run, b"");
+    }
+    let prefs_path = def_dir.join("Preferences");
+    if !prefs_path.exists() {
+        let prefs = r#"{"signin":{"allowed":false,"allowed_on_next_startup":false},"sync_promo":{"show_on_first_run_allowed":false},"browser":{"has_seen_welcome_page":true,"check_default_browser":false},"edge_first_run":{"fre_complete":true},"profile":{"exit_type":"Normal"}}"#;
+        let _ = std::fs::write(&prefs_path, prefs);
+    }
+}
+
+fn open_app_window(port: u16) {
+    let url = format!("http://127.0.0.1:{}", port);
+    let app_arg = format!("--app={}", url);
+    let base_dir = std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(|d| d.to_path_buf()))
+        .unwrap_or_else(|| std::path::PathBuf::from("."));
+    let profile_dir = base_dir.join("ui_profile_study_v2");
+    prepare_clean_profile(&profile_dir);
+    let user_data_arg = format!("--user-data-dir={}", profile_dir.display());
+
+    let edge_candidates = [
+        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+    ];
+
+    for exe in &edge_candidates {
+        if Path::new(exe).exists() {
+            if Command::new(exe)
+                .args([
+                    &app_arg,
+                    &user_data_arg,
+                    "--disable-extensions",
+                    "--disable-sync",
+                    "--no-first-run",
+                    "--no-default-browser-check",
+                    "--disable-signin-promo",
+                    "--disable-features=msEdgeFRE,msImplicitSignIn,msEdgeImplicitSignIn,msAccountConsistency,msEdgeMiniMenu,msEdgeSidebarV2,msUndersideButton",
+                    "--force-dark-mode",
+                    "--window-size=1140,780",
+                    "--proxy-bypass-list=127.0.0.1;localhost",
+                ])
+                .spawn()
+                .is_ok()
+            {
+                return;
+            }
+        }
+    }
+
+    // Fallback to Windows default browser
+    let _ = Command::new("cmd").args(["/C", "start", "", &url]).spawn();
+}
+
+fn handle_client(mut stream: TcpStream, shutdown: Arc<AtomicBool>, last_ping: Arc<AtomicI64>) {
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(3)));
+    let mut buf = Vec::with_capacity(4096);
+    let mut tmp = [0u8; 4096];
+
+    // Read headers + optional body
+    let header_end;
+    loop {
+        match stream.read(&mut tmp) {
+            Ok(0) => return,
+            Ok(n) => {
+                buf.extend_from_slice(&tmp[..n]);
+                if let Some(pos) = find_bytes(&buf, b"\r\n\r\n") {
+                    header_end = pos + 4;
+                    break;
+                }
+                if buf.len() > 65536 {
+                    return;
+                }
+            }
+            Err(_) => return,
+        }
+    }
+
+    let head_str = String::from_utf8_lossy(&buf[..header_end]).into_owned();
+    let mut lines = head_str.lines();
+    let req_line = lines.next().unwrap_or("");
+    let mut parts = req_line.split_whitespace();
+    let method = parts.next().unwrap_or("GET").to_string();
+    let full_path = parts.next().unwrap_or("/");
+    let path = full_path.split('?').next().unwrap_or("/").to_string();
+
+    let mut content_len: usize = 0;
+    for line in lines {
+        if let Some((k, v)) = line.split_once(':') {
+            if k.trim().eq_ignore_ascii_case("content-length") {
+                content_len = v.trim().parse().unwrap_or(0);
+            }
+        }
+    }
+
+    while buf.len() < header_end + content_len && buf.len() < 2_000_000 {
+        match stream.read(&mut tmp) {
+            Ok(0) | Err(_) => break,
+            Ok(n) => buf.extend_from_slice(&tmp[..n]),
+        }
+    }
+    let body_bytes = &buf[header_end..(header_end + content_len).min(buf.len())];
+    let body_str = String::from_utf8_lossy(body_bytes);
+
+    last_ping.store(now_unix(), Ordering::Relaxed);
+
+    match (method.as_str(), path.as_str()) {
+        ("GET", "/") | ("GET", "/index.html") => {
+            send_response(&mut stream, "200 OK", "text/html; charset=utf-8", STUDY_HTML.as_bytes(), None);
+        }
+        ("GET", "/favicon.ico") => {
+            send_response(&mut stream, "200 OK", "image/x-icon", STUDY_FAVICON, None);
+        }
+        ("GET", "/api/ping") => {
+            send_json(&mut stream, "200 OK", &json!({ "ok": true }));
+        }
+        ("POST", "/api/shutdown") => {
+            send_json(&mut stream, "200 OK", &json!({ "ok": true }));
+            // Wait briefly in case it was just a page reload (F5) before exiting
+            let sd = shutdown.clone();
+            let lp = last_ping.clone();
+            let closed_at = now_unix();
+            thread::spawn(move || {
+                thread::sleep(Duration::from_secs(3));
+                if lp.load(Ordering::Relaxed) <= closed_at {
+                    sd.store(true, Ordering::Relaxed);
+                }
+            });
+        }
+        ("GET", "/api/state") => {
+            let store = load_store();
+            let now = now_unix();
+            let today = unix_to_ymd(now);
+            let mut previews: HashMap<String, Vec<String>> = HashMap::new();
+            for c in &store.cards {
+                let pv: Vec<String> = (1..=4)
+                    .map(|r| format_duration_zh(compute_next_schedule(c, r).0))
+                    .collect();
+                previews.insert(c.id.clone(), pv);
+            }
+            let decks = list_all_decks(&store);
+            let cfg = load_config();
+            let eff_ui_lang = effective_ui_lang(&cfg.ui_lang);
+            let popup_decks = cfg.effective_popup_decks();
+            send_json(
+                &mut stream,
+                "200 OK",
+                &json!({
+                    "cards": store.cards,
+                    "decks": decks,
+                    "popup_decks": popup_decks,
+                    "daily_reviews": store.daily_reviews,
+                    "now": now,
+                    "today": today,
+                    "previews": previews,
+                    "ui_lang": cfg.ui_lang,
+                    "effective_ui_lang": eff_ui_lang
+                }),
+            );
+        }
+        ("POST", "/api/popup-decks") => {
+            let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+            let mut clean = Vec::new();
+            if let Some(arr) = v.get("popup_decks").and_then(|x| x.as_array()) {
+                for item in arr {
+                    if let Some(s) = item.as_str() {
+                        if s != "ALL" && !s.trim().is_empty() {
+                            let n = normalize_deck(s);
+                            if !clean.contains(&n) {
+                                clean.push(n);
+                            }
+                        }
+                    }
+                }
+            }
+            let mut cfg = load_config();
+            cfg.popup_decks = clean.clone();
+            cfg.popup_deck = if clean.is_empty() {
+                "ALL".to_string()
+            } else {
+                clean[0].clone()
+            };
+            save_config(&cfg);
+            send_json(&mut stream, "200 OK", &json!({ "ok": true, "popup_decks": clean }));
+        }
+        ("POST", "/api/ui-lang") => {
+            let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+            let ul = v.get("ui_lang").and_then(|x| x.as_str()).unwrap_or("auto");
+            if matches!(ul, "auto" | "zh" | "en" | "fi" | "sv" | "de" | "fr" | "es" | "ja") {
+                let mut cfg = load_config();
+                cfg.ui_lang = ul.to_string();
+                save_config(&cfg);
+                let eff = effective_ui_lang(&cfg.ui_lang);
+                send_json(&mut stream, "200 OK", &json!({ "ok": true, "ui_lang": cfg.ui_lang, "effective_ui_lang": eff }));
+            } else {
+                send_json(&mut stream, "400 Bad Request", &json!({ "ok": false, "error": "invalid ui_lang" }));
+            }
+        }
+        ("POST", "/api/decks/create") => {
+            let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+            let name = v.get("name").and_then(|x| x.as_str()).unwrap_or("");
+            match create_deck(name) {
+                Ok(deck) => send_json(&mut stream, "200 OK", &json!({ "ok": true, "deck": deck })),
+                Err(e) => send_json(&mut stream, "400 Bad Request", &json!({ "ok": false, "error": e })),
+            }
+        }
+        ("POST", "/api/decks/rename") => {
+            let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+            let old_name = v.get("old_name").and_then(|x| x.as_str()).unwrap_or("");
+            let new_name = v.get("new_name").and_then(|x| x.as_str()).unwrap_or("");
+            match rename_deck(old_name, new_name) {
+                Ok(deck) => send_json(&mut stream, "200 OK", &json!({ "ok": true, "deck": deck })),
+                Err(e) => send_json(&mut stream, "400 Bad Request", &json!({ "ok": false, "error": e })),
+            }
+        }
+        ("POST", "/api/decks/delete") => {
+            let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+            let name = v.get("name").and_then(|x| x.as_str()).unwrap_or("");
+            let delete_cards = v.get("delete_cards").and_then(|x| x.as_bool()).unwrap_or(false);
+            match delete_deck(name, delete_cards) {
+                Ok(()) => send_json(&mut stream, "200 OK", &json!({ "ok": true })),
+                Err(e) => send_json(&mut stream, "400 Bad Request", &json!({ "ok": false, "error": e })),
+            }
+        }
+        ("POST", "/api/cards") => {
+            let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+            let kind = v.get("kind").and_then(|x| x.as_str()).unwrap_or("word");
+            let text = v.get("text").and_then(|x| x.as_str()).unwrap_or("");
+            let trans = v.get("translation").and_then(|x| x.as_str()).unwrap_or("");
+            let ph = v.get("phonetic").and_then(|x| x.as_str()).unwrap_or("");
+            let pos = v.get("pos_def").and_then(|x| x.as_str()).unwrap_or("");
+            let note = v.get("note").and_then(|x| x.as_str()).unwrap_or("");
+            let src = v.get("source").and_then(|x| x.as_str()).unwrap_or("");
+            let deck = v.get("deck").and_then(|x| x.as_str()).unwrap_or(DEFAULT_DECK);
+            match upsert_card_in_deck(kind, text, trans, ph, pos, note, src, deck) {
+                Ok((card, is_new)) => send_json(&mut stream, "200 OK", &json!({ "ok": true, "card": card, "is_new": is_new })),
+                Err(e) => send_json(&mut stream, "400 Bad Request", &json!({ "ok": false, "error": e })),
+            }
+        }
+        ("POST", "/api/cards/update") => {
+            let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+            let id = v.get("id").and_then(|x| x.as_str()).unwrap_or("");
+            let mut store = load_store();
+            let mut new_deck_opt: Option<String> = None;
+            if let Some(c) = store.cards.iter_mut().find(|x| x.id == id) {
+                if let Some(k) = v.get("kind").and_then(|x| x.as_str()) { c.kind = k.to_string(); }
+                if let Some(d) = v.get("deck").and_then(|x| x.as_str()) {
+                    let norm = normalize_deck(d);
+                    c.deck = norm.clone();
+                    new_deck_opt = Some(norm);
+                }
+                if let Some(t) = v.get("text").and_then(|x| x.as_str()) { c.text = t.trim().to_string(); }
+                if let Some(tr) = v.get("translation").and_then(|x| x.as_str()) { c.translation = tr.trim().to_string(); }
+                if let Some(ph) = v.get("phonetic").and_then(|x| x.as_str()) { c.phonetic = ph.trim().to_string(); }
+                if let Some(n) = v.get("note").and_then(|x| x.as_str()) { c.note = n.trim().to_string(); }
+                if let Some(s) = v.get("source").and_then(|x| x.as_str()) { c.source = s.trim().to_string(); }
+                if let Some(nd) = new_deck_opt {
+                    if !store.decks.iter().any(|x| normalize_deck(x) == nd) {
+                        store.decks.push(nd);
+                    }
+                }
+                let _ = save_store(&store);
+                send_json(&mut stream, "200 OK", &json!({ "ok": true }));
+            } else {
+                send_json(&mut stream, "404 Not Found", &json!({ "ok": false, "error": "not found" }));
+            }
+        }
+        ("POST", "/api/cards/delete") => {
+            let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+            let id = v.get("id").and_then(|x| x.as_str()).unwrap_or("");
+            let mut store = load_store();
+            store.cards.retain(|c| c.id != id);
+            let _ = save_store(&store);
+            send_json(&mut stream, "200 OK", &json!({ "ok": true }));
+        }
+        ("POST", "/api/cards/reset") => {
+            let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+            let id = v.get("id").and_then(|x| x.as_str()).unwrap_or("");
+            let mut store = load_store();
+            if let Some(c) = store.cards.iter_mut().find(|x| x.id == id) {
+                c.due_at = now_unix();
+                c.interval_days = 0.0;
+                c.ease_factor = 2.5;
+                c.reps = 0;
+                c.state = "new".to_string();
+                let _ = save_store(&store);
+            }
+            send_json(&mut stream, "200 OK", &json!({ "ok": true }));
+        }
+        ("POST", "/api/review") => {
+            let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+            let id = v.get("id").and_then(|x| x.as_str()).unwrap_or("");
+            let rating = v.get("rating").and_then(|x| x.as_u64()).unwrap_or(3) as u8;
+            match apply_review(id, rating) {
+                Ok(card) => send_json(&mut stream, "200 OK", &json!({ "ok": true, "card": card })),
+                Err(e) => send_json(&mut stream, "400 Bad Request", &json!({ "ok": false, "error": e })),
+            }
+        }
+        ("GET", "/api/export/obsidian") => {
+            let store = load_store();
+            let md = export_obsidian_markdown(&store);
+            send_response(
+                &mut stream,
+                "200 OK",
+                "text/markdown; charset=utf-8",
+                md.as_bytes(),
+                Some("attachment; filename=\"harper-vocab-obsidian.md\""),
+            );
+        }
+        ("GET", "/api/export/csv") | ("GET", "/api/export/anki") => {
+            let store = load_store();
+            let csv = export_anki_csv(&store);
+            send_response(
+                &mut stream,
+                "200 OK",
+                "text/csv; charset=utf-8",
+                csv.as_bytes(),
+                Some("attachment; filename=\"harper-vocab.csv\""),
+            );
+        }
+        _ => {
+            send_json(&mut stream, "404 Not Found", &json!({ "ok": false, "error": "not found" }));
+        }
+    }
+}
+
+fn find_bytes(haystack: &[u8], needle: &[u8]) -> Option<usize> {
+    haystack.windows(needle.len()).position(|w| w == needle)
+}
+
+fn send_json(stream: &mut TcpStream, status: &str, v: &Value) {
+    let body = v.to_string();
+    send_response(stream, status, "application/json; charset=utf-8", body.as_bytes(), None);
+}
+
+fn send_response(
+    stream: &mut TcpStream,
+    status: &str,
+    content_type: &str,
+    body: &[u8],
+    disposition: Option<&str>,
+) {
+    let mut header = format!(
+        "HTTP/1.1 {}\r\nContent-Type: {}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nConnection: close\r\n",
+        status,
+        content_type,
+        body.len()
+    );
+    if let Some(disp) = disposition {
+        header.push_str(&format!("Content-Disposition: {}\r\n", disp));
+    }
+    header.push_str("\r\n");
+    let _ = stream.write_all(header.as_bytes());
+    let _ = stream.write_all(body);
+}
+
+fn run_selftest() {
+    // End-to-end test of VocabStore, SRS scheduler, Obsidian MD & Anki CSV export
+    let (c1, _) = upsert_card(
+        "word",
+        "ephemeral",
+        "短暂的；转瞬即逝的",
+        "/ɪˈfem.ər.əl/",
+        "[adjective] lasting for a very short time",
+        "常用于形容流行趋势或美景",
+        "Obsidian",
+    )
+    .expect("upsert word");
+    let (c2, _) = upsert_card_in_deck(
+        "sentence",
+        "I appreciate your prompt response.",
+        "非常感谢您及时的回复。",
+        "",
+        "",
+        "商务邮件高频表达",
+        "Chrome",
+        "英语::Unit 1",
+    )
+    .expect("upsert sentence");
+    assert!(deck_matches(&c2.deck, "英语"));
+    assert!(deck_matches(&c2.deck, "英语::Unit 1"));
+    assert!(!deck_matches(&c2.deck, "芬兰语"));
+
+    let r1 = apply_review(&c1.id, 3).expect("review good");
+    assert_eq!(r1.reps, 1);
+    assert!((r1.interval_days - 1.0).abs() < 0.01);
+
+    let store = load_store();
+    let md = export_obsidian_markdown(&store);
+    let csv = export_anki_csv(&store);
+    assert!(md.contains("ephemeral") && md.contains("I appreciate your prompt response."));
+    assert!(csv.contains("ephemeral") && csv.contains("英语::Unit 1"));
+
+    // Clean up test cards and test deck so user starts with a clean vocab.json
+    let mut clean = load_store();
+    clean.cards.retain(|c| c.id != c1.id && c.id != c2.id);
+    clean.decks.retain(|d| d != "英语::Unit 1" && d != "英语");
+    clean.daily_reviews.clear();
+    let _ = save_store(&clean);
+
+    let out = vocab::vocab_path().with_file_name("study_selftest.txt");
+    let _ = std::fs::write(
+        out,
+        format!(
+            "STUDY_SELFTEST_OK\nword_next_interval_days={}\nmd_len={}\ncsv_len={}\n",
+            r1.interval_days,
+            md.len(),
+            csv.len()
+        ),
+    );
+}

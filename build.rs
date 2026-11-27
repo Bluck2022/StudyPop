@@ -1,0 +1,9 @@
+fn main() {
+    let manifest_dir = std::env::var("CARGO_MANIFEST_DIR").unwrap();
+    let win_res = format!("{}/assets/harper_win.res", manifest_dir);
+    let study_res = format!("{}/assets/harper_study.res", manifest_dir);
+    println!("cargo:rerun-if-changed=assets/harper_win.res");
+    println!("cargo:rerun-if-changed=assets/harper_study.res");
+    println!("cargo:rustc-link-arg-bin=HarperWin={}", win_res);
+    println!("cargo:rustc-link-arg-bin=HarperStudy={}", study_res);
+}

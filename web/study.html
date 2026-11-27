@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HarperStudy 单词本</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+<link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
+<style>
+  /* Lumina Lexis Design System (from Google Stitch) — Light-First + Dark Mode */
+  :root {
+    --surface: #f7f9fd;
+    --surface-low: #f2f4f8;
+    --surface-container: #eceef2;
+    --surface-high: #e6e8ec;
+    --surface-highest: #e0e3e6;
+    --card: #ffffff;
+    --card-border: #e2e8f0;
+    --card-border-hover: #cbd5e1;
+    --text: #181c1f;
+    --text-sec: #475569;
+    --muted: #64748b;
+    --primary: #006c49;
+    --primary-bright: #10b981;
+    --primary-fixed: #6ffbbe;
+    --primary-tint: #ecfdf5;
+    --on-primary-fixed: #002113;
+    --on-primary-var: #005236;
+    --sec-container: #d0e1fb;
+    --on-sec-container: #38485d;
+    --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+    --shadow-md: 0 8px 24px -4px rgba(15, 23, 42, 0.07), 0 2px 8px -2px rgba(15, 23, 42, 0.03);
+    --r-again-bg: #ffdad6; --r-again-fg: #93000a; --r-again-bd: #fecaca;
+    --r-hard-bg: #d3e4fe;  --r-hard-fg: #0b1c30;  --r-hard-bd: #bfdbfe;
+    --r-good-bg: #dae2fd;  --r-good-fg: #131b2e;  --r-good-bd: #c7d2fe;
+    --r-easy-bg: #6ffbbe;  --r-easy-fg: #002113;  --r-easy-bd: #4edea3;
+    --hm-0: #e6e8ec; --hm-1: #beffdb; --hm-2: #6ffbbe; --hm-3: #10b981; --hm-4: #006c49;
+    --header-bg: rgba(247, 249, 253, 0.85);
+  }
+  body.dark {
+    --surface: #0b1120;
+    --surface-low: #111827;
+    --surface-container: #1a2335;
+    --surface-high: #233047;
+    --surface-highest: #2b3a55;
+    --card: #151f32;
+    --card-border: #25334d;
+    --card-border-hover: #3b5178;
+    --text: #f3f6fb;
+    --text-sec: #cbd5e1;
+    --muted: #94a3b8;
+    --primary: #10b981;
+    --primary-bright: #34d399;
+    --primary-fixed: rgba(16, 185, 129, 0.22);
+    --primary-tint: rgba(16, 185, 129, 0.14);
+    --on-primary-fixed: #6ffbbe;
+    --on-primary-var: #6ffbbe;
+    --sec-container: rgba(59, 130, 246, 0.2);
+    --on-sec-container: #93c5fd;
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.35);
+    --r-again-bg: rgba(239, 68, 68, 0.18); --r-again-fg: #fca5a5; --r-again-bd: rgba(239, 68, 68, 0.4);
+    --r-hard-bg: rgba(245, 158, 11, 0.18); --r-hard-fg: #fcd34d;  --r-hard-bd: rgba(245, 158, 11, 0.4);
+    --r-good-bg: rgba(59, 130, 246, 0.2);  --r-good-fg: #93c5fd;  --r-good-bd: rgba(59, 130, 246, 0.4);
+    --r-easy-bg: rgba(16, 185, 129, 0.22); --r-easy-fg: #6ee7b7;  --r-easy-bd: rgba(16, 185, 129, 0.45);
+    --hm-0: #1e293b; --hm-1: #064e3b; --hm-2: #047857; --hm-3: #10b981; --hm-4: #34d399;
+    --header-bg: rgba(11, 17, 32, 0.86);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Inter", "Segoe UI", "Microsoft YaHei UI", system-ui, -apple-system, sans-serif;
+    background: var(--surface);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: "JetBrains Mono", "Consolas", monospace; }
+
+  /* Frosted Header (Stitch Screen 1) */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    height: 62px;
+    background: var(--header-bg);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--card-border);
+  }
+  .topbar-inner {
+    max-width: 1160px; height: 100%; margin: 0 auto; padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand-group { display: flex; align-items: center; gap: 20px; }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
+  .logo {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: linear-gradient(135deg, #10b981 0%, #006c49 100%);
+    color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px;
+    box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);
+  }
+  .ver-pill {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    background: var(--surface-high); color: var(--text-sec); font-weight: 500;
+  }
+  .nav-pill {
+    display: flex; align-items: center; gap: 4px; padding: 4px;
+    border-radius: 12px; background: var(--surface-low); border: 1px solid var(--card-border);
+  }
+  .nav-pill button {
+    border: 0; background: transparent; color: var(--muted);
+    padding: 6px 14px; border-radius: 8px; cursor: pointer;
+    font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px;
+    transition: all 0.15s;
+  }
+  .nav-pill button:hover { color: var(--text); background: var(--surface-container); }
+  .nav-pill button.active {
+    background: var(--card); color: var(--text); font-weight: 600;
+    box-shadow: var(--shadow-sm);
+  }
+  .due-chip {
+    font-size: 11px; padding: 1px 7px; border-radius: 999px;
+    background: var(--primary-bright); color: #002113; font-weight: 700;
+  }
+  .actions { display: flex; align-items: center; gap: 8px; }
+  .btn {
+    border: 1px solid var(--card-border); background: var(--card); color: var(--text);
+    padding: 7px 13px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;
+  }
+  .btn:hover { background: var(--surface-low); border-color: var(--card-border-hover); }
+  .btn-primary {
+    background: var(--primary-bright); border-color: var(--primary-bright); color: #002113; font-weight: 600;
+    box-shadow: 0 1px 3px rgba(16, 185, 129, 0.25);
+  }
+  .btn-primary:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-icon { padding: 7px 9px; color: var(--text-sec); }
+  .btn-danger { color: #dc2626; border-color: rgba(220, 38, 38, 0.25); }
+  .btn-danger:hover { background: rgba(220, 38, 38, 0.08); border-color: #dc2626; }
+  .divider-v { width: 1px; height: 18px; background: var(--card-border); }
+
+  /* Main Container */
+  .container { max-width: 1160px; margin: 0 auto; padding: 24px 24px 48px; display: flex; flex-direction: column; gap: 22px; }
+
+  /* Stitch Top Overview Strip: Left 2x2 KPI + Right 12-Week Heatmap */
+  .overview-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 18px; align-items: stretch; }
+  .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .kpi-card {
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 14px;
+    padding: 15px 16px; display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: var(--shadow-sm); transition: border-color 0.15s;
+  }
+  .kpi-card:hover { border-color: var(--card-border-hover); }
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; display: flex; align-items: center; gap: 5px; }
+  .kpi-badge {
+    font-size: 11px; padding: 2px 7px; border-radius: 999px; font-weight: 600;
+    background: var(--primary-fixed); color: var(--on-primary-var);
+  }
+  .kpi-badge.sec { background: var(--sec-container); color: var(--on-sec-container); }
+  .kpi-badge.plain { background: transparent; color: var(--muted); font-weight: 500; padding: 0; }
+  .kpi-bottom { margin-top: 10px; display: flex; align-items: baseline; justify-content: space-between; }
+  .kpi-val { font-size: 30px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; }
+  .kpi-sub { font-size: 11px; color: var(--muted); }
+
+  .heatmap-card {
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 14px;
+    padding: 16px 18px; display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: var(--shadow-sm);
+  }
+  .hm-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .hm-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .hm-title { font-size: 15px; font-weight: 600; }
+  .streak-pill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px;
+    background: var(--surface-container); color: var(--text-sec); font-size: 11px; font-weight: 500;
+  }
+  .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary-bright); display: inline-block; }
+  .hm-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .hm-legend { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
+  .hm-leg-box { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .hm-matrix {
+    display: grid; grid-template-columns: repeat(12, 1fr); gap: 7px; margin: 12px 0 8px;
+  }
+  .hm-col { display: flex; flex-direction: column; gap: 5px; align-items: center; }
+  .hm-cell { width: 15px; height: 15px; border-radius: 4px; background: var(--hm-0); transition: transform 0.12s; }
+  .hm-cell:hover { transform: scale(1.2); }
+  .hm-cell.l1 { background: var(--hm-1); }
+  .hm-cell.l2 { background: var(--hm-2); }
+  .hm-cell.l3 { background: var(--hm-3); }
+  .hm-cell.l4 { background: var(--hm-4); }
+  .hm-cell.today { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .hm-foot {
+    display: flex; justify-content: space-between; padding-top: 8px;
+    border-top: 1px solid var(--surface-container); font-size: 11px; color: var(--muted);
+  }
+
+  /* Views */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* Centered Flashcard Stage (Stitch Screen 1, max-w 680px) */
+  .stage-wrap { max-width: 700px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  .stage-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .pill {
+    padding: 5px 12px; border-radius: 999px; border: 1px solid var(--card-border);
+    background: var(--card); color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 500;
+    transition: all 0.15s;
+  }
+  .pill:hover { color: var(--text); border-color: var(--card-border-hover); }
+  .pill.active {
+    background: var(--primary-tint); color: var(--primary); border-color: var(--primary-bright); font-weight: 600;
+  }
+  .progress-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 2px; }
+  .prog-left { display: flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 500; color: var(--text-sec); }
+  .prog-track { width: 120px; height: 6px; border-radius: 999px; background: var(--surface-container); overflow: hidden; }
+  .prog-fill { height: 100%; border-radius: 999px; background: var(--primary-bright); transition: width 0.25s; }
+  .kbd-pill {
+    font-size: 11px; padding: 4px 10px; border-radius: 8px;
+    background: var(--surface-low); color: var(--muted); border: 1px solid var(--card-border);
+  }
+
+  .flashcard {
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 18px;
+    padding: 28px 32px; min-height: 350px; box-shadow: var(--shadow-md);
+    display: flex; flex-direction: column; justify-content: space-between;
+    cursor: pointer; transition: border-color 0.2s, transform 0.15s;
+  }
+  .flashcard:hover { border-color: var(--card-border-hover); }
+  .fc-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .fc-tags { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .chip {
+    font-size: 11px; padding: 2px 9px; border-radius: 999px; font-weight: 600;
+    background: var(--primary-fixed); color: var(--on-primary-var);
+  }
+  .chip.sent { background: #ede9fe; color: #5b21b6; }
+  body.dark .chip.sent { background: rgba(139, 92, 246, 0.22); color: #c4b5fd; }
+  .chip.src { background: var(--surface-container); color: var(--text-sec); border-radius: 6px; font-weight: 500; }
+  .chip.mastered { background: var(--primary-tint); color: var(--primary); }
+  .chip.due { background: #fef3c7; color: #b45309; }
+  body.dark .chip.due { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+  .stars { font-size: 12px; color: var(--primary-bright); letter-spacing: 1px; margin-left: 4px; }
+
+  .speak-btn {
+    border: 1px solid var(--card-border); background: var(--surface-low); color: var(--text);
+    padding: 5px 12px; border-radius: 999px; cursor: pointer; font-size: 12px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s;
+  }
+  .speak-btn:hover { background: var(--surface-container); border-color: var(--primary-bright); color: var(--primary); }
+
+  .fc-center { text-align: center; padding: 18px 8px; display: flex; flex-direction: column; align-items: center; }
+  .fc-word { font-size: 36px; font-weight: 700; letter-spacing: -0.025em; color: var(--text); word-break: break-word; }
+  .fc-word.is-sent { font-size: 22px; font-weight: 600; line-height: 1.55; letter-spacing: -0.01em; }
+  .fc-ipa { margin-top: 6px; font-size: 13px; color: var(--primary); font-weight: 600; }
+  .fc-hairline { width: 56px; height: 2px; border-radius: 99px; background: var(--surface-high); margin: 18px 0; }
+  .fc-meaning { font-size: 20px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
+  .fc-gloss { font-size: 13px; color: var(--muted); font-style: italic; margin-top: 6px; max-width: 480px; }
+  .fc-note-box {
+    width: 100%; margin-top: 16px; padding: 12px 16px; border-radius: 12px;
+    background: var(--surface-low); border: 1px solid var(--card-border);
+    text-align: left; font-size: 13px; color: var(--text-sec);
+  }
+  .fc-prompt-flip { text-align: center; font-size: 12px; color: var(--muted); padding-top: 12px; }
+
+  /* Stitch 4 Pastel Rating Buttons */
+  .rate-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .rate-btn {
+    padding: 11px 10px; border-radius: 12px; border: 1px solid transparent;
+    cursor: pointer; text-align: center; transition: transform 0.12s, filter 0.15s;
+  }
+  .rate-btn:hover { transform: translateY(-2px); filter: brightness(0.97); }
+  .rate-head { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 700; }
+  .keycap {
+    font-size: 11px; padding: 0 5px; border-radius: 5px;
+    background: rgba(255, 255, 255, 0.72); color: inherit; font-weight: 700;
+  }
+  body.dark .keycap { background: rgba(0, 0, 0, 0.28); }
+  .rate-sub { font-size: 11px; margin-top: 3px; opacity: 0.85; font-weight: 500; }
+  .r-1 { background: var(--r-again-bg); color: var(--r-again-fg); border-color: var(--r-again-bd); }
+  .r-2 { background: var(--r-hard-bg);  color: var(--r-hard-fg);  border-color: var(--r-hard-bd); }
+  .r-3 { background: var(--r-good-bg);  color: var(--r-good-fg);  border-color: var(--r-good-bd); }
+  .r-4 { background: var(--r-easy-bg);  color: var(--r-easy-fg);  border-color: var(--r-easy-bd); }
+
+  /* Recall & Cloze Card */
+  .recall-card {
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 18px;
+    padding: 28px 32px; box-shadow: var(--shadow-md);
+  }
+  .recall-q { font-size: 20px; font-weight: 600; margin: 14px 0 8px; line-height: 1.6; }
+  .cloze-blank {
+    display: inline-block; padding: 0 10px; border-bottom: 2px solid var(--primary-bright);
+    color: var(--primary); font-weight: 700;
+  }
+  .recall-input {
+    width: 100%; padding: 12px 15px; font-size: 17px; border-radius: 10px;
+    border: 1.5px solid var(--card-border); background: var(--surface-low); color: var(--text);
+    outline: none; margin-top: 14px; transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .recall-input:focus { border-color: var(--primary-bright); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); background: var(--card); }
+
+  /* Library List (Stitch High-Density Rows) */
+  .lib-bar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+  .search-box {
+    flex: 1; min-width: 240px; height: 40px; padding: 0 14px; border-radius: 10px;
+    border: 1px solid var(--card-border); background: var(--card); color: var(--text); font-size: 14px; outline: none;
+  }
+  .search-box:focus { border-color: var(--primary-bright); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14); }
+  .list-panel {
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 16px;
+    overflow: hidden; box-shadow: var(--shadow-sm);
+  }
+  .list-row {
+    padding: 14px 18px; border-bottom: 1px solid var(--surface-low);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+    border-left: 3px solid transparent; transition: all 0.12s;
+  }
+  .list-row:last-child { border-bottom: 0; }
+  .list-row:hover { background: var(--surface-low); border-left-color: var(--primary-bright); }
+  .row-main { flex: 1; min-width: 0; }
+  .row-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 15px; font-weight: 600; }
+  .row-trans { font-size: 14px; color: var(--primary); font-weight: 600; margin-top: 4px; }
+  .row-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .row-ops { display: flex; gap: 6px; flex-shrink: 0; }
+
+  .empty {
+    text-align: center; padding: 52px 24px; background: var(--card);
+    border: 1px dashed var(--card-border); border-radius: 16px; color: var(--muted);
+  }
+  .empty h3 { color: var(--text); margin-bottom: 8px; font-size: 17px; }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35); backdrop-filter: blur(4px);
+    z-index: 60; display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 500px; background: var(--card);
+    border: 1px solid var(--card-border); border-radius: 18px; padding: 22px 24px;
+    box-shadow: var(--shadow-md);
+  }
+  .modal h3 { font-size: 17px; font-weight: 700; margin-bottom: 14px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+  .field input, .field textarea, .field select {
+    width: 100%; padding: 9px 12px; border-radius: 8px;
+    border: 1px solid var(--card-border); background: var(--surface-low); color: var(--text);
+    font-family: inherit; font-size: 14px; outline: none;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--primary-bright); background: var(--card); }
+  .field textarea { min-height: 68px; resize: vertical; }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+  .toast {
+    position: fixed; right: 22px; bottom: 22px; background: #181c1f; color: #f7f9fd;
+    padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    border-left: 3px solid var(--primary-bright); box-shadow: var(--shadow-md);
+    opacity: 0; pointer-events: none; transition: opacity 0.2s; z-index: 90;
+  }
+  .toast.show { opacity: 1; }
+  .page-foot {
+    margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--card-border);
+    display: flex; justify-content: space-between; font-size: 11px; color: var(--muted);
+  }
+  @media (max-width: 900px) {
+    .overview-grid { grid-template-columns: 1fr; }
+    .rate-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  /* Nested Deck Bar & Tree Modal (Anki-style) */
+  .deck-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 14px;
+    padding: 10px 14px; margin-bottom: 18px; box-shadow: var(--shadow-sm);
+  }
+  .deck-chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 1; }
+  .deck-chip {
+    border: 1px solid var(--card-border); background: var(--surface-low); color: var(--text-sec);
+    padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 500;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.14s;
+  }
+  .deck-chip:hover { border-color: var(--primary-bright); color: var(--text); }
+  .deck-chip.active {
+    background: var(--primary-tint); border-color: var(--primary-bright);
+    color: var(--primary-bright); font-weight: 600;
+  }
+  .deck-chip.child { padding-left: 10px; font-size: 12px; opacity: 0.95; }
+  .deck-cnt {
+    font-size: 11px; padding: 1px 6px; border-radius: 999px;
+    background: var(--surface-high); color: var(--muted); font-family: "JetBrains Mono", Consolas, monospace;
+  }
+  .deck-chip.active .deck-cnt { background: var(--primary-fixed); color: var(--on-primary-fixed); }
+  .chip.deck { background: var(--surface-high); color: var(--text-sec); }
+  .deck-tree-list { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; margin-bottom: 14px; }
+  .deck-tree-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 8px 12px; border-radius: 10px; background: var(--surface-low); border: 1px solid var(--card-border);
+  }
+  .deck-tree-name { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; min-width: 0; }
+  .deck-tree-ops { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .deck-tree-ops .btn { padding: 4px 9px; font-size: 11.5px; }
+  .btn-bell-on { background: var(--primary-tint); border-color: var(--primary-bright); color: var(--primary-bright); }
+  .btn-bell-off { opacity: 0.65; }
+</style>
+</head>
+<body class="dark">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="brand">
+          <div class="logo">H</div>
+          <span>HarperStudy</span>
+          <span class="ver-pill mono">v2.0</span>
+        </div>
+        <nav class="nav-pill">
+          <button id="tab-review" class="active" onclick="switchTab('review')">
+            <span data-i18n="tabReview">闪卡复习</span>
+            <span id="due-badge" class="due-chip mono">0</span>
+          </button>
+          <button id="tab-recall" onclick="switchTab('recall')" data-i18n="tabRecall">拼写与完形回忆</button>
+          <button id="tab-library" onclick="switchTab('library')" data-i18n="tabLibrary">单词与句子本</button>
+        </nav>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="openModal()" data-i18n="addCard">+ 添加词条</button>
+        <div class="divider-v"></div>
+        <button class="btn btn-icon mono" onclick="exportFile('obsidian')" title="Export Markdown">MD</button>
+        <button class="btn btn-icon mono" onclick="exportFile('csv')" title="Export CSV">CSV</button>
+        <select id="sel-ui-lang" onchange="changeUiLang(this.value)" style="height:34px;padding:0 8px;border-radius:9px;border:1px solid var(--card-border);background:var(--surface-low);color:var(--text-sec);font-size:12px;font-weight:600;cursor:pointer;outline:none;">
+          <option value="auto">🌐 Auto (OS)</option>
+          <option value="zh">简体中文</option>
+          <option value="en">English</option>
+          <option value="fi">Suomi</option>
+          <option value="sv">Svenska</option>
+          <option value="de">Deutsch</option>
+          <option value="fr">Français</option>
+          <option value="es">Español</option>
+          <option value="ja">日本語</option>
+        </select>
+        <button class="btn btn-icon" onclick="toggleTheme()" title="Theme" id="theme-btn">☀</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Top Section: 2x2 KPI Cards + 12-Week Emerald Heatmap (Stitch Screen 1) -->
+    <section class="overview-grid">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label" data-i18n="kpiDue">🕒 今日待复习</span>
+            <span id="st-due-pill" class="kpi-badge mono">就绪</span>
+          </div>
+          <div class="kpi-bottom">
+            <span id="st-due" class="kpi-val">0</span>
+            <span id="st-today-sub" class="kpi-sub">今日已学 0 次</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label" data-i18n="kpiWords">📖 单词本</span>
+            <span class="kpi-badge plain mono" data-i18n="kpiCap">总容量</span>
+          </div>
+          <div class="kpi-bottom">
+            <span id="st-words" class="kpi-val">0</span>
+            <span class="kpi-sub" data-i18n="kpiWordsSub">收录核心词汇</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label" data-i18n="kpiSents">❝ 句子本</span>
+            <span class="kpi-badge plain mono" data-i18n="kpiCtx">语境库</span>
+          </div>
+          <div class="kpi-bottom">
+            <span id="st-sents" class="kpi-val">0</span>
+            <span class="kpi-sub" data-i18n="kpiSentsSub">语境沉浸例句</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label" data-i18n="kpiMastered">✓ 已掌握</span>
+            <span id="st-rate" class="kpi-badge sec mono">0%</span>
+          </div>
+          <div class="kpi-bottom">
+            <span id="st-mastered" class="kpi-val">0</span>
+            <span class="kpi-sub" data-i18n="kpiMasteredSub">稳固记忆 (≥21天)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="heatmap-card">
+        <div class="hm-head">
+          <div>
+            <div class="hm-title-row">
+              <span class="hm-title" data-i18n="hmTitle">12周记忆与复习热力</span>
+              <span class="streak-pill mono"><span class="pulse-dot"></span><span id="st-streak">连续打卡 0 天</span></span>
+            </div>
+            <div id="st-week-summary" class="hm-sub">本周已复习 0 次 · 100% 本地独立存储</div>
+          </div>
+          <div class="hm-legend">
+            <span>少</span>
+            <span class="hm-leg-box" style="background:var(--hm-0)"></span>
+            <span class="hm-leg-box" style="background:var(--hm-1)"></span>
+            <span class="hm-leg-box" style="background:var(--hm-2)"></span>
+            <span class="hm-leg-box" style="background:var(--hm-3)"></span>
+            <span class="hm-leg-box" style="background:var(--hm-4)"></span>
+            <span>多</span>
+          </div>
+        </div>
+        <div id="heatmap" class="hm-matrix"></div>
+        <div class="hm-foot mono">
+          <span>12 周前</span>
+          <span>6 周前</span>
+          <span style="color:var(--primary);font-weight:600;">本周 (进行中)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Nested Deck Switcher Bar (Anki-style parent::child) -->
+    <section class="deck-bar">
+      <div class="deck-chips" id="deck-bar-chips"></div>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+        <button class="btn" onclick="openDeckModal()" style="padding:6px 12px;font-size:12.5px;" data-i18n="manageDecks">📂 管理卡片组</button>
+      </div>
+    </section>
+
+    <!-- View 1: Flashcard Review -->
+    <section id="view-review" class="view active">
+      <div class="stage-wrap">
+        <div class="stage-bar">
+          <div class="pills">
+            <button class="pill active" onclick="setReviewFilter('due', this)" data-i18n="fDue">全部待复习</button>
+            <button class="pill" onclick="setReviewFilter('due_word', this)" data-i18n="fWord">仅单词</button>
+            <button class="pill" onclick="setReviewFilter('due_sentence', this)" data-i18n="fSent">仅句子</button>
+            <button class="pill" onclick="setReviewFilter('all', this)" data-i18n="fAll">提前练习全部</button>
+          </div>
+          <label style="font-size:12px;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:5px;">
+            <input type="checkbox" id="chk-autospeak" checked /> <span data-i18n="autoSpeak">自动朗读</span>
+          </label>
+        </div>
+        <div class="progress-row">
+          <div class="prog-left">
+            <span id="review-progress">今日任务 0 / 0</span>
+            <div class="prog-track"><div id="prog-fill" class="prog-fill" style="width:0%"></div></div>
+          </div>
+          <div class="kbd-pill mono" data-i18n="kbdHint">按空格翻转 · 1-4 评级 · R 朗读</div>
+        </div>
+        <div id="review-stage"></div>
+      </div>
+    </section>
+
+    <!-- View 2: Spelling & Cloze Recall -->
+    <section id="view-recall" class="view">
+      <div class="stage-wrap">
+        <div class="stage-bar">
+          <div class="pills">
+            <button class="pill active" onclick="setRecallMode('spelling', this)">单词拼写默写</button>
+            <button class="pill" onclick="setRecallMode('cloze', this)">句子完形填空 (Cloze)</button>
+          </div>
+          <button class="btn" onclick="nextRecallCard()">换一题 ↻</button>
+        </div>
+        <div id="recall-stage"></div>
+      </div>
+    </section>
+
+    <!-- View 3: Word & Sentence Library -->
+    <section id="view-library" class="view">
+      <div class="lib-bar">
+        <input id="lib-search" class="search-box" placeholder="搜索英文、中文释义、笔记或来源（如 Obsidian / Chrome / Word）…" oninput="renderLibrary()" />
+        <div class="pills">
+          <button class="pill active" onclick="setLibFilter('all', this)">全部</button>
+          <button class="pill" onclick="setLibFilter('word', this)">单词本</button>
+          <button class="pill" onclick="setLibFilter('sentence', this)">句子本</button>
+          <button class="pill" onclick="setLibFilter('due', this)">待复习</button>
+          <button class="pill" onclick="setLibFilter('mastered', this)">已掌握</button>
+        </div>
+      </div>
+      <div id="lib-list"></div>
+    </section>
+
+    <footer class="page-foot mono">
+      <span>HarperStudy 独立间隔重复记忆系统 · Pure Rust Local Engine</span>
+      <span id="foot-summary">0 Cards · 100% Local</span>
+    </footer>
+  </main>
+
+  <!-- Add / Edit Modal -->
+  <div id="modal-bg" class="modal-bg" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <h3 id="modal-title">添加词条</h3>
+      <input type="hidden" id="m-id" />
+      <div class="field">
+        <label>所属卡片组（支持多级嵌套，如 英语::Unit 1）</label>
+        <input id="m-deck" list="deck-datalist" placeholder="默认卡片组 或 英语::Unit 1" />
+        <datalist id="deck-datalist"></datalist>
+      </div>
+      <div class="field">
+        <label>类型</label>
+        <select id="m-kind">
+          <option value="word">单词 / 短语</option>
+          <option value="sentence">句子 / 摘录</option>
+        </select>
+      </div>
+      <div class="field"><label>英文原文</label><textarea id="m-text" placeholder="例如 ephemeral 或 I appreciate your prompt response."></textarea></div>
+      <div class="field"><label>中文释义 / 译文</label><textarea id="m-trans" placeholder="例如 短暂的；转瞬即逝的"></textarea></div>
+      <div class="field"><label>音标（可选）</label><input id="m-phonetic" class="mono" placeholder="例如 /ɪˈfem.ər.əl/" /></div>
+      <div class="field"><label>记忆线索 / 个人笔记（可选）</label><textarea id="m-note" placeholder="词根联想或语境备注"></textarea></div>
+      <div class="field"><label>来源（可选）</label><input id="m-source" placeholder="例如 Obsidian / Chrome / Word" /></div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveModal()">保存词条</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deck Tree Manager Modal -->
+  <div id="deck-modal-bg" class="modal-bg" onclick="if(event.target===this) closeDeckModal()">
+    <div class="modal" style="max-width:560px;">
+      <h3>管理多级卡片组（支持 :: 嵌套子组）</h3>
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <input id="new-deck-name" style="flex:1;padding:8px 12px;border-radius:10px;border:1px solid var(--card-border);background:var(--surface-low);color:var(--text);font-size:13px;" placeholder="输入新组名，例如 英语::Unit 1 或 芬兰语::日常" />
+        <button class="btn btn-primary" onclick="createDeckFromInput()">+ 新建</button>
+      </div>
+      <div id="deck-tree-list" class="deck-tree-list"></div>
+      <div class="modal-foot">
+        <button class="btn" onclick="closeDeckModal()">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+<script>
+let STATE = { cards: [], decks: ['默认卡片组'], popup_decks: [], daily_reviews: {}, now: 0, today: '', previews: {}, ui_lang: 'auto', effective_ui_lang: 'en' };
+let UI_LANG = 'en';
+let currentDeck = localStorage.getItem('hs_deck') || 'ALL';
+let currentTab = 'review';
+
+const HS_I18N = {
+  zh: {
+    pageTitle: 'HarperStudy 单词本', addCard: '+ 添加词条', tabReview: '闪卡复习', tabRecall: '拼写与完形回忆', tabLibrary: '单词与句子本',
+    kpiDue: '🕒 今日待复习', kpiWords: '📖 单词本', kpiCap: '总容量', kpiWordsSub: '收录核心词汇',
+    kpiSents: '❝ 句子本', kpiCtx: '语境库', kpiSentsSub: '语境沉浸例句', kpiMastered: '✓ 已掌握', kpiMasteredSub: '稳固记忆 (≥21天)',
+    hmTitle: '12周记忆与复习热力', manageDecks: '📂 管理卡片组', allDecks: '全部卡片组',
+    fDue: '全部待复习', fWord: '仅单词', fSent: '仅句子', fAll: '提前练习全部', autoSpeak: '自动朗读',
+    kbdHint: '按空格翻转 · 1-4 评级 · R 朗读', r1: '重来', r2: '困难', r3: '良好', r4: '简单', speak: '🔊 朗读'
+  },
+  en: {
+    pageTitle: 'HarperStudy Vocabulary', addCard: '+ Add Card', tabReview: 'Flashcards', tabRecall: 'Spelling & Cloze', tabLibrary: 'Library',
+    kpiDue: '🕒 Due Today', kpiWords: '📖 Words', kpiCap: 'Total', kpiWordsSub: 'Core vocabulary',
+    kpiSents: '❝ Sentences', kpiCtx: 'Context', kpiSentsSub: 'Example sentences', kpiMastered: '✓ Mastered', kpiMasteredSub: 'Long-term (≥21d)',
+    hmTitle: '12-Week Review Heatmap', manageDecks: '📂 Manage Decks', allDecks: 'All Decks',
+    fDue: 'All Due', fWord: 'Words', fSent: 'Sentences', fAll: 'Practice All', autoSpeak: 'Auto Speak',
+    kbdHint: 'Space flip · 1-4 rate · R speak', r1: 'Again', r2: 'Hard', r3: 'Good', r4: 'Easy', speak: '🔊 Speak'
+  },
+  fi: {
+    pageTitle: 'HarperStudy Sanasto', addCard: '+ Lisää kortti', tabReview: 'Kertaus', tabRecall: 'Kirjoitus & Aukko', tabLibrary: 'Sanakirja',
+    kpiDue: '🕒 Tänään', kpiWords: '📖 Sanat', kpiCap: 'Yht.', kpiWordsSub: 'Keskeiset sanat',
+    kpiSents: '❝ Lauseet', kpiCtx: 'Konteksti', kpiSentsSub: 'Esimerkkilauseet', kpiMastered: '✓ Hallittu', kpiMasteredSub: 'Pitkä muisti (≥21pv)',
+    hmTitle: '12 viikon aktiivisuus', manageDecks: '📂 Hallitse pakkoja', allDecks: 'Kaikki pakat',
+    fDue: 'Erääntyneet', fWord: 'Vain sanat', fSent: 'Vain lauseet', fAll: 'Harjoittele kaikki', autoSpeak: 'Automaattinen puhe',
+    kbdHint: 'Välilyönti käännä · 1-4 arvioi · R puhu', r1: 'Uudelleen', r2: 'Vaikea', r3: 'Hyvä', r4: 'Helppo', speak: '🔊 Puhu'
+  },
+  sv: {
+    pageTitle: 'HarperStudy Ordlista', addCard: '+ Lägg till', tabReview: 'Flashcards', tabRecall: 'Stavning & Lucktext', tabLibrary: 'Bibliotek',
+    kpiDue: '🕒 Att repetera', kpiWords: '📖 Ord', kpiCap: 'Totalt', kpiWordsSub: 'Viktiga ord',
+    kpiSents: '❝ Meningar', kpiCtx: 'Kontext', kpiSentsSub: 'Exempelmeningar', kpiMastered: '✓ Bemästrad', kpiMasteredSub: 'Långtidsminne (≥21d)',
+    hmTitle: '12 veckors aktivitet', manageDecks: '📂 Hantera lekar', allDecks: 'Alla kortlekar',
+    fDue: 'Att öva', fWord: 'Endast ord', fSent: 'Endast meningar', fAll: 'Öva alla', autoSpeak: 'Läs upp',
+    kbdHint: 'Mellanslag vänd · 1-4 betyg · R läs', r1: 'Igen', r2: 'Svår', r3: 'Bra', r4: 'Lätt', speak: '🔊 Läs'
+  },
+  de: {
+    pageTitle: 'HarperStudy Vokabeln', addCard: '+ Neue Karte', tabReview: 'Lernkarten', tabRecall: 'Schreiben & Lücke', tabLibrary: 'Bibliothek',
+    kpiDue: '🕒 Heute fällig', kpiWords: '📖 Wörter', kpiCap: 'Gesamt', kpiWordsSub: 'Kernwortschatz',
+    kpiSents: '❝ Sätze', kpiCtx: 'Kontext', kpiSentsSub: 'Beispielsätze', kpiMastered: '✓ Gemeistert', kpiMasteredSub: 'Langzeit (≥21T)',
+    hmTitle: '12-Wochen-Verlauf', manageDecks: '📂 Stapel verwalten', allDecks: 'Alle Stapel',
+    fDue: 'Alle fällig', fWord: 'Nur Wörter', fSent: 'Nur Sätze', fAll: 'Alle üben', autoSpeak: 'Vorlesen',
+    kbdHint: 'Leertaste drehen · 1-4 bewerten · R sprechen', r1: 'Nochmal', r2: 'Schwer', r3: 'Gut', r4: 'Einfach', speak: '🔊 Vorlesen'
+  },
+  fr: {
+    pageTitle: 'HarperStudy Vocabulaire', addCard: '+ Ajouter', tabReview: 'Cartes', tabRecall: 'Dictée & Texte à trous', tabLibrary: 'Bibliothèque',
+    kpiDue: '🕒 À revoir', kpiWords: '📖 Mots', kpiCap: 'Total', kpiWordsSub: 'Vocabulaire clé',
+    kpiSents: '❝ Phrases', kpiCtx: 'Contexte', kpiSentsSub: 'Phrases d’exemple', kpiMastered: '✓ Maîtrisé', kpiMasteredSub: 'Long terme (≥21j)',
+    hmTitle: 'Activité sur 12 semaines', manageDecks: '📂 Gérer paquets', allDecks: 'Tous les paquets',
+    fDue: 'À revoir', fWord: 'Mots', fSent: 'Phrases', fAll: 'Tout pratiquer', autoSpeak: 'Lecture auto',
+    kbdHint: 'Espace retourner · 1-4 noter · R lire', r1: 'Revoir', r2: 'Difficile', r3: 'Bien', r4: 'Facile', speak: '🔊 Lire'
+  },
+  es: {
+    pageTitle: 'HarperStudy Vocabulario', addCard: '+ Añadir', tabReview: 'Tarjetas', tabRecall: 'Ortografía y Huecos', tabLibrary: 'Biblioteca',
+    kpiDue: '🕒 Pendientes', kpiWords: '📖 Palabras', kpiCap: 'Total', kpiWordsSub: 'Vocabulario clave',
+    kpiSents: '❝ Frases', kpiCtx: 'Contexto', kpiSentsSub: 'Frases de ejemplo', kpiMastered: '✓ Dominado', kpiMasteredSub: 'Largo plazo (≥21d)',
+    hmTitle: 'Mapa de 12 semanas', manageDecks: '📂 Gestionar mazos', allDecks: 'Todos los mazos',
+    fDue: 'Pendientes', fWord: 'Palabras', fSent: 'Frases', fAll: 'Practicar todo', autoSpeak: 'Leer auto',
+    kbdHint: 'Espacio girar · 1-4 puntuar · R leer', r1: 'Otra vez', r2: 'Difícil', r3: 'Bien', r4: 'Fácil', speak: '🔊 Leer'
+  },
+  ja: {
+    pageTitle: 'HarperStudy 単語帳', addCard: '+ 追加', tabReview: 'フラッシュカード', tabRecall: 'スペル・穴埋め', tabLibrary: '単語・例文一覧',
+    kpiDue: '🕒 今日の復習', kpiWords: '📖 単語', kpiCap: '総数', kpiWordsSub: '収録単語',
+    kpiSents: '❝ 例文', kpiCtx: '文脈', kpiSentsSub: '収録例文', kpiMastered: '✓ 習得済み', kpiMasteredSub: '定着 (≥21日)',
+    hmTitle: '12週間の学習ヒートマップ', manageDecks: '📂 デッキ管理', allDecks: 'すべてのデッキ',
+    fDue: '復習待ち', fWord: '単語のみ', fSent: '例文のみ', fAll: 'すべて練習', autoSpeak: '自動音声',
+    kbdHint: 'Space 反転 · 1-4 評価 · R 音声', r1: 'もう一度', r2: '難しい', r3: '普通', r4: '簡単', speak: '🔊 音声'
+  }
+};
+
+function ht(key) {
+  const d = HS_I18N[UI_LANG] || HS_I18N.en;
+  return d[key] ?? HS_I18N.en[key] ?? key;
+}
+
+function applyStudyUiLang(eff) {
+  UI_LANG = HS_I18N[eff] ? eff : 'en';
+  document.title = ht('pageTitle');
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (k) el.textContent = ht(k);
+  });
+}
+
+async function changeUiLang(val) {
+  const res = await fetch('/api/ui-lang', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ ui_lang: val })
+  }).then(r => r.json());
+  if (res.ok) {
+    STATE.ui_lang = res.ui_lang;
+    STATE.effective_ui_lang = res.effective_ui_lang;
+    applyStudyUiLang(res.effective_ui_lang);
+    renderDeckBar();
+    renderReviewCard();
+  }
+}
+let reviewFilter = 'due';
+let reviewQueue = [];
+let reviewIndex = 0;
+let cardFlipped = false;
+
+let recallMode = 'spelling';
+let recallCard = null;
+let recallAnswer = '';
+let recallChecked = false;
+let libFilter = 'all';
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function toggleTheme() {
+  document.body.classList.toggle('dark');
+  const dark = document.body.classList.contains('dark');
+  localStorage.setItem('hs_theme', dark ? 'dark' : 'light');
+  document.getElementById('theme-btn').textContent = dark ? '☀' : '☾';
+}
+// Default to Dark Mode unless user explicitly chose light
+if (localStorage.getItem('hs_theme') === 'light') {
+  document.body.classList.remove('dark');
+  document.getElementById('theme-btn').textContent = '☾';
+} else {
+  document.body.classList.add('dark');
+  document.getElementById('theme-btn').textContent = '☀';
+}
+
+function speak(text) {
+  if (!text || !('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = /[\u4e00-\u9fa5]/.test(text) ? 'zh-CN' : 'en-US';
+    u.rate = 0.96;
+    window.speechSynthesis.speak(u);
+  } catch {}
+}
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function deckMatches(cardDeck, selected) {
+  if (!selected || selected === 'ALL') return true;
+  const cd = (cardDeck || '默认卡片组').trim();
+  return cd === selected || cd.startsWith(selected + '::');
+}
+
+function activeCards() {
+  return (STATE.cards || []).filter(c => deckMatches(c.deck, currentDeck));
+}
+
+function selectDeck(deck) {
+  currentDeck = deck || 'ALL';
+  localStorage.setItem('hs_deck', currentDeck);
+  renderDeckBar();
+  renderStats();
+  buildReviewQueue();
+  if (currentTab === 'recall') nextRecallCard();
+  if (currentTab === 'library') renderLibrary();
+}
+
+function renderDeckBar() {
+  const decks = STATE.decks || ['默认卡片组'];
+  if (currentDeck !== 'ALL' && !decks.includes(currentDeck)) {
+    currentDeck = 'ALL';
+  }
+  const now = STATE.now;
+  const allTotal = STATE.cards.length;
+  const allDue = STATE.cards.filter(c => c.due_at <= now).length;
+
+  let html = `<button class="deck-chip ${currentDeck === 'ALL' ? 'active' : ''}" onclick="selectDeck('ALL')">
+    <span>${esc(ht('allDecks'))}</span><span class="deck-cnt">${allDue}/${allTotal}</span>
+  </button>`;
+
+  for (const d of decks) {
+    const parts = d.split('::');
+    const depth = parts.length - 1;
+    const shortName = depth > 0 ? '└ ' + parts[parts.length - 1] : d;
+    const total = STATE.cards.filter(c => deckMatches(c.deck, d)).length;
+    const due = STATE.cards.filter(c => deckMatches(c.deck, d) && c.due_at <= now).length;
+    html += `<button class="deck-chip ${depth > 0 ? 'child' : ''} ${currentDeck === d ? 'active' : ''}" title="${esc(d)}" onclick="selectDeck(${JSON.stringify(d).replace(/"/g, '&quot;')})">
+      <span>${esc(shortName)}</span><span class="deck-cnt">${due}/${total}</span>
+    </button>`;
+  }
+  document.getElementById('deck-bar-chips').innerHTML = html;
+
+  const dl = document.getElementById('deck-datalist');
+  if (dl) {
+    dl.innerHTML = decks.map(d => `<option value="${esc(d)}"></option>`).join('');
+  }
+}
+
+function openDeckModal() {
+  renderDeckTree();
+  document.getElementById('deck-modal-bg').classList.add('open');
+  setTimeout(() => document.getElementById('new-deck-name').focus(), 40);
+}
+function closeDeckModal() {
+  document.getElementById('deck-modal-bg').classList.remove('open');
+}
+
+function isDeckInPopup(deck) {
+  const list = STATE.popup_decks || [];
+  if (list.length === 0) return true;
+  return list.some(sel => deck === sel || deck.startsWith(sel + '::'));
+}
+
+async function toggleStudyPopupDeck(deck) {
+  const decks = STATE.decks || ['默认卡片组'];
+  let checkedSet = new Set(decks.filter(d => isDeckInPopup(d)));
+  const subtree = decks.filter(d => d === deck || d.startsWith(deck + '::'));
+  if (checkedSet.has(deck)) {
+    subtree.forEach(d => checkedSet.delete(d));
+    const parts = deck.split('::');
+    for (let i = 1; i < parts.length; i++) checkedSet.delete(parts.slice(0, i).join('::'));
+  } else {
+    subtree.forEach(d => checkedSet.add(d));
+  }
+  const minimal = Array.from(checkedSet).filter(d => {
+    const parts = d.split('::');
+    for (let i = 1; i < parts.length; i++) {
+      if (checkedSet.has(parts.slice(0, i).join('::'))) return false;
+    }
+    return true;
+  });
+  const allCovered = decks.length > 0 && decks.every(d => minimal.some(sel => d === sel || d.startsWith(sel + '::')));
+  const payload = (minimal.length === 0 || allCovered) ? [] : minimal;
+  const res = await fetch('/api/popup-decks', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ popup_decks: payload })
+  }).then(r => r.json());
+  if (res.ok) {
+    STATE.popup_decks = res.popup_decks || [];
+    renderDeckTree();
+    showToast(isDeckInPopup(deck) ? `🔔 已加入右下角定时弹窗：${deck}` : `🔕 已移出右下角定时弹窗：${deck}`);
+  }
+}
+
+function renderDeckTree() {
+  const decks = STATE.decks || ['默认卡片组'];
+  const now = STATE.now;
+  const box = document.getElementById('deck-tree-list');
+  box.innerHTML = decks.map(d => {
+    const parts = d.split('::');
+    const depth = parts.length - 1;
+    const total = STATE.cards.filter(c => deckMatches(c.deck, d)).length;
+    const due = STATE.cards.filter(c => deckMatches(c.deck, d) && c.due_at <= now).length;
+    const isDef = d === '默认卡片组';
+    const inPop = isDeckInPopup(d);
+    const dAttr = JSON.stringify(d).replace(/"/g, '&quot;');
+    return `<div class="deck-tree-row" style="margin-left:${depth * 18}px;">
+      <div class="deck-tree-name">
+        <span>${depth > 0 ? '└ ' : '📂 '}${esc(parts[parts.length - 1])}</span>
+        <span class="deck-cnt">${due}/${total}</span>
+      </div>
+      <div class="deck-tree-ops">
+        <button class="btn ${inPop ? 'btn-bell-on' : 'btn-bell-off'}" onclick="toggleStudyPopupDeck(${dAttr})" title="切换是否参与右下角定时弹窗">${inPop ? '🔔 弹窗' : '🔕 不弹'}</button>
+        <button class="btn" onclick="addSubDeck(${dAttr})">+ 子组</button>
+        ${isDef ? '' : `<button class="btn" onclick="renameDeckPrompt(${dAttr})">重命名</button>`}
+        ${isDef ? '' : `<button class="btn btn-danger" onclick="deleteDeckPrompt(${dAttr})">删除</button>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function createDeckFromInput() {
+  const inp = document.getElementById('new-deck-name');
+  const name = inp.value.trim();
+  if (!name) return;
+  const res = await fetch('/api/decks/create', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ name })
+  }).then(r => r.json());
+  if (res.ok) {
+    inp.value = '';
+    showToast(`已创建卡片组：${res.deck}`);
+    await fetchState(true);
+    renderDeckTree();
+  } else {
+    showToast(res.error || '创建失败');
+  }
+}
+
+async function addSubDeck(parent) {
+  const sub = prompt(`在「${parent}」下新建子卡片组名称（例如 Unit 1）：`);
+  if (!sub || !sub.trim()) return;
+  const full = `${parent}::${sub.trim()}`;
+  const res = await fetch('/api/decks/create', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ name: full })
+  }).then(r => r.json());
+  if (res.ok) {
+    showToast(`已创建子卡片组：${res.deck}`);
+    await fetchState(true);
+    renderDeckTree();
+  }
+}
+
+async function renameDeckPrompt(oldName) {
+  const newName = prompt(`重命名卡片组（修改父组会自动同步所有子组）：`, oldName);
+  if (!newName || !newName.trim() || newName.trim() === oldName) return;
+  const res = await fetch('/api/decks/rename', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ old_name: oldName, new_name: newName.trim() })
+  }).then(r => r.json());
+  if (res.ok) {
+    if (currentDeck === oldName) currentDeck = res.deck;
+    showToast(`已重命名为：${res.deck}`);
+    await fetchState(true);
+    renderDeckTree();
+  } else {
+    showToast(res.error || '重命名失败');
+  }
+}
+
+async function deleteDeckPrompt(name) {
+  if (!confirm(`确定删除卡片组「${name}」（及其子组）吗？\n\n组内已有卡片将安全移回「默认卡片组」，不会丢失学习进度。`)) return;
+  const res = await fetch('/api/decks/delete', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ name, delete_cards: false })
+  }).then(r => r.json());
+  if (res.ok) {
+    if (deckMatches(currentDeck, name)) currentDeck = 'ALL';
+    showToast(`已删除「${name}」，卡片已安全移至默认卡片组`);
+    await fetchState(true);
+    renderDeckTree();
+  }
+}
+
+async function fetchState(rebuildQueue = false) {
+  const res = await fetch('/api/state');
+  STATE = await res.json();
+  const eff = STATE.effective_ui_lang || (navigator.language || 'en').slice(0, 2);
+  applyStudyUiLang(eff);
+  const sel = document.getElementById('sel-ui-lang');
+  if (sel) sel.value = STATE.ui_lang || 'auto';
+  renderDeckBar();
+  renderStats();
+  renderHeatmap();
+  if (rebuildQueue) buildReviewQueue();
+  else if (currentTab === 'review') renderReviewCard();
+  if (currentTab === 'library') renderLibrary();
+  if (currentTab === 'recall' && !recallCard) nextRecallCard();
+}
+
+function calcStreak() {
+  const map = STATE.daily_reviews || {};
+  let streak = 0;
+  const now = new Date();
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(now.getTime() - i * 86400000);
+    const ymd = d.toISOString().slice(0, 10);
+    if ((map[ymd] || 0) > 0) streak++;
+    else if (i > 0) break;
+  }
+  return streak;
+}
+
+function renderStats() {
+  const now = STATE.now;
+  const cards = activeCards();
+  const total = cards.length;
+  const due = cards.filter(c => c.due_at <= now).length;
+  const words = cards.filter(c => c.kind === 'word').length;
+  const sents = cards.filter(c => c.kind === 'sentence').length;
+  const mastered = cards.filter(c => c.state === 'mastered').length;
+  const pct = total ? ((mastered / total) * 100).toFixed(1) + '%' : '0%';
+  const todayCount = (STATE.daily_reviews && STATE.daily_reviews[STATE.today]) || 0;
+
+  let weekSum = 0;
+  const dNow = new Date();
+  for (let i = 0; i < 7; i++) {
+    const ymd = new Date(dNow.getTime() - i * 86400000).toISOString().slice(0, 10);
+    weekSum += (STATE.daily_reviews && STATE.daily_reviews[ymd]) || 0;
+  }
+
+  document.getElementById('st-due').textContent = due;
+  document.getElementById('due-badge').textContent = due;
+  document.getElementById('st-due-pill').textContent = due > 0 ? `${due} 待复习` : '已清零';
+  document.getElementById('st-today-sub').textContent = `今日已学 ${todayCount} 次`;
+  document.getElementById('st-words').textContent = words.toLocaleString();
+  document.getElementById('st-sents').textContent = sents.toLocaleString();
+  document.getElementById('st-mastered').textContent = mastered.toLocaleString();
+  document.getElementById('st-rate').textContent = pct;
+  document.getElementById('st-streak').textContent = `连续打卡 ${calcStreak()} 天`;
+  document.getElementById('st-week-summary').textContent = `近 7 天累计复习 ${weekSum} 次 · 100% 本地独立存储`;
+  document.getElementById('foot-summary').textContent = `Total: ${total} Cards · Reviewed Today: ${todayCount}`;
+}
+
+function renderHeatmap() {
+  const grid = document.getElementById('heatmap');
+  grid.innerHTML = '';
+  const today = new Date();
+  const map = STATE.daily_reviews || {};
+  for (let w = 11; w >= 0; w--) {
+    const col = document.createElement('div');
+    col.className = 'hm-col';
+    for (let d = 6; d >= 0; d--) {
+      const offset = w * 7 + d;
+      const dt = new Date(today.getTime() - offset * 86400000);
+      const ymd = dt.toISOString().slice(0, 10);
+      const cnt = map[ymd] || 0;
+      const cell = document.createElement('div');
+      let cls = 'hm-cell';
+      if (cnt >= 20) cls += ' l4';
+      else if (cnt >= 10) cls += ' l3';
+      else if (cnt >= 4) cls += ' l2';
+      else if (cnt >= 1) cls += ' l1';
+      if (offset === 0) cls += ' today';
+      cell.className = cls;
+      cell.title = `${ymd}：复习 ${cnt} 次`;
+      col.appendChild(cell);
+    }
+    grid.appendChild(col);
+  }
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.nav-pill button').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + tab).classList.add('active');
+  if (tab === 'review') buildReviewQueue();
+  if (tab === 'recall') nextRecallCard();
+  if (tab === 'library') renderLibrary();
+}
+
+function setReviewFilter(f, btn) {
+  reviewFilter = f;
+  btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  buildReviewQueue();
+}
+
+function buildReviewQueue() {
+  const now = STATE.now;
+  let list = activeCards();
+  if (reviewFilter === 'due') list = list.filter(c => c.due_at <= now);
+  else if (reviewFilter === 'due_word') list = list.filter(c => c.kind === 'word' && c.due_at <= now);
+  else if (reviewFilter === 'due_sentence') list = list.filter(c => c.kind === 'sentence' && c.due_at <= now);
+  list.sort((a, b) => a.due_at - b.due_at);
+  reviewQueue = list;
+  reviewIndex = 0;
+  cardFlipped = false;
+  renderReviewCard();
+}
+
+function renderReviewCard() {
+  const stage = document.getElementById('review-stage');
+  const prog = document.getElementById('review-progress');
+  const fill = document.getElementById('prog-fill');
+  if (reviewQueue.length === 0 || reviewIndex >= reviewQueue.length) {
+    prog.textContent = '今日任务已完成';
+    fill.style.width = '100%';
+    stage.innerHTML = `<div class="empty">
+      <h3>🎉 当前复习队列已全部完成</h3>
+      <p style="margin-bottom:16px;">在网页、Word 或 Obsidian 中选中英文按下划词快捷键即可随时收藏，或切换上方“提前练习全部”。</p>
+      <button class="btn btn-primary" onclick="openModal()">+ 手动添加一张卡片</button>
+    </div>`;
+    return;
+  }
+  const c = reviewQueue[reviewIndex];
+  const pct = Math.round(((reviewIndex + 1) / reviewQueue.length) * 100);
+  prog.innerHTML = `今日任务 <b style="color:var(--primary)">${reviewIndex + 1}</b> / ${reviewQueue.length}`;
+  fill.style.width = pct + '%';
+
+  const pv = STATE.previews[c.id] || ['10 分钟', '12 小时', '1 天', '4 天'];
+  const stars = Math.min(5, Math.max(1, c.reps + 1));
+  const starStr = '★'.repeat(stars) + '☆'.repeat(5 - stars);
+
+  stage.innerHTML = `
+    <div class="flashcard" onclick="if(!event.target.closest('button')) flipCard()">
+      <div class="fc-top">
+        <div class="fc-tags">
+          <span class="chip ${c.kind === 'sentence' ? 'sent' : ''}">${c.kind === 'sentence' ? '句子' : '单词'}</span>
+          <span class="chip deck">📂 ${esc(c.deck || '默认卡片组')}</span>
+          ${c.source ? `<span class="chip src mono">${esc(c.source)}</span>` : ''}
+          <span class="stars" title="熟悉度">${starStr}</span>
+        </div>
+        <button class="speak-btn" onclick="event.stopPropagation(); speak(${JSON.stringify(c.text)})">${ht('speak')}</button>
+      </div>
+
+      <div class="fc-center">
+        <div class="fc-word ${c.kind === 'sentence' ? 'is-sent' : ''}">${esc(c.text)}</div>
+        ${c.phonetic ? `<div class="fc-ipa mono">${esc(c.phonetic)}</div>` : ''}
+        ${cardFlipped ? `
+          <div class="fc-hairline"></div>
+          <div class="fc-meaning">${esc(c.translation || '—')}</div>
+          ${c.pos_def ? `<div class="fc-gloss">${esc(c.pos_def)}</div>` : ''}
+          ${c.note ? `<div class="fc-note-box">💡 ${esc(c.note)}</div>` : ''}
+        ` : `<div class="fc-prompt-flip"><span class="mono" style="font-weight:600;">Space</span></div>`}
+      </div>
+      <div></div>
+    </div>
+
+    ${cardFlipped ? `
+      <div class="rate-grid">
+        <button class="rate-btn r-1" onclick="rateCard('${c.id}', 1)"><div class="rate-head">${ht('r1')} <span class="keycap mono">1</span></div><div class="rate-sub mono">${pv[0]}</div></button>
+        <button class="rate-btn r-2" onclick="rateCard('${c.id}', 2)"><div class="rate-head">${ht('r2')} <span class="keycap mono">2</span></div><div class="rate-sub mono">${pv[1]}</div></button>
+        <button class="rate-btn r-3" onclick="rateCard('${c.id}', 3)"><div class="rate-head">${ht('r3')} <span class="keycap mono">3</span></div><div class="rate-sub mono">${pv[2]}</div></button>
+        <button class="rate-btn r-4" onclick="rateCard('${c.id}', 4)"><div class="rate-head">${ht('r4')} <span class="keycap mono">4</span></div><div class="rate-sub mono">${pv[3]}</div></button>
+      </div>
+    ` : ''}
+  `;
+  if (!cardFlipped && document.getElementById('chk-autospeak').checked) speak(c.text);
+}
+
+function flipCard() {
+  if (cardFlipped) return;
+  cardFlipped = true;
+  renderReviewCard();
+}
+
+async function rateCard(id, rating) {
+  await fetch('/api/review', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ id, rating })
+  });
+  const rated = reviewQueue[reviewIndex];
+  reviewIndex++;
+  if (rating === 1 && rated) reviewQueue.push(rated);
+  cardFlipped = false;
+  await fetchState(false);
+  renderReviewCard();
+}
+
+// Active Recall (Spelling & Cloze)
+function setRecallMode(m, btn) {
+  recallMode = m;
+  btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  nextRecallCard();
+}
+
+function nextRecallCard() {
+  const pool = activeCards().filter(c => recallMode === 'spelling' ? c.kind === 'word' : c.kind === 'sentence');
+  const stage = document.getElementById('recall-stage');
+  if (pool.length === 0) {
+    recallCard = null;
+    stage.innerHTML = `<div class="empty"><h3>暂无可用于“${recallMode === 'spelling' ? '单词拼写' : '句子完形填空'}”的卡片</h3><p>先划词添加一些${recallMode === 'spelling' ? '单词' : '句子'}即可开始练习。</p></div>`;
+    return;
+  }
+  recallCard = pool[Math.floor(Math.random() * pool.length)];
+  recallChecked = false;
+
+  if (recallMode === 'spelling') {
+    recallAnswer = recallCard.text.trim();
+    const hint = recallAnswer.length > 2
+      ? recallAnswer[0] + ' ' + '_ '.repeat(Math.min(recallAnswer.length - 2, 12)) + recallAnswer[recallAnswer.length - 1]
+      : '_ '.repeat(recallAnswer.length);
+    stage.innerHTML = `<div class="recall-card">
+      <div class="fc-top"><span class="chip">单词拼写默写</span><button class="speak-btn" onclick="speak(${JSON.stringify(recallAnswer)})">🔊 听发音</button></div>
+      <div class="recall-q">${esc(recallCard.translation || recallCard.pos_def)}</div>
+      <div class="mono" style="color:var(--muted);font-size:13px;">提示：${esc(hint)} ${recallCard.phonetic ? '&nbsp;&nbsp;' + esc(recallCard.phonetic) : ''}</div>
+      <input id="recall-in" class="recall-input mono" autocomplete="off" placeholder="输入英文拼写后按 Enter 核对…" onkeydown="if(event.key==='Enter') checkRecall()" />
+      <div style="margin-top:14px;display:flex;gap:8px;">
+        <button class="btn btn-primary" onclick="checkRecall()">核对答案 (Enter)</button>
+        <button class="btn" onclick="revealRecall()">直接看答案</button>
+      </div>
+      <div id="recall-feedback" style="margin-top:14px;font-size:15px;font-weight:600;"></div>
+    </div>`;
+  } else {
+    const stop = new Set(['this','that','with','from','have','were','they','their','there','about','which','would','could','should','into','your','will','been','more','some','very','just','also']);
+    const words = recallCard.text.match(/[A-Za-z][A-Za-z'-]{3,}/g) || [];
+    const candidates = words.filter(w => !stop.has(w.toLowerCase()));
+    const chosen = (candidates.length ? candidates : words)[Math.floor(Math.random() * (candidates.length || words.length || 1))] || '';
+    recallAnswer = chosen;
+    const masked = chosen
+      ? esc(recallCard.text).replace(new RegExp('\\b' + chosen.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b'), `<span class="cloze-blank mono">${chosen[0]}${'_'.repeat(Math.max(3, chosen.length - 1))}</span>`)
+      : esc(recallCard.text);
+    stage.innerHTML = `<div class="recall-card">
+      <div class="fc-top"><span class="chip sent">句子完形填空</span><button class="speak-btn" onclick="speak(${JSON.stringify(recallCard.text)})">🔊 朗读整句</button></div>
+      <div style="color:var(--primary);font-size:15px;font-weight:600;margin-top:12px;">${esc(recallCard.translation)}</div>
+      <div class="recall-q">${masked}</div>
+      <input id="recall-in" class="recall-input mono" autocomplete="off" placeholder="填入缺失的英文单词后按 Enter 核对…" onkeydown="if(event.key==='Enter') checkRecall()" />
+      <div style="margin-top:14px;display:flex;gap:8px;">
+        <button class="btn btn-primary" onclick="checkRecall()">核对答案 (Enter)</button>
+        <button class="btn" onclick="revealRecall()">直接看答案</button>
+      </div>
+      <div id="recall-feedback" style="margin-top:14px;font-size:15px;font-weight:600;"></div>
+    </div>`;
+  }
+  setTimeout(() => { const i = document.getElementById('recall-in'); if (i) i.focus(); }, 30);
+}
+
+async function checkRecall() {
+  const inp = document.getElementById('recall-in');
+  const fb = document.getElementById('recall-feedback');
+  if (!inp || !recallCard) return;
+  if (recallChecked) { nextRecallCard(); return; }
+  const ok = inp.value.trim().toLowerCase() === recallAnswer.toLowerCase();
+  recallChecked = true;
+  speak(recallCard.text);
+  if (ok) {
+    fb.innerHTML = `<span style="color:var(--primary);">✓ 回答正确：${esc(recallAnswer)}</span> &nbsp; <button class="btn btn-primary" onclick="nextRecallCard()">下一题</button>`;
+    await fetch('/api/review', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id: recallCard.id, rating: 3}) });
+  } else {
+    fb.innerHTML = `<span style="color:#dc2626;">✗ 正确答案：<b>${esc(recallAnswer)}</b></span> &nbsp; <button class="btn" onclick="nextRecallCard()">下一题</button>`;
+    await fetch('/api/review', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id: recallCard.id, rating: 1}) });
+  }
+  fetchState(false);
+}
+
+function revealRecall() {
+  recallChecked = true;
+  speak(recallCard.text);
+  document.getElementById('recall-feedback').innerHTML = `<span style="color:#d97706;">答案：<b>${esc(recallAnswer)}</b></span> &nbsp; <button class="btn" onclick="nextRecallCard()">下一题</button>`;
+}
+
+// Library
+function setLibFilter(f, btn) {
+  libFilter = f;
+  btn.parentElement.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  renderLibrary();
+}
+
+function formatDue(ts) {
+  const diff = ts - STATE.now;
+  if (diff <= 0) return '现在到期';
+  if (diff < 3600) return `${Math.ceil(diff / 60)} 分钟后`;
+  if (diff < 86400) return `${Math.ceil(diff / 3600)} 小时后`;
+  return `${Math.round(diff / 86400)} 天后`;
+}
+
+function renderLibrary() {
+  const q = (document.getElementById('lib-search').value || '').trim().toLowerCase();
+  const now = STATE.now;
+  const items = activeCards().filter(c => {
+    if (libFilter === 'word' && c.kind !== 'word') return false;
+    if (libFilter === 'sentence' && c.kind !== 'sentence') return false;
+    if (libFilter === 'due' && c.due_at > now) return false;
+    if (libFilter === 'mastered' && c.state !== 'mastered') return false;
+    if (q && !`${c.text} ${c.translation} ${c.note} ${c.source} ${c.phonetic} ${c.deck || ''}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const el = document.getElementById('lib-list');
+  if (items.length === 0) {
+    el.innerHTML = `<div class="empty"><h3>暂无匹配的词条</h3><p>试试更换筛选条件，或使用划词快捷键添加新单词与句子。</p></div>`;
+    return;
+  }
+  el.innerHTML = `<div class="list-panel">${items.map(c => `
+    <div class="list-row">
+      <div class="row-main">
+        <div class="row-title">
+          <span class="chip ${c.kind === 'sentence' ? 'sent' : ''}">${c.kind === 'sentence' ? '句子' : '单词'}</span>
+          <span class="chip deck">📂 ${esc(c.deck || '默认卡片组')}</span>
+          <span>${esc(c.text)}</span>
+          ${c.phonetic ? `<span class="mono" style="font-size:12px;color:var(--primary);font-weight:500;">${esc(c.phonetic)}</span>` : ''}
+          ${c.state === 'mastered' ? `<span class="chip mastered">已掌握</span>` : (c.due_at <= now ? `<span class="chip due">待复习</span>` : '')}
+        </div>
+        <div class="row-trans">${esc(c.translation || '（未填译文）')}</div>
+        <div class="row-meta mono">
+          下次复习：${formatDue(c.due_at)} · 已复习 ${c.reps} 次${c.source ? ` · 来源：${esc(c.source)}` : ''}${c.note ? ` · 笔记：${esc(c.note)}` : ''}
+        </div>
+      </div>
+      <div class="row-ops">
+        <button class="btn btn-icon" onclick="speak(${JSON.stringify(c.text)})" title="朗读">🔊</button>
+        <button class="btn" onclick="openModal('${c.id}')">编辑</button>
+        <button class="btn" onclick="resetCard('${c.id}')">重学</button>
+        <button class="btn btn-danger" onclick="deleteCard('${c.id}')">删除</button>
+      </div>
+    </div>
+  `).join('')}</div>`;
+}
+
+function openModal(id = '') {
+  const c = id ? STATE.cards.find(x => x.id === id) : null;
+  document.getElementById('modal-title').textContent = c ? '编辑词条' : '添加新词条';
+  document.getElementById('m-id').value = c ? c.id : '';
+  document.getElementById('m-deck').value = c ? (c.deck || '默认卡片组') : (currentDeck === 'ALL' ? '默认卡片组' : currentDeck);
+  document.getElementById('m-kind').value = c ? c.kind : 'word';
+  document.getElementById('m-text').value = c ? c.text : '';
+  document.getElementById('m-trans').value = c ? c.translation : '';
+  document.getElementById('m-phonetic').value = c ? c.phonetic : '';
+  document.getElementById('m-note').value = c ? c.note : '';
+  document.getElementById('m-source').value = c ? c.source : '';
+  document.getElementById('modal-bg').classList.add('open');
+  setTimeout(() => document.getElementById('m-text').focus(), 40);
+}
+function closeModal() { document.getElementById('modal-bg').classList.remove('open'); }
+
+async function saveModal() {
+  const id = document.getElementById('m-id').value;
+  const payload = {
+    id,
+    deck: document.getElementById('m-deck').value.trim() || '默认卡片组',
+    kind: document.getElementById('m-kind').value,
+    text: document.getElementById('m-text').value.trim(),
+    translation: document.getElementById('m-trans').value.trim(),
+    phonetic: document.getElementById('m-phonetic').value.trim(),
+    note: document.getElementById('m-note').value.trim(),
+    source: document.getElementById('m-source').value.trim()
+  };
+  if (!payload.text) { showToast('请输入英文原文'); return; }
+  await fetch(id ? '/api/cards/update' : '/api/cards', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+  });
+  closeModal();
+  showToast(id ? '已更新词条' : '已添加到词库');
+  await fetchState(true);
+}
+
+async function deleteCard(id) {
+  if (!confirm('确定要删除这条记录吗？')) return;
+  await fetch('/api/cards/delete', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ id }) });
+  showToast('已删除');
+  await fetchState(true);
+}
+
+async function resetCard(id) {
+  await fetch('/api/cards/reset', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ id }) });
+  showToast('已重置为待复习');
+  await fetchState(true);
+}
+
+function exportFile(type) {
+  window.location.href = type === 'obsidian' ? '/api/export/obsidian' : '/api/export/csv';
+  showToast(type === 'obsidian' ? '正在导出 Markdown 笔记' : '正在导出 CSV 词库备份');
+}
+
+document.addEventListener('keydown', e => {
+  if (document.getElementById('modal-bg').classList.contains('open')) {
+    if (e.key === 'Escape') closeModal();
+    return;
+  }
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+  if (currentTab === 'review' && reviewQueue.length > 0 && reviewIndex < reviewQueue.length) {
+    const c = reviewQueue[reviewIndex];
+    if (e.code === 'Space') { e.preventDefault(); flipCard(); }
+    else if (e.key.toLowerCase() === 'r') speak(c.text);
+    else if (cardFlipped && ['1','2','3','4'].includes(e.key)) rateCard(c.id, parseInt(e.key, 10));
+  }
+});
+
+setInterval(() => fetch('/api/ping').catch(() => {}), 8000);
+window.addEventListener('pagehide', () => { try { navigator.sendBeacon('/api/shutdown', ''); } catch {} });
+
+fetchState(true);
+</script>
+</body>
+</html>

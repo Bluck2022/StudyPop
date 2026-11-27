@@ -1,0 +1,2135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HarperWin 设置</title>
+<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+<link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
+<style>
+:root {
+  --bg: #f7f9fd;
+  --surface: #ffffff;
+  --surface-low: #f2f4f8;
+  --surface-mid: #eceef2;
+  --surface-high: #e6e8ec;
+  --surface-highest: #dfe3e8;
+  --border: #e2e8f0;
+  --border-soft: #edf1f7;
+  --text: #181c1f;
+  --text-sec: #475569;
+  --text-muted: #64748b;
+  --primary: #006c49;
+  --primary-hover: #005236;
+  --primary-bright: #10b981;
+  --primary-fixed: #6ffbbe;
+  --primary-soft: #ecfdf5;
+  --primary-border: #a7f3d0;
+  --sec-soft: #d3e4fe;
+  --sec-text: #0b1c30;
+  --err-soft: #ffdad6;
+  --err-text: #93000a;
+  --err-border: #f5c2bc;
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.06);
+  --radius-xl: 18px;
+  --radius-lg: 14px;
+  --radius-md: 10px;
+  --font-sans: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+}
+
+body.dark {
+  --bg: #0f1419;
+  --surface: #171e26;
+  --surface-low: #1d2630;
+  --surface-mid: #242f3b;
+  --surface-high: #2c3846;
+  --surface-highest: #364556;
+  --border: #2a3644;
+  --border-soft: #222d39;
+  --text: #eff1f5;
+  --text-sec: #b6c2cf;
+  --text-muted: #8b98a8;
+  --primary: #10b981;
+  --primary-hover: #059669;
+  --primary-bright: #34d399;
+  --primary-fixed: #064e3b;
+  --primary-soft: rgba(16, 185, 129, 0.14);
+  --primary-border: rgba(52, 211, 153, 0.35);
+  --sec-soft: rgba(59, 130, 246, 0.18);
+  --sec-text: #bfdbfe;
+  --err-soft: rgba(239, 68, 68, 0.18);
+  --err-text: #fecaca;
+  --err-border: rgba(248, 113, 113, 0.35);
+  --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.25);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Sticky Frosted Top Header */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(247, 249, 253, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--border);
+}
+body.dark .topbar {
+  background: rgba(15, 20, 25, 0.86);
+}
+.topbar-inner {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.brand-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.brand-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.badge-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--primary-border);
+  font-size: 11px;
+  font-weight: 600;
+}
+.dot-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary-bright);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+}
+.brand-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+.hk-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.hk-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--surface-low);
+  color: var(--text-sec);
+  border: 1px solid var(--border);
+}
+.hk-pill.accent {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: var(--primary-border);
+}
+.ui-lang-sel {
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-sec);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+.ui-lang-sel:hover, .ui-lang-sel:focus {
+  border-color: var(--primary-bright);
+  color: var(--text);
+}
+.icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-sec);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  transition: all 0.16s ease;
+}
+.icon-btn:hover {
+  background: var(--surface-mid);
+  color: var(--text);
+}
+
+/* Main Container */
+.container {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 18px 20px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Elevated Lumina Lexis Card */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.card-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.card-accent {
+  width: 4px;
+  height: 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #10b981, #006c49);
+}
+.card-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text);
+}
+.tag-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--surface-low);
+  color: var(--text-sec);
+  border: 1px solid var(--border);
+}
+.tag-pill.emerald {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: var(--primary-border);
+}
+.tag-pill.blue {
+  background: var(--sec-soft);
+  color: var(--sec-text);
+  border-color: transparent;
+}
+
+/* Card 1: 3 Compact Horizontal Action Tiles */
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+@media (max-width: 680px) {
+  .tile-grid { grid-template-columns: 1fr; }
+}
+.action-tile {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface-low);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: all 0.16s ease;
+  color: var(--text);
+  font-family: inherit;
+}
+.action-tile:hover {
+  background: var(--surface);
+  border-color: var(--primary-bright);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+.tile-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.tile-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.tile-name {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Toggle Switch */
+.toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.switch {
+  position: relative;
+  width: 44px;
+  height: 24px;
+  display: inline-block;
+}
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider {
+  position: absolute;
+  inset: 0;
+  background: var(--surface-highest);
+  border-radius: 999px;
+  transition: 0.2s ease;
+}
+.slider::before {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 3px;
+  top: 3px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  transition: 0.2s ease;
+}
+.switch input:checked + .slider {
+  background: var(--primary-bright);
+}
+.switch input:checked + .slider::before {
+  transform: translateX(20px);
+}
+
+/* Card 2: Steppers */
+.stepper-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 640px) {
+  .stepper-grid { grid-template-columns: 1fr; }
+}
+.stepper-box {
+  background: var(--surface-low);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.stepper-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+.stepper-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.stepper-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.stepper-pill {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 2px;
+  box-shadow: var(--shadow-sm);
+}
+.step-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: transparent;
+  color: var(--text-sec);
+  font-size: 16px;
+  font-weight: 700;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: 0.14s;
+}
+.step-btn:hover {
+  background: var(--surface-mid);
+  color: var(--text);
+}
+.step-input {
+  width: 54px;
+  border: none;
+  background: transparent;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  outline: none;
+}
+.unit-txt {
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.btn-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Buttons */
+.btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface-low);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+.btn:hover {
+  background: var(--surface-mid);
+}
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 108, 73, 0.22);
+}
+.btn-primary:hover {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+}
+.btn-soft {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+.btn-soft:hover {
+  filter: brightness(0.96);
+}
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-sec);
+}
+.btn-ghost:hover {
+  background: var(--surface-mid);
+  color: var(--text);
+}
+
+/* Card 3: Segmented Control & Hotkey Recorder */
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 5px;
+  background: var(--surface-low);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+}
+@media (max-width: 640px) {
+  .segmented { grid-template-columns: 1fr; }
+}
+.seg-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-sec);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  text-align: center;
+}
+.seg-btn:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.5);
+}
+body.dark .seg-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.seg-btn.active {
+  background: var(--surface);
+  color: var(--primary);
+  border-color: var(--primary-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.hk-recorder {
+  background: var(--surface-low);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.hk-keycap {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--primary);
+  border: 1.5px solid var(--primary-border);
+  box-shadow: var(--shadow-sm);
+  min-width: 110px;
+  text-align: center;
+  transition: all 0.15s;
+}
+.hk-keycap.recording {
+  background: var(--primary-soft);
+  border-color: var(--primary-bright);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+
+.sub-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+.dialect-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface-low);
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border-soft);
+}
+.dialect-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-sec);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.dialect-btn.active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Card 4: Live Grammar Sandbox */
+.sandbox-textarea {
+  width: 100%;
+  min-height: 86px;
+  resize: vertical;
+  padding: 13px 15px;
+  border-radius: var(--radius-lg);
+  border: 1.5px solid var(--border);
+  background: var(--surface-low);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.6;
+  outline: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+.sandbox-textarea:focus {
+  border-color: var(--primary-bright);
+  background: var(--surface);
+}
+.result-panel {
+  background: var(--surface-low);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.result-fixed-box {
+  background: var(--surface);
+  border: 1px solid var(--primary-border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
+  word-break: break-word;
+}
+.diff-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.diff-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.diff-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.diff-kind {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--err-soft);
+  color: var(--err-text);
+}
+.diff-from {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--err-text);
+  text-decoration: line-through;
+  opacity: 0.85;
+}
+.diff-arrow {
+  color: var(--text-muted);
+  font-weight: 700;
+}
+.diff-to {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+  background: var(--primary-soft);
+  padding: 1px 7px;
+  border-radius: 6px;
+}
+.diff-msg {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Ultra-clean Custom Language Dropdown */
+.lang-picker {
+  position: relative;
+  display: inline-block;
+}
+.lang-trigger {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 196px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-low);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.lang-trigger:hover, .lang-picker.open .lang-trigger {
+  border-color: var(--primary-bright);
+  background: var(--surface);
+}
+.lang-trigger-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.lang-check {
+  color: var(--primary-bright);
+  font-weight: 800;
+  font-size: 14px;
+  line-height: 1;
+}
+.lang-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  width: 280px;
+  max-height: 360px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  z-index: 55;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+}
+.lang-picker.open .lang-menu {
+  display: flex;
+}
+.lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.12s;
+  font-size: 13px;
+  color: var(--text);
+}
+.lang-row:hover {
+  background: var(--surface-low);
+}
+.lang-row.selected {
+  background: var(--primary-soft);
+  color: var(--primary-bright);
+  font-weight: 600;
+}
+.lang-install-btn {
+  appearance: none;
+  border: 1px solid var(--primary-border);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.14s;
+}
+.lang-install-btn:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+.lang-install-btn.busy {
+  opacity: 0.75;
+  cursor: wait;
+}
+.note-banner {
+  background: var(--sec-soft);
+  color: var(--sec-text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.sample-chip {
+  border: 1px solid var(--border);
+  background: var(--surface-low);
+  color: var(--text-sec);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+.sample-chip:hover {
+  border-color: var(--primary-bright);
+  color: var(--primary);
+}
+
+.deck-select {
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+  min-width: 170px;
+  max-width: 240px;
+}
+.deck-select:focus {
+  border-color: var(--primary-bright);
+}
+
+/* Prominent Multi-Select Popup Folder Box */
+.popup-deck-box {
+  position: relative;
+  background: var(--surface-low);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-lg);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.popup-deck-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 1;
+  min-width: 0;
+}
+.popup-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.pchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--primary-soft);
+  color: var(--primary-bright);
+  border: 1px solid var(--primary-border);
+}
+.pchip-x {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  padding: 0 2px;
+  opacity: 0.75;
+}
+.pchip-x:hover { opacity: 1; }
+.deck-tree-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  width: 330px;
+  max-height: 320px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 8px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.38);
+  z-index: 56;
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+}
+.deck-tree-pop.open { display: flex; }
+.dtp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 8px;
+  border-bottom: 1px solid var(--border-soft);
+  margin-bottom: 2px;
+}
+.dtp-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12.5px;
+  color: var(--text);
+  transition: background 0.12s;
+  user-select: none;
+}
+.dtp-row:hover { background: var(--surface-low); }
+.dtp-row label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+}
+.dtp-row input[type="checkbox"] {
+  accent-color: #10b981;
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+.dtp-cnt {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(4px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  width: 100%;
+  max-width: 500px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 20px 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-sec);
+}
+.field input, .field textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-low);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  outline: none;
+}
+.field input:focus, .field textarea:focus {
+  border-color: var(--primary-bright);
+  background: var(--surface);
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 80;
+  background: #24292e;
+  color: #eff1f5;
+  border: 1px solid #3b434d;
+  border-top: 3px solid #10b981;
+  border-radius: 12px;
+  padding: 11px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: all 0.2s ease;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+</style>
+</head>
+<body class="dark">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo"><img src="/favicon.ico" alt="HarperWin" style="width:100%;height:100%;object-fit:cover;border-radius:10px;display:block;" /></div>
+      <span class="brand-title" data-i18n="appTitle">HarperWin 设置</span>
+    </div>
+    <div class="hk-bar">
+      <span class="hk-pill accent" id="topHkLookup">Alt+Q 划词</span>
+      <span class="hk-pill" data-i18n="hkTr">Ctrl+Alt+T 翻译</span>
+      <span class="hk-pill" data-i18n="hkFix">Ctrl+Alt+G 纠错</span>
+      <span class="hk-pill" data-i18n="hkAccept">F2 采纳</span>
+      <select class="ui-lang-sel" id="selUiLang" title="Interface Language">
+        <option value="auto">🌐 Auto (OS)</option>
+        <option value="zh">简体中文</option>
+        <option value="en">English</option>
+        <option value="fi">Suomi</option>
+        <option value="sv">Svenska</option>
+        <option value="de">Deutsch</option>
+        <option value="fr">Français</option>
+        <option value="es">Español</option>
+        <option value="ja">日本語</option>
+      </select>
+      <button class="icon-btn" id="themeBtn" title="切换明暗主题">☀️</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <!-- Card 1: 快捷启动与联动中心 (Compact) -->
+  <section class="card" style="padding:14px 18px;gap:10px;">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <span class="card-accent"></span>
+        <span class="card-title" data-i18n="card1Title">快捷启动与多语种联动</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <label class="toggle-label" style="font-size:12.5px;">
+          <span data-i18n="autoStart">开机启动</span>
+          <span class="switch">
+            <input type="checkbox" id="chkAutoStart" />
+            <span class="slider"></span>
+          </span>
+        </label>
+        <span class="tag-pill emerald" id="providerPill">翻译引擎：免费极速 Keep-Alive</span>
+      </div>
+    </div>
+    <div class="tile-grid">
+      <button class="action-tile" id="btnOpenTr">
+        <span class="tile-left">
+          <span class="tile-ico">🌐</span>
+          <span class="tile-name" data-i18n="tileTr">输入翻译悬浮条</span>
+        </span>
+        <span class="tag-pill">Ctrl+Alt+T</span>
+      </button>
+      <button class="action-tile" id="btnOpenStudy">
+        <span class="tile-left">
+          <span class="tile-ico">📚</span>
+          <span class="tile-name" data-i18n="tileStudy">HarperStudy 单词本</span>
+        </span>
+        <span class="tag-pill emerald" id="dueTileBadge">单词本</span>
+      </button>
+      <button class="action-tile" id="btnOpenApi">
+        <span class="tile-left">
+          <span class="tile-ico">⚙️</span>
+          <span class="tile-name" data-i18n="tileApi">翻译 / 大模型 API</span>
+        </span>
+        <span class="tag-pill" data-i18n="btnCfg">配置</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Card 2: 定时右下角闪卡复习引擎 -->
+  <section class="card">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <span class="card-accent"></span>
+        <span class="card-title" data-i18n="card2Title">定时右下角闪卡复习引擎</span>
+        <span class="tag-pill blue" data-i18n="localSrs">本地独立记忆调度</span>
+      </div>
+      <label class="toggle-label">
+        <span data-i18n="popupToggle">定时右下角弹出复习</span>
+        <span class="switch">
+          <input type="checkbox" id="chkPopupEnabled" checked />
+          <span class="slider"></span>
+        </span>
+      </label>
+    </div>
+
+    <div class="stepper-grid">
+      <div class="stepper-box">
+        <div>
+          <div class="stepper-title" data-i18n="intervalTitle">弹出间隔频率</div>
+          <div class="stepper-sub" data-i18n="intervalSub">支持 0.1 ~ 1440 分钟自定义</div>
+        </div>
+        <div class="stepper-ctrl">
+          <span class="unit-txt" data-i18n="every">每隔</span>
+          <div class="stepper-pill">
+            <button class="step-btn" type="button" id="minMinus">−</button>
+            <input class="step-input" id="inpPopupMin" type="text" value="30" />
+            <button class="step-btn" type="button" id="minPlus">+</button>
+          </div>
+          <span class="unit-txt" data-i18n="mins">分钟</span>
+        </div>
+      </div>
+
+      <div class="stepper-box">
+        <div>
+          <div class="stepper-title" data-i18n="batchTitle">单次闪卡数量</div>
+          <div class="stepper-sub" data-i18n="batchSub">支持 1 ~ 100 张自由设定</div>
+        </div>
+        <div class="stepper-ctrl">
+          <span class="unit-txt" data-i18n="each">每次</span>
+          <div class="stepper-pill">
+            <button class="step-btn" type="button" id="cntMinus">−</button>
+            <input class="step-input" id="inpPopupCnt" type="text" value="5" />
+            <button class="step-btn" type="button" id="cntPlus">+</button>
+          </div>
+          <span class="unit-txt" data-i18n="cardsUnit">张</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dedicated Prominent Popup Study Decks Multi-Selector -->
+    <div class="popup-deck-box" id="popupDeckBox">
+      <div class="popup-deck-left">
+        <span style="font-size:12.5px;font-weight:700;color:var(--text);" data-i18n="popupDeckLbl">📂 弹出学习卡片组：</span>
+        <div class="popup-chips" id="popupDeckChips"></div>
+      </div>
+      <button class="btn btn-soft" id="btnChoosePopupDecks" type="button" style="padding:6px 12px;font-size:12.5px;" data-i18n="btnChooseDecks">📂 选择卡片组 ▾</button>
+      <div class="deck-tree-pop" id="popupDeckMenu"></div>
+    </div>
+
+    <div class="row-between">
+      <div class="brand-sub" id="vocabSummary">…</div>
+      <div class="btn-group">
+        <button class="btn" id="btnPopupNow" type="button" data-i18n="btnPopupNow">✨ 立即弹出一轮卡片预览</button>
+        <button class="btn btn-primary" id="btnPopupApply" type="button" data-i18n="btnPopupApply">应用定时配置</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Card 3: 多语种智能纠错与划词热键 -->
+  <section class="card">
+    <div class="card-head">
+      <div class="card-title-wrap">
+        <span class="card-accent"></span>
+        <span class="card-title" data-i18n="card3Title">多语种智能纠错与全局热键</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span style="font-size:12px;color:var(--text-muted);font-weight:600;" data-i18n="gramLangLbl">纠错语言：</span>
+        <div class="lang-picker" id="langPicker">
+          <button class="lang-trigger" id="langTrigger" type="button">
+            <span class="lang-trigger-left" id="langTriggerLabel">自动识别</span>
+            <span style="font-size:11px;color:var(--text-muted);">▾</span>
+          </button>
+          <div class="lang-menu" id="langMenu"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="segmented" id="modeSegment">
+      <button class="seg-btn active" data-mode="bubble" type="button" data-i18n="modeBubble">💬 悬浮气泡提示（推荐）</button>
+      <button class="seg-btn" data-mode="auto" type="button" data-i18n="modeAuto">⚡ 全自动实时替换</button>
+      <button class="seg-btn" data-mode="off" type="button" data-i18n="modeOff">⌨️ 仅手动快捷键 (Ctrl+Alt+G)</button>
+    </div>
+
+    <div class="hk-recorder">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span style="font-size:13px;font-weight:600;" data-i18n="lookupHkLbl">划词收藏热键：</span>
+        <span class="hk-keycap" id="hkDisplay">Alt+Q</span>
+        <span style="font-size:12.5px;font-weight:600;color:var(--text-sec);margin-left:6px;" data-i18n="saveDeckLbl">默认存入：</span>
+        <select class="deck-select" id="selSaveDeck" style="min-width:140px;max-width:190px;"></select>
+        <button class="btn btn-ghost" id="btnQuickNewDeck" type="button" style="padding:5px 8px;font-size:12px;" data-i18n="btnNewDeck">+ 新建组</button>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-soft" id="btnRecordHk" type="button" data-i18n="btnRecHk">🎙 录制热键</button>
+        <button class="btn btn-ghost" id="btnResetHk" type="button" data-i18n="btnReset">恢复默认</button>
+      </div>
+    </div>
+
+    <div class="sub-options">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span style="font-size:13px;font-weight:600;color:var(--text-sec);" data-i18n="dialectLbl">英语方言：</span>
+        <div class="dialect-group" id="dialectGroup">
+          <button class="dialect-btn active" data-dialect="American" type="button">American</button>
+          <button class="dialect-btn" data-dialect="British" type="button">British</button>
+          <button class="dialect-btn" data-dialect="Canadian" type="button">Canadian</button>
+          <button class="dialect-btn" data-dialect="Australian" type="button">Australian</button>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <label class="toggle-label" style="font-size:12px;font-weight:500;">
+          <span data-i18n="autoSelLbl">Ctrl+Alt+G 未选中时自动全选</span>
+          <span class="switch">
+            <input type="checkbox" id="chkAutoSelect" checked />
+            <span class="slider"></span>
+          </span>
+        </label>
+        <button class="btn" id="btnOpenWords" type="button" data-i18n="btnAddWords">➕ 添加白名单单词</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Modal: API Settings -->
+<div class="modal-backdrop" id="apiModal">
+  <div class="modal">
+    <div class="card-head">
+      <span class="card-title">输入翻译引擎与大模型配置</span>
+      <button class="icon-btn" type="button" onclick="closeModal('apiModal')">✕</button>
+    </div>
+    <div class="segmented" style="grid-template-columns:1fr 1fr;" id="provSeg">
+      <button class="seg-btn active" data-prov="auto" type="button">免费极速翻译 (Keep-Alive)</button>
+      <button class="seg-btn" data-prov="openai" type="button">自定义大模型 API</button>
+    </div>
+    <div class="field">
+      <label>API Base URL（如 https://api.deepseek.com/v1 或本地 Ollama）</label>
+      <input id="inpBaseUrl" type="text" placeholder="https://api.deepseek.com/v1" />
+    </div>
+    <div class="field">
+      <label>API Key（本地 Ollama 可留空）</label>
+      <input id="inpApiKey" type="password" placeholder="sk-..." />
+    </div>
+    <div class="field">
+      <label>模型名称（如 deepseek-chat / gpt-4o-mini / qwen2.5）</label>
+      <input id="inpModel" type="text" placeholder="deepseek-chat" />
+    </div>
+    <div class="btn-group" style="justify-content:flex-end;">
+      <button class="btn btn-ghost" type="button" onclick="closeModal('apiModal')">取消</button>
+      <button class="btn btn-primary" type="button" id="btnSaveApi">保存翻译设置</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Custom Dictionary Words -->
+<div class="modal-backdrop" id="wordsModal">
+  <div class="modal">
+    <div class="card-head">
+      <span class="card-title">添加自定义白名单单词</span>
+      <button class="icon-btn" type="button" onclick="closeModal('wordsModal')">✕</button>
+    </div>
+    <div class="field">
+      <label>输入专有名词或技术缩写（多个单词用空格或换行分隔，加入后不再误报拼写错误）</label>
+      <textarea id="inpWords" rows="4" placeholder="例如：HarperWin Obsidian DeepSeek Rustacean"></textarea>
+    </div>
+    <div class="btn-group" style="justify-content:flex-end;">
+      <button class="btn btn-ghost" type="button" onclick="closeModal('wordsModal')">取消</button>
+      <button class="btn btn-primary" type="button" id="btnSaveWords">保存到词典</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let state = {
+  config: {},
+  uiLang: "en",
+  decks: ["默认卡片组"],
+  deckCounts: {},
+  popupDecks: [],
+  langPackReady: {},
+  langInstallStatus: {},
+  notifiedInstalls: {},
+  recordingHk: false,
+  selectedProvider: "auto"
+};
+
+const I18N = {
+  zh: {
+    appTitle: "HarperWin 设置", hkLookup: "划词", hkTr: "Ctrl+Alt+T 翻译", hkFix: "Ctrl+Alt+G 纠错", hkAccept: "F2 采纳",
+    card1Title: "快捷启动与多语种联动", autoStart: "开机启动", tileTr: "输入翻译悬浮条", tileStudy: "HarperStudy 单词本", tileApi: "翻译 / 大模型 API", btnCfg: "配置",
+    provFree: "翻译引擎：免费极速 Keep-Alive", provLlm: "翻译引擎：LLM",
+    card2Title: "定时右下角闪卡复习引擎", localSrs: "本地独立记忆调度", popupToggle: "定时右下角弹出复习",
+    intervalTitle: "弹出间隔频率", intervalSub: "支持 0.1 ~ 1440 分钟自定义", every: "每隔", mins: "分钟",
+    batchTitle: "单次闪卡数量", batchSub: "支持 1 ~ 100 张自由设定", each: "每次", cardsUnit: "张",
+    popupDeckLbl: "📂 弹出学习卡片组：", btnChooseDecks: "📂 选择卡片组 ▾", allDecks: "全部卡片组", onlyDueDecks: "仅选有待复习", dueShort: "待复习", totalShort: "共", cardsWord: "张",
+    btnPopupNow: "✨ 立即弹出一轮卡片预览", btnPopupApply: "应用定时配置",
+    card3Title: "多语种智能纠错与全局热键", gramLangLbl: "纠错语言：", autoDetect: "自动识别", addPack: "添加语言包", installing: "安装中…",
+    modeBubble: "💬 悬浮气泡提示（推荐）", modeAuto: "⚡ 全自动实时替换", modeOff: "⌨️ 仅手动快捷键 (Ctrl+Alt+G)",
+    lookupHkLbl: "划词收藏热键：", saveDeckLbl: "默认存入：", btnNewDeck: "+ 新建组", btnRecHk: "🎙 录制热键", btnReset: "恢复默认",
+    dialectLbl: "英语方言：", autoSelLbl: "Ctrl+Alt+G 未选中时自动全选", btnAddWords: "➕ 添加白名单单词"
+  },
+  en: {
+    appTitle: "HarperWin Settings", hkLookup: "Lookup", hkTr: "Ctrl+Alt+T Translate", hkFix: "Ctrl+Alt+G Fix", hkAccept: "F2 Accept",
+    card1Title: "Quick Launch & Translation", autoStart: "Launch at Startup", tileTr: "Translate HUD", tileStudy: "HarperStudy Vocab", tileApi: "Translate / LLM API", btnCfg: "Setup",
+    provFree: "Engine: Free Keep-Alive", provLlm: "Engine: LLM",
+    card2Title: "Scheduled Flashcard Popup", localSrs: "Local SRS Engine", popupToggle: "Enable Timed Popup",
+    intervalTitle: "Popup Interval", intervalSub: "Custom 0.1 ~ 1440 minutes", every: "Every", mins: "min",
+    batchTitle: "Cards per Popup", batchSub: "Custom 1 ~ 100 cards", each: "Show", cardsUnit: "cards",
+    popupDeckLbl: "📂 Popup Study Decks:", btnChooseDecks: "📂 Select Decks ▾", allDecks: "All Decks", onlyDueDecks: "Due Only", dueShort: "due", totalShort: "total", cardsWord: "",
+    btnPopupNow: "✨ Preview Cards Now", btnPopupApply: "Apply Schedule",
+    card3Title: "Multi-Language Proofreading & Hotkeys", gramLangLbl: "Proofread Lang:", autoDetect: "Auto Detect", addPack: "Add Pack", installing: "Installing…",
+    modeBubble: "💬 Bubble Hints (Recommended)", modeAuto: "⚡ Auto Replace", modeOff: "⌨️ Manual Only (Ctrl+Alt+G)",
+    lookupHkLbl: "Lookup Hotkey:", saveDeckLbl: "Default Deck:", btnNewDeck: "+ Deck", btnRecHk: "🎙 Record", btnReset: "Reset",
+    dialectLbl: "English Dialect:", autoSelLbl: "Auto select-all on Ctrl+Alt+G", btnAddWords: "➕ Custom Dictionary"
+  },
+  fi: {
+    appTitle: "HarperWin Asetukset", hkLookup: "Haku", hkTr: "Ctrl+Alt+T Käännä", hkFix: "Ctrl+Alt+G Korjaa", hkAccept: "F2 Hyväksy",
+    card1Title: "Pikakäynnistys ja kielet", autoStart: "Käynnistä kirjautuessa", tileTr: "Käännöspalkki", tileStudy: "HarperStudy Sanasto", tileApi: "Käännös / LLM API", btnCfg: "Asetukset",
+    provFree: "Moottori: Ilmainen", provLlm: "Moottori: LLM",
+    card2Title: "Ajastettu korttikertaus", localSrs: "Paikallinen SRS", popupToggle: "Ota ajastettu ponnahdus käyttöön",
+    intervalTitle: "Ponnahdusväli", intervalSub: "0.1 ~ 1440 minuuttia", every: "Joka", mins: "min",
+    batchTitle: "Kortteja kerralla", batchSub: "1 ~ 100 korttia", each: "Näytä", cardsUnit: "kpl",
+    popupDeckLbl: "📂 Korttipakat:", btnChooseDecks: "📂 Valitse pakat ▾", allDecks: "Kaikki pakat", dueShort: "erääntynyt", totalShort: "yht.", cardsWord: "",
+    btnPopupNow: "✨ Esikatsele kortit", btnPopupApply: "Tallenna ajastus",
+    card3Title: "Monikielinen oikoluku ja pikanäppäimet", gramLangLbl: "Kieli:", autoDetect: "Automaattinen", addPack: "Lisää paketti", installing: "Asennetaan…",
+    modeBubble: "💬 Kuplavihje (Suositus)", modeAuto: "⚡ Automaattinen korjaus", modeOff: "⌨️ Vain manuaalinen (Ctrl+Alt+G)",
+    lookupHkLbl: "Hakupikanäppäin:", saveDeckLbl: "Oletuspakka:", btnNewDeck: "+ Pakka", btnRecHk: "🎙 Nauhoita", btnReset: "Oletus",
+    dialectLbl: "Englannin murre:", autoSelLbl: "Valitse kaikki Ctrl+Alt+G:llä", btnAddWords: "➕ Oma sanakirja"
+  },
+  sv: {
+    appTitle: "HarperWin Inställningar", hkLookup: "Slå upp", hkTr: "Ctrl+Alt+T Översätt", hkFix: "Ctrl+Alt+G Rätta", hkAccept: "F2 Godkänn",
+    card1Title: "Snabbstart & Språk", autoStart: "Starta med Windows", tileTr: "Översättningsfält", tileStudy: "HarperStudy Ordlista", tileApi: "Översättning / LLM API", btnCfg: "Ställ in",
+    provFree: "Motor: Gratis", provLlm: "Motor: LLM",
+    card2Title: "Schemalagd kortrepetition", localSrs: "Lokal SRS", popupToggle: "Aktivera popup-repetition",
+    intervalTitle: "Intervall", intervalSub: "0.1 ~ 1440 minuter", every: "Var", mins: "min",
+    batchTitle: "Kort per gång", batchSub: "1 ~ 100 kort", each: "Visa", cardsUnit: "st",
+    popupDeckLbl: "📂 Kortlekar:", btnChooseDecks: "📂 Välj kortlekar ▾", allDecks: "Alla kortlekar", dueShort: "att öva", totalShort: "totalt", cardsWord: "",
+    btnPopupNow: "✨ Förhandsgranska nu", btnPopupApply: "Spara schema",
+    card3Title: "Flerspråkig rättstavning & genvägar", gramLangLbl: "Språk:", autoDetect: "Identifiera automatiskt", addPack: "Lägg till paket", installing: "Installerar…",
+    modeBubble: "💬 Bubbeltips (Rekommenderas)", modeAuto: "⚡ Autokorrigering", modeOff: "⌨️ Endast manuell (Ctrl+Alt+G)",
+    lookupHkLbl: "Snabbknapp:", saveDeckLbl: "Standardlek:", btnNewDeck: "+ Ny lek", btnRecHk: "🎙 Spela in", btnReset: "Återställ",
+    dialectLbl: "Engelsk dialekt:", autoSelLbl: "Markera allt vid Ctrl+Alt+G", btnAddWords: "➕ Egen ordlista"
+  },
+  de: {
+    appTitle: "HarperWin Einstellungen", hkLookup: "Nachschlagen", hkTr: "Ctrl+Alt+T Übersetzen", hkFix: "Ctrl+Alt+G Prüfen", hkAccept: "F2 Übernehmen",
+    card1Title: "Schnellstart & Sprachen", autoStart: "Mit Windows starten", tileTr: "Übersetzungsleiste", tileStudy: "HarperStudy Vokabeln", tileApi: "Übersetzung / LLM API", btnCfg: "Setup",
+    provFree: "Engine: Kostenlos", provLlm: "Engine: LLM",
+    card2Title: "Zeitgesteuerte Lernkarten", localSrs: "Lokales SRS", popupToggle: "Popup-Wiederholung aktivieren",
+    intervalTitle: "Intervall", intervalSub: "0.1 ~ 1440 Minuten", every: "Alle", mins: "Min.",
+    batchTitle: "Karten pro Popup", batchSub: "1 ~ 100 Karten", each: "Je", cardsUnit: "Karten",
+    popupDeckLbl: "📂 Lernstapel:", btnChooseDecks: "📂 Stapel wählen ▾", allDecks: "Alle Stapel", dueShort: "fällig", totalShort: "ges.", cardsWord: "",
+    btnPopupNow: "✨ Jetzt vorschauen", btnPopupApply: "Speichern",
+    card3Title: "Mehrsprachige Korrektur & Kürzel", gramLangLbl: "Sprache:", autoDetect: "Automatisch", addPack: "Sprachpaket", installing: "Installiert…",
+    modeBubble: "💬 Hinweisblase (Empfohlen)", modeAuto: "⚡ Auto-Ersetzen", modeOff: "⌨️ Nur Manuell (Ctrl+Alt+G)",
+    lookupHkLbl: "Suchkürzel:", saveDeckLbl: "Standardstapel:", btnNewDeck: "+ Stapel", btnRecHk: "🎙 Aufnehmen", btnReset: "Standard",
+    dialectLbl: "Englischer Dialekt:", autoSelLbl: "Alles markieren bei Ctrl+Alt+G", btnAddWords: "➕ Eigenes Wörterbuch"
+  },
+  fr: {
+    appTitle: "HarperWin Paramètres", hkLookup: "Chercher", hkTr: "Ctrl+Alt+T Traduire", hkFix: "Ctrl+Alt+G Corriger", hkAccept: "F2 Accepter",
+    card1Title: "Accès rapide & Langues", autoStart: "Démarrer avec Windows", tileTr: "Barre de traduction", tileStudy: "Vocabulaire HarperStudy", tileApi: "API Traduction / LLM", btnCfg: "Config",
+    provFree: "Moteur : Gratuit", provLlm: "Moteur : LLM",
+    card2Title: "Rappel par cartes mémoire", localSrs: "SRS local", popupToggle: "Activer les rappels",
+    intervalTitle: "Intervalle", intervalSub: "0.1 ~ 1440 minutes", every: "Toutes les", mins: "min",
+    batchTitle: "Cartes par session", batchSub: "1 ~ 100 cartes", each: "Afficher", cardsUnit: "cartes",
+    popupDeckLbl: "📂 Paquets :", btnChooseDecks: "📂 Choisir paquets ▾", allDecks: "Tous les paquets", dueShort: "à revoir", totalShort: "total", cardsWord: "",
+    btnPopupNow: "✨ Aperçu maintenant", btnPopupApply: "Appliquer",
+    card3Title: "Correction multilingue & raccourcis", gramLangLbl: "Langue :", autoDetect: "Auto", addPack: "Ajouter pack", installing: "Installation…",
+    modeBubble: "💬 Infobulle (Recommandé)", modeAuto: "⚡ Remplacement auto", modeOff: "⌨️ Manuel (Ctrl+Alt+G)",
+    lookupHkLbl: "Raccourci :", saveDeckLbl: "Paquet défaut :", btnNewDeck: "+ Paquet", btnRecHk: "🎙 Enregistrer", btnReset: "Défaut",
+    dialectLbl: "Dialecte anglais :", autoSelLbl: "Tout sélectionner sur Ctrl+Alt+G", btnAddWords: "➕ Dictionnaire perso"
+  },
+  es: {
+    appTitle: "HarperWin Ajustes", hkLookup: "Buscar", hkTr: "Ctrl+Alt+T Traducir", hkFix: "Ctrl+Alt+G Corregir", hkAccept: "F2 Aceptar",
+    card1Title: "Inicio rápido e idiomas", autoStart: "Iniciar con Windows", tileTr: "Barra de traducción", tileStudy: "Vocabulario HarperStudy", tileApi: "API Traducción / LLM", btnCfg: "Ajustes",
+    provFree: "Motor: Gratuito", provLlm: "Motor: LLM",
+    card2Title: "Tarjetas programadas", localSrs: "SRS local", popupToggle: "Activar ventana programada",
+    intervalTitle: "Intervalo", intervalSub: "0.1 ~ 1440 minutos", every: "Cada", mins: "min",
+    batchTitle: "Tarjetas por aviso", batchSub: "1 ~ 100 tarjetas", each: "Mostrar", cardsUnit: "tarjetas",
+    popupDeckLbl: "📂 Mazos:", btnChooseDecks: "📂 Elegir mazos ▾", allDecks: "Todos los mazos", dueShort: "pendientes", totalShort: "total", cardsWord: "",
+    btnPopupNow: "✨ Vista previa ahora", btnPopupApply: "Aplicar",
+    card3Title: "Corrección multilingüe y atajos", gramLangLbl: "Idioma:", autoDetect: "Automático", addPack: "Añadir paquete", installing: "Instalando…",
+    modeBubble: "💬 Burbuja (Recomendado)", modeAuto: "⚡ Reemplazo automático", modeOff: "⌨️ Solo manual (Ctrl+Alt+G)",
+    lookupHkLbl: "Atajo de búsqueda:", saveDeckLbl: "Mazo defecto:", btnNewDeck: "+ Mazo", btnRecHk: "🎙 Grabar", btnReset: "Restablecer",
+    dialectLbl: "Dialecto inglés:", autoSelLbl: "Seleccionar todo con Ctrl+Alt+G", btnAddWords: "➕ Diccionario propio"
+  },
+  ja: {
+    appTitle: "HarperWin 設定", hkLookup: "検索", hkTr: "Ctrl+Alt+T 翻訳", hkFix: "Ctrl+Alt+G 校正", hkAccept: "F2 適用",
+    card1Title: "クイック起動・多言語連携", autoStart: "スタートアップ起動", tileTr: "入力翻訳バー", tileStudy: "HarperStudy 単語帳", tileApi: "翻訳 / LLM API", btnCfg: "設定",
+    provFree: "エンジン: 無料高速", provLlm: "エンジン: LLM",
+    card2Title: "定時フラッシュカード復習", localSrs: "ローカルSRS", popupToggle: "定時ポップアップを有効化",
+    intervalTitle: "表示間隔", intervalSub: "0.1 ~ 1440 分で指定", every: "毎", mins: "分",
+    batchTitle: "1回の枚数", batchSub: "1 ~ 100 枚で指定", each: "毎回", cardsUnit: "枚",
+    popupDeckLbl: "📂 復習デッキ：", btnChooseDecks: "📂 デッキを選択 ▾", allDecks: "すべてのデッキ", dueShort: "復習待ち", totalShort: "計", cardsWord: "枚",
+    btnPopupNow: "✨ 今すぐプレビュー", btnPopupApply: "設定を適用",
+    card3Title: "多言語校正・ショートカット", gramLangLbl: "校正言語：", autoDetect: "自動検出", addPack: "言語パック追加", installing: "追加中…",
+    modeBubble: "💬 吹き出し提案（推奨）", modeAuto: "⚡ 自動リアルタイム置換", modeOff: "⌨️ 手動のみ (Ctrl+Alt+G)",
+    lookupHkLbl: "選択検索キー：", saveDeckLbl: "既定デッキ：", btnNewDeck: "+ 新規", btnRecHk: "🎙 録音", btnReset: "初期値",
+    dialectLbl: "英語方言：", autoSelLbl: "Ctrl+Alt+G で未選択時に全選択", btnAddWords: "➕ ユーザー辞書"
+  }
+};
+
+function t(key) {
+  const dict = I18N[state.uiLang] || I18N.en;
+  return dict[key] ?? I18N.en[key] ?? key;
+}
+
+function applyUiLang(langCode) {
+  state.uiLang = I18N[langCode] ? langCode : "en";
+  document.title = t("appTitle");
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if (k) el.textContent = t(k);
+  });
+}
+
+// Reordered strictly: English -> Finnish -> Swedish -> German -> ...
+const GRAMMAR_LANGS = [
+  { code: "auto", label: "自动识别" },
+  { code: "en", label: "英语 English" },
+  { code: "fi", label: "芬兰语 Suomi" },
+  { code: "sv", label: "瑞典语 Svenska" },
+  { code: "de", label: "德语 Deutsch" },
+  { code: "no", label: "挪威语 Norsk" },
+  { code: "da", label: "丹麦语 Dansk" },
+  { code: "fr", label: "法语 Français" },
+  { code: "es", label: "西班牙语 Español" },
+  { code: "it", label: "意大利语 Italiano" },
+  { code: "pt", label: "葡萄牙语 Português" },
+  { code: "nl", label: "荷兰语 Nederlands" },
+  { code: "zh-Hans", label: "中文 简体中文" },
+  { code: "ja", label: "日语 日本語" },
+  { code: "ko", label: "韩语 한국어" },
+  { code: "pl", label: "波兰语 Polski" },
+  { code: "ru", label: "俄语 Русский" },
+  { code: "uk", label: "乌克兰语 Українська" },
+  { code: "cs", label: "捷克语 Čeština" },
+  { code: "tr", label: "土耳其语 Türkçe" },
+  { code: "ar", label: "阿拉伯语 العربية" },
+  { code: "vi", label: "越南语 Tiếng Việt" },
+  { code: "th", label: "泰语 ไทย" }
+];
+
+function getLangLabel(code) {
+  if (code === "auto") return t("autoDetect");
+  const f = GRAMMAR_LANGS.find(x => x.code === code);
+  return f ? f.label : code;
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._tid);
+  t._tid = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+async function api(path, method = "GET", body = null) {
+  const opts = { method, headers: {} };
+  if (body !== null) {
+    opts.headers["Content-Type"] = "application/json";
+    opts.body = JSON.stringify(body);
+  }
+  const res = await fetch(path, opts);
+  return await res.json();
+}
+
+function fmtMin(v) {
+  const n = Number(v);
+  if (!isFinite(n)) return "30";
+  return Math.abs(n - Math.round(n)) < 1e-6 ? String(Math.round(n)) : n.toFixed(1);
+}
+
+function renderState(data) {
+  state.config = data.config || {};
+  const c = state.config;
+
+  const effLang = data.effective_ui_lang || (navigator.language || "en").slice(0, 2);
+  applyUiLang(effLang);
+  document.getElementById("selUiLang").value = c.ui_lang || "auto";
+
+  const hk = c.lookup_hotkey || "Alt+Q";
+  document.getElementById("topHkLookup").textContent = `${hk} ${t("hkLookup")}`;
+  if (!state.recordingHk) {
+    document.getElementById("hkDisplay").textContent = hk;
+  }
+
+  document.getElementById("providerPill").textContent =
+    c.translate_provider === "openai"
+      ? `${t("provLlm")} (${c.llm_model || "custom"})`
+      : t("provFree");
+  document.getElementById("chkAutoStart").checked = !!data.auto_start;
+
+  const due = data.due_cards || 0;
+  const total = data.total_cards || 0;
+  const pDue = data.popup_due_cards ?? due;
+  const pTotal = data.popup_total_cards ?? total;
+  document.getElementById("dueTileBadge").textContent =
+    due > 0 ? `${due} ${t("dueShort")}` : `${t("totalShort")} ${total} ${t("cardsWord")}`.trim();
+  document.getElementById("vocabSummary").textContent =
+    `${pDue} ${t("dueShort")} / ${t("totalShort")} ${pTotal} ${t("cardsWord")}`.trim();
+
+  // Populate nested deck selectors (multi-select popup folder tree + default save deck)
+  const decks = data.decks || ["默认卡片组"];
+  const counts = data.deck_counts || {};
+  state.decks = decks;
+  state.deckCounts = counts;
+  state.popupDecks = Array.isArray(data.popup_decks) ? data.popup_decks.slice() : [];
+  renderPopupDeckPicker();
+
+  const fmtOpt = (d) => {
+    const parts = d.split("::");
+    const depth = parts.length - 1;
+    const prefix = depth > 0 ? "\u00A0\u00A0".repeat(depth) + "└ " : "";
+    return `${prefix}${parts[parts.length - 1]}`;
+  };
+
+  const selSave = document.getElementById("selSaveDeck");
+  selSave.innerHTML = "";
+  for (const d of decks) {
+    const o = document.createElement("option");
+    o.value = d;
+    o.textContent = fmtOpt(d);
+    selSave.appendChild(o);
+  }
+  selSave.value = c.default_save_deck && decks.includes(c.default_save_deck) ? c.default_save_deck : "默认卡片组";
+
+  document.getElementById("chkPopupEnabled").checked = !!c.popup_enabled;
+  document.getElementById("inpPopupMin").value = fmtMin(c.popup_interval_minutes ?? 30);
+  document.getElementById("inpPopupCnt").value = String(c.popup_batch_size ?? 5);
+
+  document.querySelectorAll("#modeSegment .seg-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.mode === (c.auto_mode || "bubble"));
+  });
+  document.querySelectorAll("#dialectGroup .dialect-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.dialect === (c.dialect || "American"));
+  });
+  state.langPackReady = data.lang_pack_ready || {};
+  state.langInstallStatus = data.lang_install_status || {};
+  // Notify once when any background language pack installation completes or errors
+  for (const [code, info] of Object.entries(state.langInstallStatus)) {
+    const key = `${code}:${info.state}:${info.message}`;
+    if ((info.state === "done" || info.state === "error") && !state.notifiedInstalls[key]) {
+      state.notifiedInstalls[key] = true;
+      showToast(info.message);
+    }
+  }
+  renderLangPicker();
+  document.getElementById("chkAutoSelect").checked = !!c.auto_select_all;
+
+  state.selectedProvider = c.translate_provider === "openai" ? "openai" : "auto";
+  document.querySelectorAll("#provSeg .seg-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.prov === state.selectedProvider);
+  });
+  document.getElementById("inpBaseUrl").value = c.llm_base_url || "";
+  document.getElementById("inpApiKey").value = c.llm_api_key || "";
+  document.getElementById("inpModel").value = c.llm_model || "deepseek-chat";
+}
+
+async function refreshState() {
+  try {
+    const data = await api("/api/state");
+    renderState(data);
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+async function saveConfigPatch(patch, toastMsg) {
+  const res = await api("/api/config", "POST", patch);
+  if (res.ok) {
+    renderState(res);
+    if (toastMsg) showToast(toastMsg);
+  } else {
+    showToast(res.error || "保存失败");
+  }
+}
+
+// Theme toggle (Default: Dark Mode)
+const savedTheme = localStorage.getItem("hw_theme");
+if (savedTheme === "light") {
+  document.body.classList.remove("dark");
+  document.getElementById("themeBtn").textContent = "🌙";
+} else {
+  document.body.classList.add("dark");
+  document.getElementById("themeBtn").textContent = "☀️";
+}
+document.getElementById("themeBtn").addEventListener("click", () => {
+  const isDark = document.body.classList.toggle("dark");
+  document.getElementById("themeBtn").textContent = isDark ? "☀️" : "🌙";
+  localStorage.setItem("hw_theme", isDark ? "dark" : "light");
+});
+
+document.getElementById("selUiLang").addEventListener("change", (e) => {
+  saveConfigPatch({ ui_lang: e.target.value }, null);
+});
+
+let installPollTimer = null;
+
+function ensureInstallPoll() {
+  const anyInstalling = Object.values(state.langInstallStatus || {}).some(s => s && s.state === "installing");
+  if (anyInstalling && !installPollTimer) {
+    installPollTimer = setInterval(refreshState, 2000);
+  } else if (!anyInstalling && installPollTimer) {
+    clearInterval(installPollTimer);
+    installPollTimer = null;
+  }
+}
+
+async function installLangPack(code) {
+  if (!code || code === "auto" || code === "en") return;
+  const label = getLangLabel(code);
+  showToast(`正在安装「${label}」语言包，请在系统授权弹窗中点击「是」…`);
+  state.langInstallStatus[code] = { state: "installing", message: "安装中…" };
+  renderLangPicker();
+  const res = await api("/api/action/install-lang-pack", "POST", { lang: code });
+  if (res.ok) {
+    renderState(res);
+    ensureInstallPoll();
+  } else {
+    showToast(res.error || "启动安装失败");
+  }
+}
+
+function renderLangPicker() {
+  const c = state.config || {};
+  const curCode = c.grammar_lang || "auto";
+  const useLlm = c.translate_provider === "openai" && !!(c.llm_base_url || "").trim();
+
+  // Trigger label
+  const trig = document.getElementById("langTriggerLabel");
+  const curReady = curCode === "en" || useLlm || !!state.langPackReady[curCode];
+  trig.innerHTML = "";
+  const txt = document.createElement("span");
+  txt.textContent = getLangLabel(curCode);
+  trig.appendChild(txt);
+  if (curCode !== "auto" && curReady) {
+    const chk = document.createElement("span");
+    chk.className = "lang-check";
+    chk.textContent = "✓";
+    trig.appendChild(chk);
+  }
+
+  // Dropdown rows
+  const menu = document.getElementById("langMenu");
+  menu.innerHTML = "";
+  for (const item of GRAMMAR_LANGS) {
+    const row = document.createElement("div");
+    row.className = "lang-row" + (item.code === curCode ? " selected" : "");
+
+    const nameEl = document.createElement("span");
+    nameEl.textContent = item.label;
+    row.appendChild(nameEl);
+
+    if (item.code === "auto") {
+      if (item.code === curCode) {
+        const chk = document.createElement("span");
+        chk.className = "lang-check";
+        chk.textContent = "✓";
+        row.appendChild(chk);
+      }
+      row.addEventListener("click", () => {
+        document.getElementById("langPicker").classList.remove("open");
+        saveConfigPatch({ grammar_lang: "auto" }, "已切换：自动识别");
+      });
+    } else {
+      const ready = item.code === "en" || useLlm || !!state.langPackReady[item.code];
+      const inst = state.langInstallStatus[item.code];
+      const installing = inst && inst.state === "installing";
+
+      if (ready) {
+        const chk = document.createElement("span");
+        chk.className = "lang-check";
+        chk.textContent = "✓";
+        row.appendChild(chk);
+        row.addEventListener("click", () => {
+          document.getElementById("langPicker").classList.remove("open");
+          saveConfigPatch({ grammar_lang: item.code }, `纠错语言已切换：${item.label}`);
+        });
+      } else {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "lang-install-btn" + (installing ? " busy" : "");
+        btn.textContent = installing ? t("installing") : t("addPack");
+        btn.disabled = !!installing;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          installLangPack(item.code);
+        });
+        row.appendChild(btn);
+        row.addEventListener("click", () => {
+          document.getElementById("langPicker").classList.remove("open");
+          saveConfigPatch({ grammar_lang: item.code }, `已选择：${item.label}`);
+        });
+      }
+    }
+    menu.appendChild(row);
+  }
+  ensureInstallPoll();
+}
+
+document.getElementById("langTrigger").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const p = document.getElementById("langPicker");
+  const opening = !p.classList.contains("open");
+  p.classList.toggle("open");
+  if (opening) refreshState();
+});
+document.addEventListener("click", (e) => {
+  const p = document.getElementById("langPicker");
+  if (p && !p.contains(e.target)) p.classList.remove("open");
+});
+
+// Card 1 quick actions
+document.getElementById("btnOpenTr").addEventListener("click", async () => {
+  await api("/api/action/translate-bar", "POST", {});
+  showToast("已唤起输入翻译悬浮条");
+});
+document.getElementById("btnOpenStudy").addEventListener("click", async () => {
+  await api("/api/action/open-study", "POST", {});
+  showToast("正在打开 HarperStudy 单词本…");
+});
+document.getElementById("btnOpenApi").addEventListener("click", () => openModal("apiModal"));
+
+document.getElementById("chkAutoStart").addEventListener("change", (e) => {
+  saveConfigPatch(
+    { auto_start: e.target.checked },
+    e.target.checked ? "已开启开机自动启动（开机后静默驻留托盘）" : "已关闭开机自动启动"
+  );
+});
+
+// Card 2 scheduled popup controls
+document.getElementById("chkPopupEnabled").addEventListener("change", (e) => {
+  saveConfigPatch(
+    { popup_enabled: e.target.checked },
+    e.target.checked ? "已开启定时右下角闪卡复习" : "已暂停定时弹窗（仍可手动弹出预览）"
+  );
+});
+
+document.getElementById("minMinus").addEventListener("click", () => {
+  const el = document.getElementById("inpPopupMin");
+  let v = parseFloat(el.value) || 30;
+  v = v <= 1 ? Math.max(0.1, +(v - 0.5).toFixed(1)) : Math.max(1, Math.round(v - 5));
+  el.value = fmtMin(v);
+});
+document.getElementById("minPlus").addEventListener("click", () => {
+  const el = document.getElementById("inpPopupMin");
+  let v = parseFloat(el.value) || 30;
+  v = v < 1 ? 1 : Math.min(1440, Math.round(v + 5));
+  el.value = fmtMin(v);
+});
+document.getElementById("cntMinus").addEventListener("click", () => {
+  const el = document.getElementById("inpPopupCnt");
+  const v = Math.max(1, (parseInt(el.value, 10) || 5) - 1);
+  el.value = String(v);
+});
+document.getElementById("cntPlus").addEventListener("click", () => {
+  const el = document.getElementById("inpPopupCnt");
+  const v = Math.min(100, (parseInt(el.value, 10) || 5) + 1);
+  el.value = String(v);
+});
+
+async function applyPopupSettings(andLaunch) {
+  const mins = parseFloat(document.getElementById("inpPopupMin").value);
+  const cnt = parseInt(document.getElementById("inpPopupCnt").value, 10);
+  if (!isFinite(mins) || mins < 0.1 || mins > 1440) {
+    showToast("请输入 0.1 ~ 1440 之间的分钟数");
+    return;
+  }
+  if (!Number.isInteger(cnt) || cnt < 1 || cnt > 100) {
+    showToast("请输入 1 ~ 100 之间的卡片张数");
+    return;
+  }
+  await saveConfigPatch(
+    { popup_interval_minutes: mins, popup_batch_size: cnt },
+    andLaunch ? null : `定时配置已生效：每 ${fmtMin(mins)} 分钟弹出 ${cnt} 张`
+  );
+  if (andLaunch) {
+    await api("/api/action/popup-now", "POST", {});
+    showToast("已在桌面右下角弹出一轮复习卡片");
+  }
+}
+
+function isDeckCovered(deck, selectedList) {
+  if (!selectedList || selectedList.length === 0) return true;
+  return selectedList.some(sel => deck === sel || deck.startsWith(sel + "::"));
+}
+
+function savePopupDecks(nextList, msg) {
+  // If every deck is covered, normalize cleanly to [] (= ALL folders)
+  const allCovered = state.decks.length > 0 && state.decks.every(d => isDeckCovered(d, nextList));
+  const payload = allCovered ? [] : nextList;
+  saveConfigPatch({ popup_decks: payload }, msg);
+}
+
+function togglePopupDeck(deck) {
+  const decks = state.decks || ["默认卡片组"];
+  const cur = state.popupDecks || [];
+  // Expand current selection into concrete checked set
+  let checkedSet = new Set(decks.filter(d => isDeckCovered(d, cur)));
+  const subtree = decks.filter(d => d === deck || d.startsWith(deck + "::"));
+  const wasChecked = checkedSet.has(deck);
+
+  if (wasChecked) {
+    // Uncheck this deck and its subtree, plus any ancestors that were checked (since they no longer include everything)
+    subtree.forEach(d => checkedSet.delete(d));
+    const parts = deck.split("::");
+    for (let i = 1; i < parts.length; i++) {
+      checkedSet.delete(parts.slice(0, i).join("::"));
+    }
+  } else {
+    subtree.forEach(d => checkedSet.add(d));
+  }
+
+  // Minimize list: drop items already covered by a checked parent
+  const minimal = Array.from(checkedSet).filter(d => {
+    const parts = d.split("::");
+    for (let i = 1; i < parts.length; i++) {
+      if (checkedSet.has(parts.slice(0, i).join("::"))) return false;
+    }
+    return true;
+  });
+
+  if (minimal.length === 0) {
+    // Fallback to ALL if user unchecked everything
+    savePopupDecks([], `${t("allDecks")}`);
+  } else {
+    savePopupDecks(minimal, null);
+  }
+}
+
+function renderPopupDeckPicker() {
+  const chipsEl = document.getElementById("popupDeckChips");
+  const menuEl = document.getElementById("popupDeckMenu");
+  if (!chipsEl || !menuEl) return;
+
+  const decks = state.decks || ["默认卡片组"];
+  const counts = state.deckCounts || {};
+  const sel = state.popupDecks || [];
+
+  // 1. Render selected folder chips
+  chipsEl.innerHTML = "";
+  if (sel.length === 0) {
+    const sp = document.createElement("span");
+    sp.className = "pchip";
+    sp.textContent = t("allDecks");
+    chipsEl.appendChild(sp);
+  } else {
+    for (const d of sel) {
+      const sp = document.createElement("span");
+      sp.className = "pchip";
+      const txt = document.createElement("span");
+      txt.textContent = d;
+      const xBtn = document.createElement("button");
+      xBtn.type = "button";
+      xBtn.className = "pchip-x";
+      xBtn.textContent = "×";
+      xBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const next = sel.filter(x => x !== d);
+        savePopupDecks(next, null);
+      });
+      sp.append(txt, xBtn);
+      chipsEl.appendChild(sp);
+    }
+  }
+
+  // 2. Render nested tree checkbox menu
+  menuEl.innerHTML = "";
+  const head = document.createElement("div");
+  head.className = "dtp-head";
+
+  const btnAll = document.createElement("button");
+  btnAll.type = "button";
+  btnAll.className = "btn btn-soft";
+  btnAll.style.cssText = "padding:4px 9px;font-size:11.5px;";
+  btnAll.textContent = `☑ ${t("allDecks")}`;
+  btnAll.addEventListener("click", () => savePopupDecks([], t("allDecks")));
+
+  const btnDue = document.createElement("button");
+  btnDue.type = "button";
+  btnDue.className = "btn btn-ghost";
+  btnDue.style.cssText = "padding:4px 9px;font-size:11.5px;";
+  btnDue.textContent = t("onlyDueDecks") || "仅选有待复习";
+  btnDue.addEventListener("click", () => {
+    const dueDecks = decks.filter(d => (counts[d]?.due || 0) > 0 && !decks.some(child => child.startsWith(d + "::")));
+    savePopupDecks(dueDecks, null);
+  });
+
+  head.append(btnAll, btnDue);
+  menuEl.appendChild(head);
+
+  for (const d of decks) {
+    const parts = d.split("::");
+    const depth = parts.length - 1;
+    const leaf = parts[parts.length - 1];
+    const row = document.createElement("div");
+    row.className = "dtp-row";
+    row.style.paddingLeft = `${9 + depth * 18}px`;
+
+    const lbl = document.createElement("label");
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = isDeckCovered(d, sel);
+    cb.addEventListener("change", () => togglePopupDeck(d));
+
+    const name = document.createElement("span");
+    name.textContent = (depth > 0 ? "└ " : "📂 ") + leaf;
+    lbl.append(cb, name);
+
+    const cnt = document.createElement("span");
+    cnt.className = "dtp-cnt";
+    const info = counts[d] || { due: 0, total: 0 };
+    cnt.textContent = `${info.due}/${info.total}`;
+
+    row.append(lbl, cnt);
+    menuEl.appendChild(row);
+  }
+}
+
+document.getElementById("btnChoosePopupDecks").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const menu = document.getElementById("popupDeckMenu");
+  const opening = !menu.classList.contains("open");
+  menu.classList.toggle("open");
+  if (opening) refreshState();
+});
+document.addEventListener("click", (e) => {
+  const box = document.getElementById("popupDeckBox");
+  const menu = document.getElementById("popupDeckMenu");
+  if (box && menu && !box.contains(e.target)) menu.classList.remove("open");
+});
+
+document.getElementById("btnPopupApply").addEventListener("click", () => applyPopupSettings(false));
+document.getElementById("btnPopupNow").addEventListener("click", () => applyPopupSettings(true));
+
+document.getElementById("selSaveDeck").addEventListener("change", (e) => {
+  const v = e.target.value;
+  saveConfigPatch({ default_save_deck: v }, `默认收藏卡片组已设为：${v}`);
+});
+
+document.getElementById("btnQuickNewDeck").addEventListener("click", async () => {
+  const name = prompt("新建卡片组（支持 :: 嵌套子组，如 英语::Unit 1）：");
+  if (!name || !name.trim()) return;
+  const res = await api("/api/decks/create", "POST", { name: name.trim() });
+  if (res.ok && res.created_deck) {
+    await saveConfigPatch({ default_save_deck: res.created_deck }, `已新建并设为默认卡片组：${res.created_deck}`);
+  } else {
+    showToast(res.error || "新建卡片组失败");
+  }
+});
+
+// Card 3 mode, dialect, autoselect, hotkey recorder
+document.querySelectorAll("#modeSegment .seg-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    saveConfigPatch({ auto_mode: btn.dataset.mode }, `已切换纠错模式：${btn.textContent.trim()}`);
+  });
+});
+
+document.querySelectorAll("#dialectGroup .dialect-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    saveConfigPatch({ dialect: btn.dataset.dialect }, `已切换英语方言：${btn.dataset.dialect}`);
+  });
+});
+
+document.getElementById("chkAutoSelect").addEventListener("change", (e) => {
+  saveConfigPatch({ auto_select_all: e.target.checked }, "手动纠错自动全选设置已更新");
+});
+
+document.getElementById("btnOpenWords").addEventListener("click", () => {
+  document.getElementById("inpWords").value = "";
+  openModal("wordsModal");
+});
+
+function stopHkRecord(restoreText = true) {
+  state.recordingHk = false;
+  const cap = document.getElementById("hkDisplay");
+  const btn = document.getElementById("btnRecordHk");
+  cap.classList.remove("recording");
+  btn.textContent = "🎙 点击录制新快捷键";
+  if (restoreText) {
+    cap.textContent = state.config.lookup_hotkey || "Alt+Q";
+  }
+}
+
+document.getElementById("btnRecordHk").addEventListener("click", () => {
+  if (state.recordingHk) {
+    stopHkRecord(true);
+    return;
+  }
+  state.recordingHk = true;
+  const cap = document.getElementById("hkDisplay");
+  cap.classList.add("recording");
+  cap.textContent = "请按下组合键 (Esc取消)";
+  document.getElementById("btnRecordHk").textContent = "等待按键…";
+});
+
+document.getElementById("btnResetHk").addEventListener("click", async () => {
+  stopHkRecord(false);
+  const res = await api("/api/hotkey", "POST", { hotkey: "Alt+Q" });
+  if (res.ok) {
+    renderState(res);
+    showToast("已恢复默认划词快捷键：Alt+Q");
+  } else {
+    showToast(res.error || "恢复失败");
+  }
+});
+
+window.addEventListener("keydown", async (e) => {
+  if (!state.recordingHk) return;
+  e.preventDefault();
+  e.stopPropagation();
+  if (e.key === "Escape") {
+    stopHkRecord(true);
+    showToast("已取消快捷键录制");
+    return;
+  }
+  if (["Control", "Alt", "Shift", "Meta"].includes(e.key)) return;
+
+  let keyName = "";
+  if (/^[a-zA-Z]$/.test(e.key)) {
+    keyName = e.key.toUpperCase();
+  } else if (/^[0-9]$/.test(e.key)) {
+    keyName = e.key;
+  } else if (/^F([1-9]|1[0-2])$/i.test(e.key)) {
+    keyName = e.key.toUpperCase();
+  } else if (e.key === " ") {
+    keyName = "Space";
+  }
+  const hasMod = e.ctrlKey || e.altKey || e.shiftKey;
+  if (!keyName || (!hasMod && !/^F([1-9]|1[0-2])$/.test(keyName))) {
+    document.getElementById("hkDisplay").textContent = "需带 Ctrl/Alt/Shift 或 F1-F12";
+    return;
+  }
+  const parts = [];
+  if (e.ctrlKey) parts.push("Ctrl");
+  if (e.altKey) parts.push("Alt");
+  if (e.shiftKey) parts.push("Shift");
+  parts.push(keyName);
+  const combo = parts.join("+");
+
+  const res = await api("/api/hotkey", "POST", { hotkey: combo });
+  stopHkRecord(false);
+  if (res.ok) {
+    renderState(res);
+    showToast(`划词快捷键已更新为：${combo}`);
+  } else {
+    document.getElementById("hkDisplay").textContent = state.config.lookup_hotkey || "Alt+Q";
+    showToast(res.error || `${combo} 已被其他软件占用`);
+  }
+});
+
+// Modals
+document.querySelectorAll("#provSeg .seg-btn").forEach(b => {
+  b.addEventListener("click", () => {
+    state.selectedProvider = b.dataset.prov;
+    document.querySelectorAll("#provSeg .seg-btn").forEach(x => {
+      x.classList.toggle("active", x.dataset.prov === state.selectedProvider);
+    });
+  });
+});
+
+document.getElementById("btnSaveApi").addEventListener("click", async () => {
+  await saveConfigPatch({
+    translate_provider: state.selectedProvider,
+    llm_base_url: document.getElementById("inpBaseUrl").value.trim(),
+    llm_api_key: document.getElementById("inpApiKey").value.trim(),
+    llm_model: document.getElementById("inpModel").value.trim() || "deepseek-chat"
+  }, "翻译引擎配置已保存并立即生效");
+  closeModal("apiModal");
+});
+
+document.getElementById("btnSaveWords").addEventListener("click", async () => {
+  const raw = document.getElementById("inpWords").value.trim();
+  if (!raw) { closeModal("wordsModal"); return; }
+  const res = await api("/api/words", "POST", { text: raw });
+  if (res.ok) {
+    showToast(`已添加 ${res.added} 个单词到自定义白名单`);
+    closeModal("wordsModal");
+  }
+});
+
+// Close modal on backdrop click
+document.querySelectorAll(".modal-backdrop").forEach(el => {
+  el.addEventListener("click", (e) => {
+    if (e.target === el) el.classList.remove("open");
+  });
+});
+
+// Initial load
+refreshState();
+setInterval(refreshState, 8000);
+</script>
+</body>
+</html>

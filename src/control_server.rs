@@ -1,0 +1,525 @@
+//! Embedded lightweight HTTP server for HarperWin's Stitch "Lumina Lexis" Control Center.
+//! Uses zero extra background RAM when closed: simply opens an Edge/Chrome `--app=` window
+//! pointing to `127.0.0.1:18766` when the user opens the Control Center.
+
+use crate::config::{load_config, save_config, save_user_words};
+use crate::vocab::{
+    create_deck, deck_matches, deck_matches_any, list_all_decks, load_store, normalize_deck,
+};
+use crate::{app, post_ui, UiEvent};
+use serde_json::{json, Value};
+use std::io::{Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::path::Path;
+use std::process::Command;
+use std::sync::atomic::{AtomicU16, Ordering};
+use std::thread;
+use std::time::Duration;
+use windows_sys::Win32::System::ProcessStatus::{GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS};
+use windows_sys::Win32::System::Threading::GetCurrentProcess;
+
+const CONTROL_HTML: &str = include_str!("../web/control_center.html");
+const APP_FAVICON: &[u8] = include_bytes!("../assets/harper_win.ico");
+pub const DEFAULT_CONTROL_PORT: u16 = 18766;
+
+static BOUND_PORT: AtomicU16 = AtomicU16::new(DEFAULT_CONTROL_PORT);
+
+pub fn start_control_server() -> u16 {
+    let listener = match TcpListener::bind(("127.0.0.1", DEFAULT_CONTROL_PORT))
+        .or_else(|_| TcpListener::bind(("127.0.0.1", 0)))
+    {
+        Ok(l) => l,
+        Err(_) => return DEFAULT_CONTROL_PORT,
+    };
+    let port = listener
+        .local_addr()
+        .map(|a| a.port())
+        .unwrap_or(DEFAULT_CONTROL_PORT);
+    BOUND_PORT.store(port, Ordering::Relaxed);
+
+    thread::spawn(move || {
+        for stream in listener.incoming().flatten() {
+            thread::spawn(move || handle_client(stream));
+        }
+    });
+    port
+}
+
+pub fn open_control_center_window() {
+    let port = BOUND_PORT.load(Ordering::Relaxed);
+    open_control_center_port(port);
+}
+
+fn prepare_clean_profile(profile_dir: &Path) {
+    let def_dir = profile_dir.join("Default");
+    let _ = std::fs::create_dir_all(&def_dir);
+    let first_run = profile_dir.join("First Run");
+    if !first_run.exists() {
+        let _ = std::fs::write(&first_run, b"");
+    }
+    let prefs_path = def_dir.join("Preferences");
+    if !prefs_path.exists() {
+        let prefs = r#"{"signin":{"allowed":false,"allowed_on_next_startup":false},"sync_promo":{"show_on_first_run_allowed":false},"browser":{"has_seen_welcome_page":true,"check_default_browser":false},"edge_first_run":{"fre_complete":true},"profile":{"exit_type":"Normal"}}"#;
+        let _ = std::fs::write(&prefs_path, prefs);
+    }
+}
+
+pub fn open_control_center_port(port: u16) {
+    let url = format!("http://127.0.0.1:{}", port);
+    let app_arg = format!("--app={}", url);
+    let profile_dir = crate::config::app_dir().join("ui_profile_ctrl_v2");
+    prepare_clean_profile(&profile_dir);
+    let user_data_arg = format!("--user-data-dir={}", profile_dir.display());
+
+    let edge_candidates = [
+        r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+        r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
+    ];
+
+    for exe in &edge_candidates {
+        if Path::new(exe).exists() {
+            if Command::new(exe)
+                .args([
+                    &app_arg,
+                    &user_data_arg,
+                    "--disable-extensions",
+                    "--disable-sync",
+                    "--no-first-run",
+                    "--no-default-browser-check",
+                    "--disable-signin-promo",
+                    "--disable-features=msEdgeFRE,msImplicitSignIn,msEdgeImplicitSignIn,msAccountConsistency,msEdgeMiniMenu,msEdgeSidebarV2,msUndersideButton",
+                    "--force-dark-mode",
+                    "--window-size=900,660",
+                    "--proxy-bypass-list=127.0.0.1;localhost",
+                ])
+                .spawn()
+                .is_ok()
+            {
+                return;
+            }
+        }
+    }
+
+    let _ = Command::new("cmd").args(["/C", "start", "", &url]).spawn();
+}
+
+fn current_memory_mb() -> f64 {
+    unsafe {
+        let mut pmc: PROCESS_MEMORY_COUNTERS = std::mem::zeroed();
+        pmc.cb = std::mem::size_of::<PROCESS_MEMORY_COUNTERS>() as u32;
+        if GetProcessMemoryInfo(GetCurrentProcess(), &mut pmc, pmc.cb) != 0 {
+            return (pmc.WorkingSetSize as f64) / 1_048_576.0;
+        }
+    }
+    0.0
+}
+
+fn build_state_json() -> Value {
+    let a = app();
+    // Sync popup_decks & ui_lang from disk config.json so edits made in HarperStudy reflect live!
+    let disk_cfg = load_config();
+    let cfg = if let Ok(mut c) = a.config.lock() {
+        c.popup_decks = disk_cfg.popup_decks;
+        c.popup_deck = disk_cfg.popup_deck;
+        c.ui_lang = disk_cfg.ui_lang;
+        c.clone()
+    } else {
+        disk_cfg
+    };
+    let store = load_store();
+    let now = crate::vocab::now_unix();
+    let total = store.cards.len();
+    let due = store.cards.iter().filter(|c| c.due_at <= now).count();
+    let decks = list_all_decks(&store);
+    let mut deck_counts = serde_json::Map::new();
+    for d in &decks {
+        let dt = store.cards.iter().filter(|c| deck_matches(&c.deck, d)).count();
+        let dd = store.cards.iter().filter(|c| c.due_at <= now && deck_matches(&c.deck, d)).count();
+        deck_counts.insert(d.clone(), json!({ "total": dt, "due": dd }));
+    }
+    let eff_popup_decks = cfg.effective_popup_decks();
+    let popup_due = store
+        .cards
+        .iter()
+        .filter(|c| c.due_at <= now && deck_matches_any(&c.deck, &eff_popup_decks))
+        .count();
+    let popup_total = store
+        .cards
+        .iter()
+        .filter(|c| deck_matches_any(&c.deck, &eff_popup_decks))
+        .count();
+    let installed_tags = crate::win_spell::list_supported_languages();
+    let mut ready_map = serde_json::Map::new();
+    ready_map.insert("en".to_string(), Value::Bool(true)); // Built-in harper-core
+    for &code in crate::win_spell::COMMON_LANG_CODES {
+        if code == "en" {
+            continue;
+        }
+        let ready = crate::win_spell::resolve_installed_tag(code).is_some();
+        ready_map.insert(code.to_string(), Value::Bool(ready));
+    }
+    let mut install_map_json = serde_json::Map::new();
+    for (k, st) in crate::win_spell::get_install_statuses() {
+        install_map_json.insert(
+            k,
+            json!({
+                "state": st.state,
+                "message": st.message,
+            }),
+        );
+    }
+    let eff_ui_lang = crate::config::effective_ui_lang(&cfg.ui_lang);
+    json!({
+        "ok": true,
+        "config": cfg,
+        "effective_ui_lang": eff_ui_lang,
+        "auto_start": crate::config::is_auto_start_enabled(),
+        "total_cards": total,
+        "due_cards": due,
+        "popup_due_cards": popup_due,
+        "popup_total_cards": popup_total,
+        "popup_decks": eff_popup_decks,
+        "decks": decks,
+        "deck_counts": Value::Object(deck_counts),
+        "memory_mb": current_memory_mb(),
+        "installed_spell_langs": installed_tags,
+        "lang_pack_ready": Value::Object(ready_map),
+        "lang_install_status": Value::Object(install_map_json),
+    })
+}
+
+fn handle_client(mut stream: TcpStream) {
+    let _ = stream.set_read_timeout(Some(Duration::from_secs(3)));
+    let mut buf = Vec::with_capacity(4096);
+    let mut tmp = [0u8; 4096];
+
+    let header_end;
+    loop {
+        match stream.read(&mut tmp) {
+            Ok(0) => return,
+            Ok(n) => {
+                buf.extend_from_slice(&tmp[..n]);
+                if let Some(pos) = find_bytes(&buf, b"\r\n\r\n") {
+                    header_end = pos + 4;
+                    break;
+                }
+                if buf.len() > 65536 {
+                    return;
+                }
+            }
+            Err(_) => return,
+        }
+    }
+
+    let head_str = String::from_utf8_lossy(&buf[..header_end]).into_owned();
+    let mut lines = head_str.lines();
+    let req_line = lines.next().unwrap_or("");
+    let mut parts = req_line.split_whitespace();
+    let method = parts.next().unwrap_or("GET").to_string();
+    let full_path = parts.next().unwrap_or("/");
+    let path = full_path.split('?').next().unwrap_or("/").to_string();
+
+    let mut content_len: usize = 0;
+    for line in lines {
+        if let Some((k, v)) = line.split_once(':') {
+            if k.trim().eq_ignore_ascii_case("content-length") {
+                content_len = v.trim().parse().unwrap_or(0);
+            }
+        }
+    }
+
+    while buf.len() < header_end + content_len && buf.len() < 1_000_000 {
+        match stream.read(&mut tmp) {
+            Ok(0) | Err(_) => break,
+            Ok(n) => buf.extend_from_slice(&tmp[..n]),
+        }
+    }
+    let body_bytes = &buf[header_end..(header_end + content_len).min(buf.len())];
+    let body_str = String::from_utf8_lossy(body_bytes);
+
+    match (method.as_str(), path.as_str()) {
+        ("GET", "/") | ("GET", "/index.html") => {
+            send_response(
+                &mut stream,
+                "200 OK",
+                "text/html; charset=utf-8",
+                CONTROL_HTML.as_bytes(),
+            );
+        }
+        ("GET", "/favicon.ico") => {
+            send_response(&mut stream, "200 OK", "image/x-icon", APP_FAVICON);
+        }
+        ("GET", "/api/state") => {
+            send_json(&mut stream, &build_state_json());
+        }
+        ("POST", "/api/config") => {
+            let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+            let a = app();
+            let mut need_timer_reset = false;
+            let mut new_dialect: Option<String> = None;
+            let mut need_tr_cache_clear = false;
+
+            if let Ok(mut cfg) = a.config.lock() {
+                if let Some(ul) = v.get("ui_lang").and_then(|x| x.as_str()) {
+                    if matches!(ul, "auto" | "zh" | "en" | "fi" | "sv" | "de" | "fr" | "es" | "ja") {
+                        cfg.ui_lang = ul.to_string();
+                    }
+                }
+                if let Some(m) = v.get("auto_mode").and_then(|x| x.as_str()) {
+                    if matches!(m, "bubble" | "auto" | "off") {
+                        cfg.auto_mode = m.to_string();
+                    }
+                }
+                if let Some(d) = v.get("dialect").and_then(|x| x.as_str()) {
+                    if matches!(d, "American" | "British" | "Canadian" | "Australian") {
+                        cfg.dialect = d.to_string();
+                        new_dialect = Some(d.to_string());
+                    }
+                }
+                if let Some(gl) = v.get("grammar_lang").and_then(|x| x.as_str()) {
+                    if gl == "auto" || crate::win_spell::COMMON_LANG_CODES.contains(&gl) {
+                        cfg.grammar_lang = gl.to_string();
+                    }
+                }
+                if let Some(b) = v.get("auto_select_all").and_then(|x| x.as_bool()) {
+                    cfg.auto_select_all = b;
+                }
+                if let Some(b) = v.get("popup_enabled").and_then(|x| x.as_bool()) {
+                    cfg.popup_enabled = b;
+                    need_timer_reset = true;
+                }
+                if let Some(mins) = v.get("popup_interval_minutes").and_then(|x| x.as_f64()) {
+                    if mins.is_finite() && (0.1..=1440.0).contains(&mins) {
+                        cfg.popup_interval_minutes = mins;
+                        need_timer_reset = true;
+                    }
+                }
+                if let Some(cnt) = v.get("popup_batch_size").and_then(|x| x.as_u64()) {
+                    if (1..=100).contains(&cnt) {
+                        cfg.popup_batch_size = cnt as usize;
+                    }
+                }
+                if let Some(arr) = v.get("popup_decks").and_then(|x| x.as_array()) {
+                    let mut clean = Vec::new();
+                    for item in arr {
+                        if let Some(s) = item.as_str() {
+                            if s != "ALL" && !s.trim().is_empty() {
+                                let n = normalize_deck(s);
+                                if !clean.contains(&n) {
+                                    clean.push(n);
+                                }
+                            }
+                        }
+                    }
+                    cfg.popup_decks = clean.clone();
+                    cfg.popup_deck = if clean.is_empty() {
+                        "ALL".to_string()
+                    } else {
+                        clean[0].clone()
+                    };
+                } else if let Some(pd) = v.get("popup_deck").and_then(|x| x.as_str()) {
+                    if pd.trim().is_empty() || pd == "ALL" {
+                        cfg.popup_deck = "ALL".to_string();
+                        cfg.popup_decks.clear();
+                    } else {
+                        let n = normalize_deck(pd);
+                        cfg.popup_deck = n.clone();
+                        cfg.popup_decks = vec![n];
+                    }
+                }
+                if let Some(sd) = v.get("default_save_deck").and_then(|x| x.as_str()) {
+                    cfg.default_save_deck = normalize_deck(sd);
+                }
+                if let Some(p) = v.get("translate_provider").and_then(|x| x.as_str()) {
+                    cfg.translate_provider = if p == "openai" {
+                        "openai".to_string()
+                    } else {
+                        "auto".to_string()
+                    };
+                    need_tr_cache_clear = true;
+                }
+                if let Some(u) = v.get("llm_base_url").and_then(|x| x.as_str()) {
+                    cfg.llm_base_url = u.trim().to_string();
+                    need_tr_cache_clear = true;
+                }
+                if let Some(k) = v.get("llm_api_key").and_then(|x| x.as_str()) {
+                    cfg.llm_api_key = k.trim().to_string();
+                    need_tr_cache_clear = true;
+                }
+                if let Some(m) = v.get("llm_model").and_then(|x| x.as_str()) {
+                    if !m.trim().is_empty() {
+                        cfg.llm_model = m.trim().to_string();
+                        need_tr_cache_clear = true;
+                    }
+                }
+                save_config(&cfg);
+            }
+
+            if let Some(en) = v.get("auto_start").and_then(|x| x.as_bool()) {
+                if let Err(e) = crate::config::set_auto_start(en) {
+                    send_json(&mut stream, &json!({ "ok": false, "error": e }));
+                    return;
+                }
+            }
+            if let Some(d) = new_dialect {
+                if let Ok(mut eng) = a.grammar.lock() {
+                    eng.set_dialect(&d);
+                }
+            }
+            if need_tr_cache_clear {
+                a.translator.clear_cache();
+            }
+            if need_timer_reset {
+                post_ui(UiEvent::ResetPopupTimer);
+            }
+            post_ui(UiEvent::SyncMainControls);
+            send_json(&mut stream, &build_state_json());
+        }
+        ("POST", "/api/hotkey") => {
+            let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+            let hk = v
+                .get("hotkey")
+                .and_then(|x| x.as_str())
+                .unwrap_or("")
+                .trim()
+                .to_string();
+            if hk.is_empty() {
+                send_json(&mut stream, &json!({ "ok": false, "error": "快捷键不能为空" }));
+                return;
+            }
+            let (tx, rx) = std::sync::mpsc::channel::<bool>();
+            post_ui(UiEvent::UpdateLookupHotkey {
+                hotkey: hk.clone(),
+                reply: tx,
+            });
+            let ok = rx.recv_timeout(Duration::from_secs(2)).unwrap_or(false);
+            if ok {
+                send_json(&mut stream, &build_state_json());
+            } else {
+                send_json(
+                    &mut stream,
+                    &json!({ "ok": false, "error": format!("{} 已被其他软件占用，请换一组组合键", hk) }),
+                );
+            }
+        }
+        ("POST", "/api/check") => {
+            let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+            let text = v.get("text").and_then(|x| x.as_str()).unwrap_or("");
+            let a = app();
+            let cfg = a.config.lock().map(|c| c.clone()).unwrap_or_default();
+            let lang = v
+                .get("lang")
+                .and_then(|x| x.as_str())
+                .unwrap_or(&cfg.grammar_lang)
+                .to_string();
+            if let Ok(mut eng) = a.grammar.lock() {
+                let multi = a.translator.check_grammar_multi(text, &lang, &cfg, &mut eng);
+                let res = multi.fix;
+                let changes: Vec<Value> = res
+                    .changes
+                    .iter()
+                    .map(|c| {
+                        json!({
+                            "kind": c.kind,
+                            "from": c.from,
+                            "to": c.to,
+                            "message": c.message,
+                        })
+                    })
+                    .collect();
+                send_json(
+                    &mut stream,
+                    &json!({
+                        "ok": true,
+                        "changed": res.changed,
+                        "fixed": res.fixed,
+                        "elapsed_ms": res.elapsed_ms,
+                        "engine": multi.engine,
+                        "note": multi.note,
+                        "missing_lang_code": multi.missing_lang_code,
+                        "missing_lang_name": multi.missing_lang_name,
+                        "changes": changes,
+                    }),
+                );
+            } else {
+                send_json(&mut stream, &json!({ "ok": false, "error": "Grammar engine busy" }));
+            }
+        }
+        ("POST", "/api/words") => {
+            let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+            let raw = v.get("text").and_then(|x| x.as_str()).unwrap_or("");
+            let words: Vec<String> = raw.split_whitespace().map(|s| s.to_string()).collect();
+            if !words.is_empty() {
+                if let Ok(mut eng) = app().grammar.lock() {
+                    eng.add_words(&words);
+                }
+                save_user_words(&words);
+            }
+            send_json(&mut stream, &json!({ "ok": true, "added": words.len() }));
+        }
+        ("POST", "/api/action/translate-bar") => {
+            post_ui(UiEvent::OpenTranslateBar);
+            send_json(&mut stream, &json!({ "ok": true }));
+        }
+        ("POST", "/api/action/open-study") => {
+            crate::launch_study_app();
+            send_json(&mut stream, &json!({ "ok": true }));
+        }
+        ("POST", "/api/decks/create") => {
+            let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+            let name = v.get("name").and_then(|x| x.as_str()).unwrap_or("");
+            match create_deck(name) {
+                Ok(deck) => {
+                    let mut st = build_state_json();
+                    if let Some(obj) = st.as_object_mut() {
+                        obj.insert("created_deck".to_string(), Value::String(deck));
+                    }
+                    send_json(&mut stream, &st);
+                }
+                Err(e) => send_json(&mut stream, &json!({ "ok": false, "error": e })),
+            }
+        }
+        ("POST", "/api/action/popup-now") => {
+            post_ui(UiEvent::TriggerPopupNow);
+            send_json(&mut stream, &json!({ "ok": true }));
+        }
+        ("POST", "/api/action/install-lang-pack") => {
+            let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+            let code = v.get("lang").and_then(|x| x.as_str()).unwrap_or("");
+            match crate::win_spell::start_install_language_pack(code) {
+                Ok(()) => send_json(&mut stream, &build_state_json()),
+                Err(e) => send_json(&mut stream, &json!({ "ok": false, "error": e })),
+            }
+        }
+        ("POST", "/api/action/open-lang-settings") => {
+            crate::win_spell::open_windows_language_settings();
+            send_json(&mut stream, &json!({ "ok": true }));
+        }
+        _ => {
+            send_response(&mut stream, "404 Not Found", "text/plain", b"Not Found");
+        }
+    }
+}
+
+fn find_bytes(haystack: &[u8], needle: &[u8]) -> Option<usize> {
+    haystack.windows(needle.len()).position(|w| w == needle)
+}
+
+fn send_json(stream: &mut TcpStream, v: &Value) {
+    let data = serde_json::to_vec(v).unwrap_or_else(|_| b"{}".to_vec());
+    send_response(stream, "200 OK", "application/json; charset=utf-8", &data);
+}
+
+fn send_response(stream: &mut TcpStream, status: &str, content_type: &str, body: &[u8]) {
+    let header = format!(
+        "HTTP/1.1 {}\r\nContent-Type: {}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n",
+        status,
+        content_type,
+        body.len()
+    );
+    let _ = stream.write_all(header.as_bytes());
+    let _ = stream.write_all(body);
+    let _ = stream.flush();
+}

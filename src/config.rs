@@ -1,0 +1,385 @@
+#![allow(dead_code)]
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeSet;
+use std::fs;
+use std::path::PathBuf;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct AppConfig {
+    pub ui_lang: String, // "auto" | "zh" | "en" | "fi" | "sv" | "de" | "fr" | "es" | "ja"
+    pub dialect: String,
+    pub grammar_lang: String, // "auto" | "en" | "de" | "fr" | "es" | "sv" | "da" | "no" | "fi" | "ja" | "ko" | "zh-Hans"
+    pub auto_mode: String, // "bubble" | "auto" | "off"
+    pub auto_select_all: bool,
+    pub show_toast: bool,
+    pub toast_seconds: f64,
+    pub translate_target: String,
+    pub translate_provider: String, // "auto" | "openai"
+    pub translate_keep_open: bool,
+    pub llm_base_url: String,
+    pub llm_api_key: String,
+    pub llm_model: String,
+    pub lookup_hotkey: String, // Any custom combo, default "Alt+Q"
+    pub default_save_deck: String, // Default deck when saving via hotkey / translate bar
+    pub popup_enabled: bool,
+    pub popup_interval_minutes: f64,
+    pub popup_batch_size: usize,
+    pub popup_deck: String,        // Legacy single deck ("ALL" or path)
+    pub popup_decks: Vec<String>,  // Multi-select decks (empty = ALL decks)
+}
+
+impl AppConfig {
+    /// Effective list of selected popup decks (empty Vec means ALL decks).
+    pub fn effective_popup_decks(&self) -> Vec<String> {
+        if !self.popup_decks.is_empty() {
+            let cleaned: Vec<String> = self
+                .popup_decks
+                .iter()
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty() && s != "ALL")
+                .collect();
+            return cleaned;
+        }
+        let legacy = self.popup_deck.trim();
+        if !legacy.is_empty() && legacy != "ALL" {
+            return vec![legacy.to_string()];
+        }
+        Vec::new()
+    }
+}
+
+impl Default for AppConfig {
+    fn default() -> Self {
+        Self {
+            ui_lang: "auto".to_string(),
+            dialect: "American".to_string(),
+            grammar_lang: "auto".to_string(),
+            auto_mode: "bubble".to_string(),
+            auto_select_all: true,
+            show_toast: true,
+            toast_seconds: 3.5,
+            translate_target: "en".to_string(),
+            translate_provider: "auto".to_string(),
+            translate_keep_open: false,
+            llm_base_url: "https://api.deepseek.com/v1".to_string(),
+            llm_api_key: String::new(),
+            llm_model: "deepseek-chat".to_string(),
+            lookup_hotkey: "Alt+Q".to_string(),
+            default_save_deck: "默认卡片组".to_string(),
+            popup_enabled: true,
+            popup_interval_minutes: 30.0,
+            popup_batch_size: 5,
+            popup_deck: "ALL".to_string(),
+            popup_decks: Vec::new(),
+        }
+    }
+}
+
+/// Format a Win32 (mods, vk) into human-readable hotkey string, e.g. "Ctrl+Shift+D" or "Alt+Q".
+pub fn format_hotkey(ctrl: bool, alt: bool, shift: bool, vk: u32) -> Option<String> {
+    let key_name = match vk {
+        0x30..=0x39 => format!("{}", (vk as u8) as char),
+        0x41..=0x5A => format!("{}", (vk as u8) as char),
+        0x70..=0x7B => format!("F{}", vk - 0x6F), // F1..F12
+        0x20 => "Space".to_string(),
+        0x2D => "Insert".to_string(),
+        0x2E => "Delete".to_string(),
+        0x24 => "Home".to_string(),
+        0x23 => "End".to_string(),
+        0x21 => "PageUp".to_string(),
+        0x22 => "PageDown".to_string(),
+        0xC0 => "`".to_string(),
+        _ => return None,
+    };
+    // Require at least one modifier unless it's a Function key (F1..F12)
+    let is_fn = (0x70..=0x7B).contains(&vk);
+    if !is_fn && !ctrl && !alt && !shift {
+        return None;
+    }
+    let mut parts = Vec::new();
+    if ctrl {
+        parts.push("Ctrl".to_string());
+    }
+    if alt {
+        parts.push("Alt".to_string());
+    }
+    if shift {
+        parts.push("Shift".to_string());
+    }
+    parts.push(key_name);
+    Some(parts.join("+"))
+}
+
+/// Parse any custom hotkey string (e.g. "Alt+Q", "Ctrl+Shift+D", "F3") into (Win32 modifiers, VK code).
+pub fn parse_lookup_hotkey(name: &str) -> (u32, u32) {
+    const ALT: u32 = 0x0001;
+    const CTRL: u32 = 0x0002;
+    const SHIFT: u32 = 0x0004;
+    const WIN: u32 = 0x0008;
+    const NOREPEAT: u32 = 0x4000;
+
+    let mut mods = NOREPEAT;
+    let mut vk: Option<u32> = None;
+
+    for raw_part in name.split('+') {
+        let p = raw_part.trim();
+        let up = p.to_ascii_uppercase();
+        match up.as_str() {
+            "CTRL" | "CONTROL" => mods |= CTRL,
+            "ALT" => mods |= ALT,
+            "SHIFT" => mods |= SHIFT,
+            "WIN" => mods |= WIN,
+            "SPACE" => vk = Some(0x20),
+            "INSERT" | "INS" => vk = Some(0x2D),
+            "DELETE" | "DEL" => vk = Some(0x2E),
+            "HOME" => vk = Some(0x24),
+            "END" => vk = Some(0x23),
+            "PAGEUP" | "PGUP" => vk = Some(0x21),
+            "PAGEDOWN" | "PGDN" => vk = Some(0x22),
+            "`" => vk = Some(0xC0),
+            s if s.starts_with('F') && s.len() >= 2 => {
+                if let Ok(n) = s[1..].parse::<u32>() {
+                    if (1..=12).contains(&n) {
+                        vk = Some(0x6F + n);
+                    }
+                }
+            }
+            s if s.len() == 1 => {
+                let b = s.as_bytes()[0];
+                if b.is_ascii_alphanumeric() {
+                    vk = Some(b as u32);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    match vk {
+        Some(code) => (mods, code),
+        None => (ALT | NOREPEAT, 0x51), // Fallback Alt+Q
+    }
+}
+
+pub fn app_dir() -> PathBuf {
+    std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(|d| d.to_path_buf()))
+        .unwrap_or_else(|| PathBuf::from("."))
+}
+
+pub fn config_path() -> PathBuf {
+    app_dir().join("config.json")
+}
+
+pub fn user_dict_path() -> PathBuf {
+    app_dir().join("user_dict.txt")
+}
+
+pub fn load_config() -> AppConfig {
+    let path = config_path();
+    if let Ok(raw) = fs::read_to_string(&path) {
+        if let Ok(mut cfg) = serde_json::from_str::<AppConfig>(&raw) {
+            if !matches!(cfg.auto_mode.as_str(), "bubble" | "auto" | "off") {
+                cfg.auto_mode = "bubble".to_string();
+            }
+            return cfg;
+        }
+    }
+    AppConfig::default()
+}
+
+pub fn save_config(cfg: &AppConfig) {
+    if let Ok(json) = serde_json::to_string_pretty(cfg) {
+        let _ = fs::write(config_path(), json);
+    }
+}
+
+pub fn load_user_words() -> Vec<String> {
+    let Ok(raw) = fs::read_to_string(user_dict_path()) else {
+        return Vec::new();
+    };
+    raw.lines()
+        .map(|l| l.trim())
+        .filter(|l| !l.is_empty() && !l.starts_with('#'))
+        .map(|l| l.to_string())
+        .collect()
+}
+
+pub fn save_user_words(new_words: &[String]) {
+    let mut set: BTreeSet<String> = load_user_words().into_iter().collect();
+    for w in new_words {
+        let t = w.trim();
+        if !t.is_empty() {
+            set.insert(t.to_string());
+        }
+    }
+    let content = set.into_iter().collect::<Vec<_>>().join("\n") + "\n";
+    let _ = fs::write(user_dict_path(), content);
+}
+
+pub fn mode_label(mode: &str) -> &'static str {
+    match mode {
+        "bubble" => "悬浮气泡提示 (类 Grammarly)",
+        "auto" => "全自动实时替换 (类手机键盘)",
+        "off" => "关闭自动检测 (仅 Ctrl+Alt+G)",
+        _ => "悬浮气泡提示 (类 Grammarly)",
+    }
+}
+
+/// Detect Windows OS display language via `kernel32!GetUserDefaultUILanguage`.
+/// Maps primary LANGID to one of our 8 supported UI languages (fallback: "en").
+pub fn detect_os_ui_lang() -> &'static str {
+    use windows_sys::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
+    unsafe {
+        let dll = LoadLibraryW(to_wide_z("kernel32.dll").as_ptr());
+        if dll.is_null() {
+            return "en";
+        }
+        let Some(p_fn) = GetProcAddress(dll, b"GetUserDefaultUILanguage\0".as_ptr()) else {
+            return "en";
+        };
+        type GetLangFn = unsafe extern "system" fn() -> u16;
+        let get_lang: GetLangFn = std::mem::transmute(p_fn);
+        let lang_id = get_lang();
+        let primary = lang_id & 0x03FF; // PRIMARYLANGID
+        match primary {
+            0x04 => "zh", // Chinese
+            0x09 => "en", // English
+            0x0B => "fi", // Finnish
+            0x1D => "sv", // Swedish
+            0x07 => "de", // German
+            0x0C => "fr", // French
+            0x0A => "es", // Spanish
+            0x11 => "ja", // Japanese
+            _ => "en",
+        }
+    }
+}
+
+pub fn effective_ui_lang(ui_lang: &str) -> &'static str {
+    match ui_lang {
+        "zh" => "zh",
+        "en" => "en",
+        "fi" => "fi",
+        "sv" => "sv",
+        "de" => "de",
+        "fr" => "fr",
+        "es" => "es",
+        "ja" => "ja",
+        _ => detect_os_ui_lang(),
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Windows Auto-Start via HKCU\Software\Microsoft\Windows\CurrentVersion\Run
+// (Zero UAC elevation required; starts quietly into tray with --silent)
+// ---------------------------------------------------------------------------
+fn to_wide_z(s: &str) -> Vec<u16> {
+    s.encode_utf16().chain(std::iter::once(0)).collect()
+}
+
+const HKEY_CURRENT_USER: isize = -2147483647i32 as isize; // 0x80000001
+const KEY_READ: u32 = 0x20019;
+const KEY_SET_VALUE: u32 = 0x0002;
+const REG_SZ: u32 = 1;
+const RUN_SUBKEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
+const RUN_VALUE_NAME: &str = "HarperWin";
+
+pub fn is_auto_start_enabled() -> bool {
+    use std::ffi::c_void;
+    use std::ptr::{null, null_mut};
+    use windows_sys::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
+
+    unsafe {
+        let dll = LoadLibraryW(to_wide_z("advapi32.dll").as_ptr());
+        if dll.is_null() {
+            return false;
+        }
+        let Some(p_open) = GetProcAddress(dll, b"RegOpenKeyExW\0".as_ptr()) else { return false };
+        let Some(p_query) = GetProcAddress(dll, b"RegQueryValueExW\0".as_ptr()) else { return false };
+        let Some(p_close) = GetProcAddress(dll, b"RegCloseKey\0".as_ptr()) else { return false };
+
+        type RegOpenFn = unsafe extern "system" fn(isize, *const u16, u32, u32, *mut isize) -> i32;
+        type RegQueryFn = unsafe extern "system" fn(isize, *const u16, *mut u32, *mut u32, *mut u8, *mut u32) -> i32;
+        type RegCloseFn = unsafe extern "system" fn(isize) -> i32;
+
+        let reg_open: RegOpenFn = std::mem::transmute(p_open);
+        let reg_query: RegQueryFn = std::mem::transmute(p_query);
+        let reg_close: RegCloseFn = std::mem::transmute(p_close);
+
+        let sub_w = to_wide_z(RUN_SUBKEY);
+        let mut hkey: isize = 0;
+        if reg_open(HKEY_CURRENT_USER, sub_w.as_ptr(), 0, KEY_READ, &mut hkey) != 0 {
+            return false;
+        }
+        let val_w = to_wide_z(RUN_VALUE_NAME);
+        let mut typ: u32 = 0;
+        let mut sz: u32 = 0;
+        let rc = reg_query(hkey, val_w.as_ptr(), null_mut(), &mut typ, null_mut(), &mut sz);
+        reg_close(hkey);
+        let _ = null::<c_void>();
+        rc == 0 && typ == REG_SZ && sz > 2
+    }
+}
+
+pub fn set_auto_start(enable: bool) -> Result<(), String> {
+    use std::ptr::null_mut;
+    use windows_sys::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
+
+    unsafe {
+        let dll = LoadLibraryW(to_wide_z("advapi32.dll").as_ptr());
+        if dll.is_null() {
+            return Err("无法加载 advapi32.dll".to_string());
+        }
+        let p_open = GetProcAddress(dll, b"RegOpenKeyExW\0".as_ptr())
+            .ok_or_else(|| "RegOpenKeyExW 不可用".to_string())?;
+        let p_set = GetProcAddress(dll, b"RegSetValueExW\0".as_ptr())
+            .ok_or_else(|| "RegSetValueExW 不可用".to_string())?;
+        let p_del = GetProcAddress(dll, b"RegDeleteValueW\0".as_ptr())
+            .ok_or_else(|| "RegDeleteValueW 不可用".to_string())?;
+        let p_close = GetProcAddress(dll, b"RegCloseKey\0".as_ptr())
+            .ok_or_else(|| "RegCloseKey 不可用".to_string())?;
+
+        type RegOpenFn = unsafe extern "system" fn(isize, *const u16, u32, u32, *mut isize) -> i32;
+        type RegSetFn = unsafe extern "system" fn(isize, *const u16, u32, u32, *const u8, u32) -> i32;
+        type RegDelFn = unsafe extern "system" fn(isize, *const u16) -> i32;
+        type RegCloseFn = unsafe extern "system" fn(isize) -> i32;
+
+        let reg_open: RegOpenFn = std::mem::transmute(p_open);
+        let reg_set: RegSetFn = std::mem::transmute(p_set);
+        let reg_del: RegDelFn = std::mem::transmute(p_del);
+        let reg_close: RegCloseFn = std::mem::transmute(p_close);
+
+        let sub_w = to_wide_z(RUN_SUBKEY);
+        let mut hkey: isize = 0;
+        let rc_open = reg_open(HKEY_CURRENT_USER, sub_w.as_ptr(), 0, KEY_SET_VALUE, &mut hkey);
+        if rc_open != 0 {
+            return Err(format!("打开启动项注册表失败 (code={})", rc_open));
+        }
+        let val_w = to_wide_z(RUN_VALUE_NAME);
+        let res = if enable {
+            let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+            let cmd = format!("\"{}\" --silent", exe.display());
+            let cmd_w = to_wide_z(&cmd);
+            let byte_len = (cmd_w.len() * 2) as u32;
+            let rc = reg_set(hkey, val_w.as_ptr(), 0, REG_SZ, cmd_w.as_ptr() as *const u8, byte_len);
+            if rc == 0 {
+                Ok(())
+            } else {
+                Err(format!("写入开机启动项失败 (code={})", rc))
+            }
+        } else {
+            let rc = reg_del(hkey, val_w.as_ptr());
+            // 0 = OK, 2 = ERROR_FILE_NOT_FOUND (already removed)
+            if rc == 0 || rc == 2 {
+                Ok(())
+            } else {
+                Err(format!("移除开机启动项失败 (code={})", rc))
+            }
+        };
+        let _ = null_mut::<u8>();
+        reg_close(hkey);
+        res
+    }
+}
