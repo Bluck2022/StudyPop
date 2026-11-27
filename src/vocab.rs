@@ -6,6 +6,7 @@ use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 pub const DEFAULT_DECK: &str = "默认卡片组";
+pub const NONE_DECK: &str = "__NONE__";
 
 fn default_deck_string() -> String {
     DEFAULT_DECK.to_string()
@@ -29,6 +30,9 @@ pub fn normalize_deck(raw: &str) -> String {
 /// True when `card_deck` belongs to `selected` (either exact match or nested sub-deck `selected::...`).
 pub fn deck_matches(card_deck: &str, selected: &str) -> bool {
     let sel = selected.trim();
+    if sel == NONE_DECK || sel == "NONE" {
+        return false;
+    }
     if sel.is_empty() || sel == "ALL" {
         return true;
     }
@@ -37,10 +41,13 @@ pub fn deck_matches(card_deck: &str, selected: &str) -> bool {
     cd == sn || cd.starts_with(&format!("{}::", sn))
 }
 
-/// True when `card_deck` matches ANY deck in `selected_decks` (empty slice = ALL decks).
+/// True when `card_deck` matches ANY deck in `selected_decks` (empty slice = ALL decks; NONE_DECK = none).
 pub fn deck_matches_any(card_deck: &str, selected_decks: &[String]) -> bool {
     if selected_decks.is_empty() {
         return true;
+    }
+    if selected_decks.iter().any(|s| s == NONE_DECK || s == "NONE") {
+        return false;
     }
     selected_decks.iter().any(|sel| deck_matches(card_deck, sel))
 }

@@ -1039,19 +1039,60 @@ const POPUP_TITLES: &[&str] = &[
     "StudyPop フラッシュカード",
 ];
 
+fn is_web_popup_title(title: &str) -> bool {
+    let t = title.trim();
+    if t.is_empty() {
+        return false;
+    }
+    if POPUP_TITLES.iter().any(|&p| t.starts_with(p) || t.contains(p)) {
+        return true;
+    }
+    t.contains("127.0.0.1") && t.contains("/popup")
+}
+
 unsafe extern "system" fn enum_find_web_popup_proc(hwnd: HWND, lparam: LPARAM) -> BOOL {
-    if IsWindowVisible(hwnd) != 0 {
+    if IsWindowVisible(hwnd) != 0 || IsIconic(hwnd) != 0 {
         let mut cls = [0u16; 64];
         let len = GetClassNameW(hwnd, cls.as_mut_ptr(), cls.len() as i32);
         if len > 0 && String::from_utf16_lossy(&cls[..len as usize]) == "Chrome_WidgetWin_1" {
             let title = get_window_text(hwnd);
-            if POPUP_TITLES.iter().any(|&t| title.trim() == t) {
+            if is_web_popup_title(&title) {
                 *(lparam as *mut usize) = hwnd as usize;
                 return 0;
             }
         }
     }
     1
+}
+
+unsafe fn force_popup_topmost_rect(hwnd: HWND, x: i32, y: i32, w: i32, h: i32) {
+    if IsIconic(hwnd) != 0 {
+        ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+    }
+    // Toggle NOTOPMOST -> TOPMOST to force DWM to raise the window above all normal foreground apps
+    SetWindowPos(hwnd, HWND_NOTOPMOST, x, y, w, h, SWP_NOACTIVATE);
+    SetWindowPos(
+        hwnd,
+        HWND_TOPMOST,
+        x,
+        y,
+        w,
+        h,
+        SWP_SHOWWINDOW | SWP_NOACTIVATE | SWP_FRAMECHANGED,
+    );
+    let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+    if (ex & (WS_EX_TOPMOST as isize)) == 0 {
+        SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex | (WS_EX_TOPMOST as isize));
+        SetWindowPos(
+            hwnd,
+            HWND_TOPMOST,
+            x,
+            y,
+            w,
+            h,
+            SWP_SHOWWINDOW | SWP_NOACTIVATE | SWP_FRAMECHANGED,
+        );
+    }
 }
 
 fn find_web_popup_hwnd() -> Option<HWND> {
@@ -1069,7 +1110,7 @@ fn find_web_popup_hwnd() -> Option<HWND> {
     }
 }
 
-fn compute_popup_rect(mode: &str, wants_wide: bool, pos_pref: &str) -> (i32, i32, i32, i32) {
+fn compute_popup_rect_sized(mode: &str, base_w: i32, base_h: i32, pos_pref: &str) -> (i32, i32, i32, i32) {
     unsafe {
         let s = dpi_scale();
         let mut work: RECT = std::mem::zeroed();
@@ -1081,24 +1122,20 @@ fn compute_popup_rect(mode: &str, wants_wide: bool, pos_pref: &str) -> (i32, i32
                 bottom: GetSystemMetrics(SM_CYSCREEN) - sc(48, s),
             };
         }
-        let avail_w = (work.right - work.left - sc(24, s)).max(sc(380, s));
-        let avail_h = (work.bottom - work.top - sc(24, s)).max(sc(380, s));
+        let avail_w = (work.right - work.left - sc(24, s)).max(sc(360, s));
+        let avail_h = (work.bottom - work.top - sc(24, s)).max(sc(340, s));
 
-        let (base_w, base_h, center_win) = match mode {
-            "focus" => (880, 740, true),
-            _ if wants_wide => {
-                let center = pos_pref != "bottom_right";
-                (720, 650, center)
-            }
-            _ => {
-                let center = pos_pref == "center";
-                (480, 540, center)
-            }
+        let (req_w, req_h, center_win) = if mode == "focus" {
+            (880, 740, true)
+        } else {
+            // Default & "auto" & "bottom_right" all anchor reliably to bottom-right so background popups
+            // never clash with active foreground windows in the center of the screen.
+            (base_w, base_h, pos_pref == "center")
         };
 
-        let w = sc(base_w, s).min(avail_w);
-        let h = sc(base_h, s).min(avail_h);
-        let margin = sc(18, s);
+        let w = sc(req_w, s).min(avail_w);
+        let h = sc(req_h, s).min(avail_h);
+        let margin = sc(16, s);
         let (x, y) = if center_win {
             (
                 work.left + ((work.right - work.left) - w) / 2,
@@ -1106,8 +1143,8 @@ fn compute_popup_rect(mode: &str, wants_wide: bool, pos_pref: &str) -> (i32, i32
             )
         } else {
             (
-                (work.right - w - margin).max(work.left),
-                (work.bottom - h - margin).max(work.top),
+                (work.right - w - margin).max(work.left + sc(8, s)),
+                (work.bottom - h - margin).max(work.top + sc(8, s)),
             )
         };
         (x, y, w, h)
@@ -1143,16 +1180,24 @@ pub fn get_web_popup_session_json() -> Value {
     })
 }
 
-pub fn resize_web_popup_window(mode: &str) {
+pub fn resize_web_popup_window(mode: &str, card_index: Option<usize>) {
     let sess = web_popup_session()
         .lock()
         .map(|s| s.clone())
         .unwrap_or_default();
-    let (x, y, w, h) = compute_popup_rect(mode, sess.wants_wide, &sess.position_pref);
+    let cfg = load_config();
+    let idx = card_index.unwrap_or(0);
+    let (base_w, base_h) = if let Some(card) = sess.cards.get(idx).or_else(|| sess.cards.first()) {
+        cfg.resolve_popup_size(card)
+    } else if sess.wants_wide {
+        (640, 620)
+    } else {
+        (460, 520)
+    };
+    let (x, y, w, h) = compute_popup_rect_sized(mode, base_w, base_h, &cfg.popup_position);
     if let Some(hwnd) = find_web_popup_hwnd() {
         unsafe {
-            SetWindowPos(hwnd, HWND_TOPMOST, x, y, w, h, SWP_SHOWWINDOW);
-            SetForegroundWindow(hwnd);
+            force_popup_topmost_rect(hwnd, x, y, w, h);
         }
     }
 }
@@ -1164,11 +1209,25 @@ fn prepare_popup_profile(profile_dir: &Path) {
     if !first_run.exists() {
         let _ = std::fs::write(&first_run, b"");
     }
+    // Preserve warm Edge profile caches (including Online Natural voices) while stripping stale window_placement
     let prefs_path = def_dir.join("Preferences");
-    if !prefs_path.exists() {
-        let prefs = r#"{"signin":{"allowed":false,"allowed_on_next_startup":false},"sync_promo":{"show_on_first_run_allowed":false},"browser":{"has_seen_welcome_page":true,"check_default_browser":false},"edge_first_run":{"fre_complete":true},"profile":{"exit_type":"Normal"}}"#;
-        let _ = std::fs::write(&prefs_path, prefs);
+    if let Ok(raw) = std::fs::read_to_string(&prefs_path) {
+        if let Ok(mut v) = serde_json::from_str::<Value>(&raw) {
+            if let Some(obj) = v.as_object_mut() {
+                obj.remove("window_placement");
+                if let Some(b) = obj.get_mut("browser").and_then(|x| x.as_object_mut()) {
+                    b.remove("window_placement");
+                    b.remove("window_placement_popup");
+                }
+                if let Ok(out) = serde_json::to_string(&v) {
+                    let _ = std::fs::write(&prefs_path, out);
+                    return;
+                }
+            }
+        }
     }
+    let prefs = r#"{"signin":{"allowed":false,"allowed_on_next_startup":false},"sync_promo":{"show_on_first_run_allowed":false},"browser":{"has_seen_welcome_page":true,"check_default_browser":false},"edge_first_run":{"fre_complete":true},"profile":{"exit_type":"Normal"}}"#;
+    let _ = std::fs::write(&prefs_path, prefs);
 }
 
 fn launch_adaptive_web_popup(x: i32, y: i32, w: i32, h: i32) {
@@ -1203,6 +1262,7 @@ fn launch_adaptive_web_popup(x: i32, y: i32, w: i32, h: i32) {
                 .args([
                     &app_arg,
                     &user_data_arg,
+                    "--new-window",
                     "--disable-extensions",
                     "--disable-sync",
                     "--no-first-run",
@@ -1228,14 +1288,34 @@ fn launch_adaptive_web_popup(x: i32, y: i32, w: i32, h: i32) {
         return;
     }
 
-    // Position exact physical pixel bounds + HWND_TOPMOST as soon as Edge creates the popup window
+    // Position exact physical pixel bounds + force HWND_TOPMOST reliably across Edge startup phases
     thread::spawn(move || {
-        for _ in 0..50 {
+        for _ in 0..120 {
             thread::sleep(Duration::from_millis(60));
             if let Some(hwnd) = find_web_popup_hwnd() {
                 unsafe {
-                    SetWindowPos(hwnd, HWND_TOPMOST, x, y, w, h, SWP_SHOWWINDOW);
-                    SetForegroundWindow(hwnd);
+                    force_popup_topmost_rect(hwnd, x, y, w, h);
+                }
+                // Re-enforce after Edge finishes startup layout & initial web paint
+                for delay_ms in [220u64, 500u64, 900u64] {
+                    thread::sleep(Duration::from_millis(delay_ms));
+                    if let Some(hwnd_cur) = find_web_popup_hwnd() {
+                        unsafe {
+                            let mut rc: RECT = std::mem::zeroed();
+                            let _ = GetWindowRect(hwnd_cur, &mut rc);
+                            let ex = GetWindowLongPtrW(hwnd_cur, GWL_EXSTYLE);
+                            let is_top = (ex & (WS_EX_TOPMOST as isize)) != 0;
+                            let bad_pos = (rc.left - x).abs() > 8
+                                || (rc.top - y).abs() > 8
+                                || ((rc.right - rc.left) - w).abs() > 16
+                                || ((rc.bottom - rc.top) - h).abs() > 16;
+                            if !is_top || bad_pos {
+                                force_popup_topmost_rect(hwnd_cur, x, y, w, h);
+                            }
+                        }
+                    } else {
+                        break;
+                    }
                 }
                 break;
             }
@@ -1334,6 +1414,10 @@ pub unsafe fn trigger_review_popup(
     let cfg = load_config();
     let wants_wide = selected.iter().any(card_prefers_wide);
     let pos_pref = cfg.popup_position.clone();
+    let (init_w, init_h) = selected
+        .first()
+        .map(|c| cfg.resolve_popup_size(c))
+        .unwrap_or((460, 520));
 
     if let Ok(mut ws) = web_popup_session().lock() {
         ws.cards = selected;
@@ -1349,7 +1433,7 @@ pub unsafe fn trigger_review_popup(
         thread::sleep(Duration::from_millis(120));
     }
 
-    let (x, y, w, h) = compute_popup_rect("auto", wants_wide, &pos_pref);
+    let (x, y, w, h) = compute_popup_rect_sized("card", init_w, init_h, &pos_pref);
     launch_adaptive_web_popup(x, y, w, h);
     true
 }

@@ -9,7 +9,7 @@
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-0078D4?style=flat-square&logo=windows)
 ![Language](https://img.shields.io/badge/Built%20with-Pure%20Rust-DEA584?style=flat-square&logo=rust)
 ![Offline](https://img.shields.io/badge/Proofreading-100%25%20Offline-10B981?style=flat-square)
-![Version](https://img.shields.io/badge/Release-v3.2.0-10B981?style=flat-square)
+![Version](https://img.shields.io/badge/Release-v3.3.0-10B981?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-3B82F6?style=flat-square)
 
 **🌐 Language:**

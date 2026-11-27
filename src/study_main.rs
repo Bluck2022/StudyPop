@@ -463,11 +463,17 @@ fn handle_client(mut stream: TcpStream, shutdown: Arc<AtomicBool>, last_ping: Ar
         ("POST", "/api/popup-decks") => {
             let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
             let mut clean = Vec::new();
+            let mut is_none = false;
             if let Some(arr) = v.get("popup_decks").and_then(|x| x.as_array()) {
                 for item in arr {
                     if let Some(s) = item.as_str() {
-                        if s != "ALL" && !s.trim().is_empty() {
-                            let n = normalize_deck(s);
+                        let st = s.trim();
+                        if st == "__NONE__" || st == "NONE" {
+                            is_none = true;
+                            break;
+                        }
+                        if st != "ALL" && !st.is_empty() {
+                            let n = normalize_deck(st);
                             if !clean.contains(&n) {
                                 clean.push(n);
                             }
@@ -476,14 +482,21 @@ fn handle_client(mut stream: TcpStream, shutdown: Arc<AtomicBool>, last_ping: Ar
                 }
             }
             let mut cfg = load_config();
-            cfg.popup_decks = clean.clone();
-            cfg.popup_deck = if clean.is_empty() {
-                "ALL".to_string()
+            if is_none {
+                cfg.popup_decks = vec!["__NONE__".to_string()];
+                cfg.popup_deck = "__NONE__".to_string();
+                save_config(&cfg);
+                send_json(&mut stream, "200 OK", &json!({ "ok": true, "popup_decks": ["__NONE__"] }));
             } else {
-                clean[0].clone()
-            };
-            save_config(&cfg);
-            send_json(&mut stream, "200 OK", &json!({ "ok": true, "popup_decks": clean }));
+                cfg.popup_decks = clean.clone();
+                cfg.popup_deck = if clean.is_empty() {
+                    "ALL".to_string()
+                } else {
+                    clean[0].clone()
+                };
+                save_config(&cfg);
+                send_json(&mut stream, "200 OK", &json!({ "ok": true, "popup_decks": clean }));
+            }
         }
         ("POST", "/api/ui-lang") => {
             let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));

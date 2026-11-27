@@ -676,7 +676,7 @@
         <div class="brand">
           <div class="logo">S</div>
           <span>StudyPop</span>
-          <span class="ver-pill mono">v3.2</span>
+          <span class="ver-pill mono">v3.3</span>
         </div>
         <nav class="nav-pill">
           <button id="tab-review" class="active" onclick="switchTab('review')">
@@ -1655,12 +1655,43 @@ function detectCardLang(text, deck = '') {
   return 'en';
 }
 
+let SPEAK_SEQ = 0;
+
+function waitForNaturalVoices(wantVoiceName = '', timeoutMs = 1800) {
+  return new Promise(resolve => {
+    const ready = () => {
+      const vs = refreshVoicesList();
+      if (!vs.length) return false;
+      if (wantVoiceName && vs.some(v => v.name === wantVoiceName)) return true;
+      return vs.some(isNaturalVoice);
+    };
+    if (ready()) { resolve(); return; }
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearInterval(pollId);
+      clearTimeout(timerId);
+      try { window.speechSynthesis.removeEventListener('voiceschanged', onChanged); } catch {}
+      refreshVoicesList();
+      resolve();
+    };
+    const onChanged = () => { if (ready()) finish(); };
+    try { window.speechSynthesis.addEventListener('voiceschanged', onChanged); } catch {}
+    const pollId = setInterval(() => { if (ready()) finish(); }, 60);
+    const timerId = setTimeout(finish, timeoutMs);
+  });
+}
+
 function speak(text, deck = '', forceLang = '', forceVoiceName = '') {
   if (!text || !('speechSynthesis' in window)) return;
+  const seq = ++SPEAK_SEQ;
+  const langCode = forceLang || detectCardLang(text, deck);
+  const wantName = forceVoiceName || (STATE.tts_voices || {})[langCode] || '';
   const doSpeak = () => {
+    if (seq !== SPEAK_SEQ) return;
     try {
       window.speechSynthesis.cancel();
-      const langCode = forceLang || detectCardLang(text, deck);
       const langCfg = TTS_LANGS.find(x => x.code === langCode) || TTS_LANGS[0];
       const u = new SpeechSynthesisUtterance(text);
       let voice = null;
@@ -1679,14 +1710,7 @@ function speak(text, deck = '', forceLang = '', forceVoiceName = '') {
       window.speechSynthesis.speak(u);
     } catch {}
   };
-  if (ALL_VOICES.length === 0) {
-    refreshVoicesList();
-    if (ALL_VOICES.length === 0) {
-      setTimeout(() => { refreshVoicesList(); doSpeak(); }, 220);
-      return;
-    }
-  }
-  doSpeak();
+  waitForNaturalVoices(wantName).then(doSpeak);
 }
 
 function openVoiceModal() {
@@ -2003,6 +2027,7 @@ function closeDeckModal() {
 
 function isDeckInPopup(deck) {
   const list = STATE.popup_decks || [];
+  if (list.includes('__NONE__') || list.includes('NONE')) return false;
   if (list.length === 0) return true;
   return list.some(sel => deck === sel || deck.startsWith(sel + '::'));
 }
@@ -2026,7 +2051,7 @@ async function toggleStudyPopupDeck(deck) {
     return true;
   });
   const allCovered = decks.length > 0 && decks.every(d => minimal.some(sel => d === sel || d.startsWith(sel + '::')));
-  const payload = (minimal.length === 0 || allCovered) ? [] : minimal;
+  const payload = minimal.length === 0 ? ['__NONE__'] : (allCovered ? [] : minimal);
   const res = await fetch('/api/popup-decks', {
     method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ popup_decks: payload })
   }).then(r => r.json());

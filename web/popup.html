@@ -244,6 +244,7 @@ function applyPopLang(lang) {
 
 let SESSION = { cards: [], previews: {}, practice_cycle: false, preview_mode: false, effective_ui_lang: 'en', tts_voices: {}, tts_rate: 0.95, grammar_lang: 'auto', expanded: false };
 let IDX = 0;
+let LAST_RESIZED_IDX = -1;
 let CARD_STATE = resetCardState();
 let glanceTimer = null;
 
@@ -293,6 +294,13 @@ function renderCurrent() {
     return;
   }
   const c = SESSION.cards[IDX];
+  if (!SESSION.expanded && IDX !== LAST_RESIZED_IDX) {
+    LAST_RESIZED_IDX = IDX;
+    fetch('/api/popup/resize', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ mode: 'card', index: IDX })
+    }).catch(() => {});
+  }
   const meta = StudyPopCards.getKindMeta(c.kind);
   document.getElementById('popDeck').textContent = StudyPopCards.displayDeck(c.deck || '默认卡片组') + (SESSION.practice_cycle ? ' · ' + pt('cycle') : '');
   const chip = document.getElementById('popKindChip');
@@ -431,35 +439,113 @@ async function toggleExpand() {
   document.getElementById('btnExpand').textContent = SESSION.expanded ? pt('restore') : pt('expand');
   await fetch('/api/popup/resize', {
     method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({ mode: SESSION.expanded ? 'focus' : 'auto' })
+    body: JSON.stringify({ mode: SESSION.expanded ? 'focus' : 'card', index: IDX })
   }).catch(() => {});
+}
+
+// Pre-warm Edge Online (Natural) neural voices immediately on popup load
+let POP_VOICES = [];
+let POP_SPEAK_SEQ = 0;
+const POP_VOICE_PREFER = {
+  en: ['Aria Online (Natural)', 'Emma Multilingual Online (Natural)', 'Andrew Multilingual Online (Natural)', 'Jenny Online (Natural)', 'Brian Multilingual Online (Natural)', 'Sonia Online (Natural)'],
+  fi: ['Noora Online (Natural)', 'Harri Online (Natural)', 'Selma Online (Natural)'],
+  sv: ['Sofie Online (Natural)', 'Mattias Online (Natural)'],
+  de: ['Katja Online (Natural)', 'Conrad Online (Natural)', 'Amala Online (Natural)'],
+  fr: ['Denise Online (Natural)', 'Henri Online (Natural)'],
+  es: ['Elvira Online (Natural)', 'Alvaro Online (Natural)'],
+  no: ['Pernille Online (Natural)', 'Finn Online (Natural)'],
+  da: ['Christel Online (Natural)', 'Jeppe Online (Natural)'],
+  ja: ['Nanami Online (Natural)', 'Keita Online (Natural)'],
+  ko: ['SunHi Online (Natural)', 'InJoon Online (Natural)'],
+  zh: ['Xiaoxiao Online (Natural)', 'Yunxi Online (Natural)', 'Xiaoyi Online (Natural)']
+};
+function popIsNatural(v) {
+  return /Online\s*\(Natural\)|Natural|Neural|Google/i.test(v.name || '') || v.localService === false;
+}
+function popRefreshVoices() {
+  if (!('speechSynthesis' in window)) return [];
+  POP_VOICES = window.speechSynthesis.getVoices() || [];
+  return POP_VOICES;
+}
+if ('speechSynthesis' in window) {
+  popRefreshVoices();
+  window.speechSynthesis.onvoiceschanged = popRefreshVoices;
+}
+function popWaitForNaturalVoices(wantVoiceName = '', timeoutMs = 1800) {
+  return new Promise(resolve => {
+    const ready = () => {
+      const vs = popRefreshVoices();
+      if (!vs.length) return false;
+      if (wantVoiceName && vs.some(v => v.name === wantVoiceName)) return true;
+      return vs.some(popIsNatural);
+    };
+    if (ready()) { resolve(); return; }
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearInterval(pollId);
+      clearTimeout(timerId);
+      try { window.speechSynthesis.removeEventListener('voiceschanged', onChanged); } catch {}
+      popRefreshVoices();
+      resolve();
+    };
+    const onChanged = () => { if (ready()) finish(); };
+    try { window.speechSynthesis.addEventListener('voiceschanged', onChanged); } catch {}
+    const pollId = setInterval(() => { if (ready()) finish(); }, 60);
+    const timerId = setTimeout(finish, timeoutMs);
+  });
 }
 
 function speakCurrent() {
   const c = SESSION.cards[IDX];
   if (!c || !c.text || !('speechSynthesis' in window)) return;
-  const vs = window.speechSynthesis.getVoices() || [];
+  const seq = ++POP_SPEAK_SEQ;
   const dl = String(c.deck || '').toLowerCase();
   let lang = 'en';
-  if (/芬兰|suomi|finnish/.test(dl)) lang = 'fi';
-  else if (/瑞典|svenska|swedish/.test(dl)) lang = 'sv';
-  else if (/德语|deutsch|german/.test(dl)) lang = 'de';
-  else if (/法语|français|french/.test(dl)) lang = 'fr';
-  else if (/西班牙|español|spanish/.test(dl)) lang = 'es';
+  if (/芬兰|suomi|finnish|\bfi\b/.test(dl)) lang = 'fi';
+  else if (/瑞典|svenska|swedish|\bsv\b/.test(dl)) lang = 'sv';
+  else if (/德语|deutsch|german|\bde\b/.test(dl)) lang = 'de';
+  else if (/法语|français|french|\bfr\b/.test(dl)) lang = 'fr';
+  else if (/西班牙|español|spanish|\bes\b/.test(dl)) lang = 'es';
+  else if (/挪威|norsk|norwegian|\bno\b/.test(dl)) lang = 'no';
+  else if (/丹麦|dansk|danish|\bda\b/.test(dl)) lang = 'da';
+  else if (/日语|日本語|japanese|\bja\b/.test(dl)) lang = 'ja';
+  else if (/韩语|한국어|korean|\bko\b/.test(dl)) lang = 'ko';
+  else if (/中文|汉语|chinese|\bzh\b/.test(dl)) lang = 'zh';
   else if (/[\u3040-\u30ff]/.test(c.text)) lang = 'ja';
   else if (/[\uac00-\ud7af]/.test(c.text)) lang = 'ko';
   else if (/[\u4e00-\u9fff]/.test(c.text)) lang = 'zh';
-  const saved = (SESSION.tts_voices || {})[lang];
-  let voice = saved ? vs.find(v => v.name === saved) : null;
-  if (!voice) {
-    const matched = vs.filter(v => (v.lang || '').toLowerCase().startsWith(lang + '-'));
-    voice = matched.find(v => /Online\s*\(Natural\)|Natural|Neural/i.test(v.name)) || matched[0] || null;
-  }
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(c.text);
-  if (voice) { u.voice = voice; u.lang = voice.lang; }
-  u.rate = Number(SESSION.tts_rate) || 0.95;
-  window.speechSynthesis.speak(u);
+  const saved = (SESSION.tts_voices || {})[lang] || '';
+  const textToSpeak = c.text;
+
+  popWaitForNaturalVoices(saved).then(() => {
+    if (seq !== POP_SPEAK_SEQ) return;
+    try {
+      const vs = popRefreshVoices();
+      let voice = saved ? vs.find(v => v.name === saved) : null;
+      if (!voice) {
+        const prefixes = lang === 'no' ? ['nb-', 'no-'] : [lang + '-'];
+        const matched = vs.filter(v => prefixes.some(p => (v.lang || '').toLowerCase().startsWith(p)));
+        const prefs = POP_VOICE_PREFER[lang] || [];
+        matched.sort((a, b) => {
+          const an = popIsNatural(a) ? 0 : 1;
+          const bn = popIsNatural(b) ? 0 : 1;
+          if (an !== bn) return an - bn;
+          const ai = prefs.findIndex(k => a.name.includes(k));
+          const bi = prefs.findIndex(k => b.name.includes(k));
+          if (ai !== -1 || bi !== -1) return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
+          return a.name.localeCompare(b.name);
+        });
+        voice = matched[0] || null;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(textToSpeak);
+      if (voice) { u.voice = voice; u.lang = voice.lang; }
+      u.rate = Number(SESSION.tts_rate) || 0.95;
+      window.speechSynthesis.speak(u);
+    } catch {}
+  });
 }
 
 document.addEventListener('keydown', e => {

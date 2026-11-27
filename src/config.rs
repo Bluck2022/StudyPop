@@ -4,6 +4,49 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::PathBuf;
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(default)]
+pub struct PopupDim {
+    pub w: u32,
+    pub h: u32,
+}
+
+impl Default for PopupDim {
+    fn default() -> Self {
+        Self { w: 460, h: 520 }
+    }
+}
+
+impl PopupDim {
+    pub fn clamped(&self) -> (i32, i32) {
+        (self.w.clamp(360, 1200) as i32, self.h.clamp(340, 960) as i32)
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct PopupSizeConfig {
+    pub mode: String, // "auto" | "custom"
+    pub text: PopupDim,
+    pub visual: PopupDim,
+    pub interactive: PopupDim,
+    pub code: PopupDim,
+    pub deck_overrides: BTreeMap<String, PopupDim>,
+}
+
+impl Default for PopupSizeConfig {
+    fn default() -> Self {
+        Self {
+            mode: "auto".to_string(),
+            text: PopupDim { w: 460, h: 520 },
+            visual: PopupDim { w: 640, h: 620 },
+            interactive: PopupDim { w: 500, h: 640 },
+            code: PopupDim { w: 620, h: 580 },
+            deck_overrides: BTreeMap::new(),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct AppConfig {
@@ -28,15 +71,74 @@ pub struct AppConfig {
     pub popup_deck: String,        // Legacy single deck ("ALL" or path)
     pub popup_decks: Vec<String>,  // Multi-select decks (empty = ALL decks)
     pub popup_mode: String,        // "smart" (due first, then cycle practice) | "due_only" (strict SRS)
-    pub popup_position: String,    // "auto" (adaptive: compact bottom-right, wide/mandala centered) | "bottom_right" | "center"
+    pub popup_position: String,    // "bottom_right" (default, always bottom-right) | "center"
+    pub popup_sizes: PopupSizeConfig, // Per-category & per-deck popup dimensions
     pub tts_voices: BTreeMap<String, String>, // Per-language preferred voice name (empty = auto Edge Natural)
     pub tts_rate: f64,             // Speech rate (0.6 ~ 1.5, default 0.95)
 }
 
 impl AppConfig {
-    /// Effective list of selected popup decks (empty Vec means ALL decks).
+    /// Resolve target logical popup size (width, height) for a specific flashcard.
+    /// Priority: explicit deck override (exact or closest parent deck) -> category preset (auto or custom).
+    pub fn resolve_popup_size(&self, card: &crate::vocab::VocabCard) -> (i32, i32) {
+        let deck = crate::vocab::normalize_deck(&card.deck);
+        if !self.popup_sizes.deck_overrides.is_empty() {
+            // Check exact match first, then walk up parent decks (A::B::C -> A::B -> A)
+            let mut cur = deck.as_str();
+            loop {
+                if let Some(dim) = self.popup_sizes.deck_overrides.get(cur) {
+                    return dim.clamped();
+                }
+                match cur.rfind("::") {
+                    Some(pos) => cur = &cur[..pos],
+                    None => break,
+                }
+            }
+        }
+
+        let k = card.kind.as_str();
+        let is_visual = matches!(
+            k,
+            "image_card" | "mandala" | "image_occlusion" | "error_book" | "video"
+        ) || !card.front_image.is_empty()
+            || !card.back_image.is_empty()
+            || !card.video_file.is_empty();
+        let is_interactive = matches!(
+            k,
+            "mcq" | "multi_mcq" | "true_false" | "ordering" | "matching"
+        );
+        let is_code = matches!(k, "code" | "math" | "scenario");
+
+        if self.popup_sizes.mode == "custom" {
+            if is_visual {
+                self.popup_sizes.visual.clamped()
+            } else if is_interactive {
+                self.popup_sizes.interactive.clamped()
+            } else if is_code {
+                self.popup_sizes.code.clamped()
+            } else {
+                self.popup_sizes.text.clamped()
+            }
+        } else if is_visual {
+            (640, 620)
+        } else if is_interactive {
+            (500, 640)
+        } else if is_code {
+            (620, 580)
+        } else {
+            (460, 520)
+        }
+    }
+
+    /// Effective list of selected popup decks (empty Vec = ALL decks; vec!["__NONE__"] = none selected).
     pub fn effective_popup_decks(&self) -> Vec<String> {
         if !self.popup_decks.is_empty() {
+            if self.popup_decks.iter().any(|s| {
+                let t = s.trim();
+                t == "__NONE__" || t == "NONE"
+            }) {
+                return vec!["__NONE__".to_string()];
+            }
             let cleaned: Vec<String> = self
                 .popup_decks
                 .iter()
@@ -46,6 +148,9 @@ impl AppConfig {
             return cleaned;
         }
         let legacy = self.popup_deck.trim();
+        if legacy == "__NONE__" || legacy == "NONE" {
+            return vec!["__NONE__".to_string()];
+        }
         if !legacy.is_empty() && legacy != "ALL" {
             return vec![legacy.to_string()];
         }
@@ -71,13 +176,14 @@ impl Default for AppConfig {
             llm_model: "deepseek-chat".to_string(),
             lookup_hotkey: "Ctrl+Q".to_string(),
             default_save_deck: "默认卡片组".to_string(),
-            popup_enabled: true,
+            popup_enabled: false,
             popup_interval_minutes: 1.0,
             popup_batch_size: 5,
-            popup_deck: "ALL".to_string(),
-            popup_decks: Vec::new(),
+            popup_deck: "__NONE__".to_string(),
+            popup_decks: vec!["__NONE__".to_string()],
             popup_mode: "smart".to_string(),
-            popup_position: "auto".to_string(),
+            popup_position: "bottom_right".to_string(),
+            popup_sizes: PopupSizeConfig::default(),
             tts_voices: BTreeMap::new(),
             tts_rate: 0.95,
         }

@@ -67,7 +67,7 @@ const POPUP_WIN_TITLES: &[&str] = &[
 
 fn is_closeable_app_title(title: &str) -> bool {
     let t = title.trim();
-    POPUP_WIN_TITLES.iter().any(|&exact| t == exact) || is_settings_app_title(t)
+    POPUP_WIN_TITLES.iter().any(|&p| t.starts_with(p) || t.contains(p)) || is_settings_app_title(t)
 }
 
 fn is_browser_app_window(hwnd: HWND) -> bool {
@@ -241,6 +241,7 @@ fn build_state_json() -> Value {
         c.popup_deck = disk_cfg.popup_deck;
         c.popup_mode = disk_cfg.popup_mode;
         c.popup_position = disk_cfg.popup_position;
+        c.popup_sizes = disk_cfg.popup_sizes;
         c.ui_lang = disk_cfg.ui_lang;
         c.tts_voices = disk_cfg.tts_voices;
         c.tts_rate = disk_cfg.tts_rate;
@@ -419,8 +420,9 @@ fn handle_client(mut stream: TcpStream) {
         }
         ("POST", "/api/popup/resize") => {
             let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
-            let mode = v.get("mode").and_then(|x| x.as_str()).unwrap_or("auto");
-            crate::review_popup::resize_web_popup_window(mode);
+            let mode = v.get("mode").and_then(|x| x.as_str()).unwrap_or("card");
+            let idx = v.get("index").and_then(|x| x.as_u64()).map(|n| n as usize);
+            crate::review_popup::resize_web_popup_window(mode, idx);
             send_json(&mut stream, &json!({ "ok": true }));
         }
         ("POST", "/api/media/upload") => {
@@ -496,30 +498,86 @@ fn handle_client(mut stream: TcpStream) {
                         cfg.popup_position = pp.to_string();
                     }
                 }
-                if let Some(arr) = v.get("popup_decks").and_then(|x| x.as_array()) {
-                    let mut clean = Vec::new();
-                    for item in arr {
-                        if let Some(s) = item.as_str() {
-                            if s != "ALL" && !s.trim().is_empty() {
-                                let n = normalize_deck(s);
-                                if !clean.contains(&n) {
-                                    clean.push(n);
+                if let Some(ps) = v.get("popup_sizes").and_then(|x| x.as_object()) {
+                    if let Some(m) = ps.get("mode").and_then(|x| x.as_str()) {
+                        cfg.popup_sizes.mode = if m == "custom" { "custom" } else { "auto" }.to_string();
+                    }
+                    let parse_dim = |obj: &serde_json::Map<String, Value>, key: &str| -> Option<crate::config::PopupDim> {
+                        let d = obj.get(key)?.as_object()?;
+                        let w = d.get("w")?.as_u64()? as u32;
+                        let h = d.get("h")?.as_u64()? as u32;
+                        Some(crate::config::PopupDim {
+                            w: w.clamp(360, 1200),
+                            h: h.clamp(340, 960),
+                        })
+                    };
+                    if let Some(d) = parse_dim(ps, "text") { cfg.popup_sizes.text = d; }
+                    if let Some(d) = parse_dim(ps, "visual") { cfg.popup_sizes.visual = d; }
+                    if let Some(d) = parse_dim(ps, "interactive") { cfg.popup_sizes.interactive = d; }
+                    if let Some(d) = parse_dim(ps, "code") { cfg.popup_sizes.code = d; }
+                    if let Some(ov) = ps.get("deck_overrides").and_then(|x| x.as_object()) {
+                        let mut clean_ov = std::collections::BTreeMap::new();
+                        for (dk, dv) in ov {
+                            let norm = normalize_deck(dk);
+                            if let Some(do_obj) = dv.as_object() {
+                                if let (Some(w), Some(h)) = (
+                                    do_obj.get("w").and_then(|x| x.as_u64()),
+                                    do_obj.get("h").and_then(|x| x.as_u64()),
+                                ) {
+                                    clean_ov.insert(
+                                        norm,
+                                        crate::config::PopupDim {
+                                            w: (w as u32).clamp(360, 1200),
+                                            h: (h as u32).clamp(340, 960),
+                                        },
+                                    );
                                 }
                             }
                         }
+                        cfg.popup_sizes.deck_overrides = clean_ov;
                     }
-                    cfg.popup_decks = clean.clone();
-                    cfg.popup_deck = if clean.is_empty() {
-                        "ALL".to_string()
+                }
+                if let Some(arr) = v.get("popup_decks").and_then(|x| x.as_array()) {
+                    let is_none = arr.iter().any(|item| {
+                        item.as_str()
+                            .map(|s| {
+                                let t = s.trim();
+                                t == "__NONE__" || t == "NONE"
+                            })
+                            .unwrap_or(false)
+                    });
+                    if is_none {
+                        cfg.popup_decks = vec!["__NONE__".to_string()];
+                        cfg.popup_deck = "__NONE__".to_string();
                     } else {
-                        clean[0].clone()
-                    };
+                        let mut clean = Vec::new();
+                        for item in arr {
+                            if let Some(s) = item.as_str() {
+                                if s != "ALL" && !s.trim().is_empty() {
+                                    let n = normalize_deck(s);
+                                    if !clean.contains(&n) {
+                                        clean.push(n);
+                                    }
+                                }
+                            }
+                        }
+                        cfg.popup_decks = clean.clone();
+                        cfg.popup_deck = if clean.is_empty() {
+                            "ALL".to_string()
+                        } else {
+                            clean[0].clone()
+                        };
+                    }
                 } else if let Some(pd) = v.get("popup_deck").and_then(|x| x.as_str()) {
-                    if pd.trim().is_empty() || pd == "ALL" {
+                    let pt = pd.trim();
+                    if pt == "__NONE__" || pt == "NONE" {
+                        cfg.popup_deck = "__NONE__".to_string();
+                        cfg.popup_decks = vec!["__NONE__".to_string()];
+                    } else if pt.is_empty() || pt == "ALL" {
                         cfg.popup_deck = "ALL".to_string();
                         cfg.popup_decks.clear();
                     } else {
-                        let n = normalize_deck(pd);
+                        let n = normalize_deck(pt);
                         cfg.popup_deck = n.clone();
                         cfg.popup_decks = vec![n];
                     }

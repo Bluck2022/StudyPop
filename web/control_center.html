@@ -1049,6 +1049,40 @@ body.dark .seg-btn:hover {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* Popup Sizes Tab */
+.ps-tab-pane { display: none; flex-direction: column; gap: 12px; }
+.ps-tab-pane.active { display: flex; }
+.ps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 680px) { .ps-grid { grid-template-columns: 1fr; } }
+.ps-card {
+  background: var(--surface-low); border: 1px solid var(--border-soft); border-radius: var(--radius-lg);
+  padding: 11px 13px; display: flex; flex-direction: column; gap: 8px;
+}
+.ps-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ps-card-title { font-size: 13px; font-weight: 700; color: var(--text); }
+.ps-card-sub { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+.ps-dim-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.ps-inputs { display: inline-flex; align-items: center; gap: 5px; }
+.ps-num {
+  width: 62px; height: 28px; text-align: center; border-radius: 7px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; outline: none;
+}
+.ps-num:focus { border-color: var(--primary-bright); }
+.ps-presets { display: inline-flex; gap: 4px; }
+.ps-preset {
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-sec);
+  font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 6px; cursor: pointer;
+}
+.ps-preset:hover { border-color: var(--primary-bright); color: var(--primary); }
+.ps-ov-box {
+  background: var(--surface-low); border: 1px solid var(--border-soft); border-radius: var(--radius-lg);
+  padding: 11px 13px; display: flex; flex-direction: column; gap: 9px;
+}
+.ps-ov-add { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ps-ov-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.ps-ov-empty { font-size: 11.5px; color: var(--text-muted); }
 </style>
 </head>
 <body class="dark">
@@ -1130,9 +1164,9 @@ body.dark .seg-btn:hover {
       <div class="card-title-wrap">
         <span class="card-accent"></span>
         <span class="card-title" data-i18n="card2Title">定时右下角闪卡复习引擎</span>
-        <div class="dialect-group" id="popupModeGroup" style="padding:3px;">
-          <button class="dialect-btn active" data-pmode="smart" type="button" data-i18n="pmSmart" title="优先弹出到期卡片，刷完后按定时轮播巩固所选卡片组">🔁 智能循环</button>
-          <button class="dialect-btn" data-pmode="due_only" type="button" data-i18n="pmDueOnly" title="严格按记忆曲线，仅当有待复习卡片时弹出">📅 仅到期</button>
+        <div class="dialect-group" id="popupSectionTabs" style="padding:3px;">
+          <button class="dialect-btn active" data-ptab="schedule" type="button" data-i18n="ptabSchedule">定时调度</button>
+          <button class="dialect-btn" data-ptab="sizes" type="button" data-i18n="ptabSizes">弹窗尺寸</button>
         </div>
       </div>
       <label class="toggle-label">
@@ -1144,59 +1178,187 @@ body.dark .seg-btn:hover {
       </label>
     </div>
 
-    <div class="stepper-grid">
-      <div class="stepper-box">
-        <div class="stepper-title" data-i18n="intervalTitle">弹出间隔频率</div>
-        <div class="stepper-ctrl">
-          <span class="unit-txt" data-i18n="every">每隔</span>
-          <div class="stepper-pill">
-            <button class="step-btn" type="button" id="minMinus">−</button>
-            <input class="step-input" id="inpPopupMin" type="text" value="1" />
-            <button class="step-btn" type="button" id="minPlus">+</button>
+    <!-- Tab 1: Scheduled Popup Controls -->
+    <div id="popupTabSchedule" class="ps-tab-pane active">
+      <div class="stepper-grid">
+        <div class="stepper-box">
+          <div class="stepper-title" data-i18n="intervalTitle">弹出间隔频率</div>
+          <div class="stepper-ctrl">
+            <span class="unit-txt" data-i18n="every">每隔</span>
+            <div class="stepper-pill">
+              <button class="step-btn" type="button" id="minMinus">−</button>
+              <input class="step-input" id="inpPopupMin" type="text" value="1" />
+              <button class="step-btn" type="button" id="minPlus">+</button>
+            </div>
+            <span class="unit-txt" data-i18n="mins">分钟</span>
           </div>
-          <span class="unit-txt" data-i18n="mins">分钟</span>
+        </div>
+
+        <div class="stepper-box">
+          <div class="stepper-title" data-i18n="batchTitle">单次闪卡数量</div>
+          <div class="stepper-ctrl">
+            <span class="unit-txt" data-i18n="each">每次</span>
+            <div class="stepper-pill">
+              <button class="step-btn" type="button" id="cntMinus">−</button>
+              <input class="step-input" id="inpPopupCnt" type="text" value="5" />
+              <button class="step-btn" type="button" id="cntPlus">+</button>
+            </div>
+            <span class="unit-txt" data-i18n="cardsUnit">张</span>
+          </div>
         </div>
       </div>
 
-      <div class="stepper-box">
-        <div class="stepper-title" data-i18n="batchTitle">单次闪卡数量</div>
-        <div class="stepper-ctrl">
-          <span class="unit-txt" data-i18n="each">每次</span>
-          <div class="stepper-pill">
-            <button class="step-btn" type="button" id="cntMinus">−</button>
-            <input class="step-input" id="inpPopupCnt" type="text" value="5" />
-            <button class="step-btn" type="button" id="cntPlus">+</button>
+      <!-- Dedicated Prominent Popup Study Decks Multi-Selector -->
+      <div class="popup-deck-box" id="popupDeckBox">
+        <div class="popup-deck-left">
+          <span style="font-size:12.5px;font-weight:700;color:var(--text);" data-i18n="popupDeckLbl">📂 弹出学习卡片组：</span>
+          <div class="popup-chips" id="popupDeckChips"></div>
+        </div>
+        <button class="btn btn-soft" id="btnChoosePopupDecks" type="button" style="padding:6px 12px;font-size:12.5px;" data-i18n="btnChooseDecks">📂 选择卡片组 ▾</button>
+        <div class="deck-tree-pop" id="popupDeckMenu"></div>
+      </div>
+
+      <div class="row-between" style="padding:2px 2px 0;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:12.5px;font-weight:600;color:var(--text-sec);" data-i18n="popModeLbl">复习策略：</span>
+          <div class="dialect-group" id="popupModeGroup" style="padding:3px;">
+            <button class="dialect-btn active" data-pmode="smart" type="button" data-i18n="pmSmart">🔁 智能循环</button>
+            <button class="dialect-btn" data-pmode="due_only" type="button" data-i18n="pmDueOnly">📅 仅到期</button>
           </div>
-          <span class="unit-txt" data-i18n="cardsUnit">张</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:12.5px;font-weight:600;color:var(--text-sec);" data-i18n="popPosLbl">弹出位置：</span>
+          <div class="dialect-group" id="popupPosGroup" style="padding:3px;">
+            <button class="dialect-btn active" data-ppos="bottom_right" type="button" data-i18n="posBr">↘ 始终右下角（推荐）</button>
+            <button class="dialect-btn" data-ppos="center" type="button" data-i18n="posCenter">◎ 始终居中</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row-between">
+        <div class="brand-sub" id="vocabSummary">…</div>
+        <div class="btn-group">
+          <button class="btn" id="btnOpenVoice" type="button" data-i18n="voiceSettings">🎙 发音声音</button>
+          <button class="btn" id="btnPopupNow" type="button" data-i18n="btnPopupNow">✨ 立即弹出一轮卡片预览</button>
+          <button class="btn" id="btnPopupApply" type="button" data-i18n="btnStartRemind">开始弹窗提醒</button>
         </div>
       </div>
     </div>
 
-    <!-- Dedicated Prominent Popup Study Decks Multi-Selector -->
-    <div class="popup-deck-box" id="popupDeckBox">
-      <div class="popup-deck-left">
-        <span style="font-size:12.5px;font-weight:700;color:var(--text);" data-i18n="popupDeckLbl">📂 弹出学习卡片组：</span>
-        <div class="popup-chips" id="popupDeckChips"></div>
+    <!-- Tab 2: Per-Category & Per-Deck Popup Sizes -->
+    <div id="popupTabSizes" class="ps-tab-pane">
+      <div class="row-between">
+        <div style="font-size:12.5px;color:var(--text-sec);" data-i18n="psDesc">
+          弹窗默认始终锚定右下角并随当前卡片题型自动缩放，不挡屏幕中心、不抢打字焦点。
+        </div>
+        <div class="dialect-group" id="psModeGroup" style="padding:3px;flex-shrink:0;">
+          <button class="dialect-btn active" data-psmode="auto" type="button" data-i18n="psModeAuto">智能自适应</button>
+          <button class="dialect-btn" data-psmode="custom" type="button" data-i18n="psModeCustom">自定义尺寸</button>
+        </div>
       </div>
-      <button class="btn btn-soft" id="btnChoosePopupDecks" type="button" style="padding:6px 12px;font-size:12.5px;" data-i18n="btnChooseDecks">📂 选择卡片组 ▾</button>
-      <div class="deck-tree-pop" id="popupDeckMenu"></div>
-    </div>
 
-    <div class="row-between" style="padding:2px 2px 0;">
-      <span style="font-size:12.5px;font-weight:600;color:var(--text-sec);" data-i18n="popPosLbl">📐 弹窗位置与尺寸：</span>
-      <div class="dialect-group" id="popupPosGroup" style="padding:3px;">
-        <button class="dialect-btn active" data-ppos="auto" type="button" data-i18n="posAuto">✨ 智能自适应</button>
-        <button class="dialect-btn" data-ppos="bottom_right" type="button" data-i18n="posBr">↘ 始终右下角</button>
-        <button class="dialect-btn" data-ppos="center" type="button" data-i18n="posCenter">◎ 始终居中</button>
+      <div class="ps-grid">
+        <div class="ps-card">
+          <div class="ps-card-head">
+            <span class="ps-card-title" data-i18n="psCatText">文字记忆类</span>
+            <span class="ps-presets">
+              <button type="button" class="ps-preset" onclick="applyCatPreset('text',420,460)" data-i18n="psSm">紧凑</button>
+              <button type="button" class="ps-preset" onclick="applyCatPreset('text',460,520)" data-i18n="psMd">标准</button>
+              <button type="button" class="ps-preset" onclick="applyCatPreset('text',540,580)" data-i18n="psLg">宽大</button>
+            </span>
+          </div>
+          <div class="ps-card-sub" data-i18n="psCatTextSub">单词、句子、问答、双向、挖空、听写、听力</div>
+          <div class="ps-dim-row">
+            <span class="unit-txt" data-i18n="psWhLbl">宽 × 高 (px)</span>
+            <span class="ps-inputs">
+              <input class="ps-num" id="ps-text-w" type="number" min="360" max="1200" step="10" value="460" oninput="onPsDimInput()" />
+              <span class="unit-txt">×</span>
+              <input class="ps-num" id="ps-text-h" type="number" min="340" max="960" step="10" value="520" oninput="onPsDimInput()" />
+            </span>
+          </div>
+        </div>
+
+        <div class="ps-card">
+          <div class="ps-card-head">
+            <span class="ps-card-title" data-i18n="psCatVisual">图片与视频类</span>
+            <span class="ps-presets">
+              <button type="button" class="ps-preset" onclick="applyCatPreset('visual',560,540)" data-i18n="psSm">紧凑</button>
+              <button type="button" class="ps-preset" onclick="applyCatPreset('visual',640,620)" data-i18n="psMd">标准</button>
+              <button type="button" class="ps-preset" onclick="applyCatPreset('visual',760,700)" data-i18n="psLg">宽大</button>
+            </span>
+          </div>
+          <div class="ps-card-sub" data-i18n="psCatVisualSub">曼陀罗 / 双面图卡、图片遮挡、错题截图、视频</div>
+          <div class="ps-dim-row">
+            <span class="unit-txt" data-i18n="psWhLbl">宽 × 高 (px)</span>
+            <span class="ps-inputs">
+              <input class="ps-num" id="ps-visual-w" type="number" min="360" max="1200" step="10" value="640" oninput="onPsDimInput()" />
+              <span class="unit-txt">×</span>
+              <input class="ps-num" id="ps-visual-h" type="number" min="340" max="960" step="10" value="620" oninput="onPsDimInput()" />
+            </span>
+          </div>
+        </div>
+
+        <div class="ps-card">
+          <div class="ps-card-head">
+            <span class="ps-card-title" data-i18n="psCatInter">选择与交互类</span>
+            <span class="ps-presets">
+              <button type="button" class="ps-preset" onclick="applyCatPreset('interactive',460,560)" data-i18n="psSm">紧凑</button>
+              <button type="button" class="ps-preset" onclick="applyCatPreset('interactive',500,640)" data-i18n="psMd">标准</button>
+              <button type="button" class="ps-preset" onclick="applyCatPreset('interactive',580,720)" data-i18n="psLg">宽大</button>
+            </span>
+          </div>
+          <div class="ps-card-sub" data-i18n="psCatInterSub">单选、多选、判断、排序、连线匹配</div>
+          <div class="ps-dim-row">
+            <span class="unit-txt" data-i18n="psWhLbl">宽 × 高 (px)</span>
+            <span class="ps-inputs">
+              <input class="ps-num" id="ps-interactive-w" type="number" min="360" max="1200" step="10" value="500" oninput="onPsDimInput()" />
+              <span class="unit-txt">×</span>
+              <input class="ps-num" id="ps-interactive-h" type="number" min="340" max="960" step="10" value="640" oninput="onPsDimInput()" />
+            </span>
+          </div>
+        </div>
+
+        <div class="ps-card">
+          <div class="ps-card-head">
+            <span class="ps-card-title" data-i18n="psCatCode">代码与公式类</span>
+            <span class="ps-presets">
+              <button type="button" class="ps-preset" onclick="applyCatPreset('code',540,520)" data-i18n="psSm">紧凑</button>
+              <button type="button" class="ps-preset" onclick="applyCatPreset('code',620,580)" data-i18n="psMd">标准</button>
+              <button type="button" class="ps-preset" onclick="applyCatPreset('code',740,660)" data-i18n="psLg">宽大</button>
+            </span>
+          </div>
+          <div class="ps-card-sub" data-i18n="psCatCodeSub">编程题、数学公式、情景应用</div>
+          <div class="ps-dim-row">
+            <span class="unit-txt" data-i18n="psWhLbl">宽 × 高 (px)</span>
+            <span class="ps-inputs">
+              <input class="ps-num" id="ps-code-w" type="number" min="360" max="1200" step="10" value="620" oninput="onPsDimInput()" />
+              <span class="unit-txt">×</span>
+              <input class="ps-num" id="ps-code-h" type="number" min="340" max="960" step="10" value="580" oninput="onPsDimInput()" />
+            </span>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <div class="row-between">
-      <div class="brand-sub" id="vocabSummary">…</div>
-      <div class="btn-group">
-        <button class="btn" id="btnOpenVoice" type="button" data-i18n="voiceSettings">🎙 发音声音</button>
-        <button class="btn" id="btnPopupNow" type="button" data-i18n="btnPopupNow">✨ 立即弹出一轮卡片预览</button>
-        <button class="btn" id="btnPopupApply" type="button" data-i18n="btnPopupApply">应用定时配置</button>
+      <div class="ps-ov-box">
+        <div style="font-size:12.5px;font-weight:700;color:var(--text);" data-i18n="psOvTitle">按卡片组单独指定尺寸（可选，优先级高于题型分类）</div>
+        <div class="ps-ov-add">
+          <select class="deck-select" id="psOvDeckSel" style="min-width:160px;"></select>
+          <span class="ps-inputs">
+            <input class="ps-num" id="ps-ov-w" type="number" min="360" max="1200" step="10" value="700" />
+            <span class="unit-txt">×</span>
+            <input class="ps-num" id="ps-ov-h" type="number" min="340" max="960" step="10" value="660" />
+          </span>
+          <button type="button" class="btn btn-soft" style="padding:5px 11px;font-size:12px;" onclick="addDeckSizeOverride()" data-i18n="psOvAdd">+ 添加指定</button>
+        </div>
+        <div class="ps-ov-list" id="psOvList"></div>
+      </div>
+
+      <div class="row-between">
+        <button type="button" class="btn btn-ghost" onclick="resetPopupSizes()" data-i18n="psReset">恢复推荐默认</button>
+        <div class="btn-group">
+          <button type="button" class="btn" onclick="previewPopupFromSizes()" data-i18n="btnPopupNow">✨ 立即弹出一轮卡片预览</button>
+          <button type="button" class="btn btn-primary" id="btnSaveSizes" onclick="savePopupSizes()" data-i18n="psSave">保存尺寸配置</button>
+        </div>
       </div>
     </div>
   </section>
@@ -1473,7 +1635,21 @@ const I18N = {
 
 const EXTRA_I18N = {
   zh: {
-    defDeck: "默认卡片组", popPosLbl: "📐 弹窗位置与尺寸：", posAuto: "✨ 智能自适应", posBr: "↘ 始终右下角", posCenter: "◎ 始终居中",
+    defDeck: "默认卡片组", popModeLbl: "复习策略：", popPosLbl: "弹出位置：", posBr: "↘ 始终右下角（推荐）", posCenter: "◎ 始终居中",
+    btnStartRemind: "开始弹窗提醒", btnRemindRunning: "✓ 提醒已启用",
+    selectAllDecks: "☐ 全选全部卡片组", deselectAllDecks: "☑ 全不选", noneDeckSelected: "未选择卡片组",
+    needSelectDeck: "请先选择至少一个弹出学习卡片组", toastRemindStarted: "✓ 已保存设置并开始定时弹窗提醒",
+    ptabSchedule: "定时调度", ptabSizes: "弹窗尺寸",
+    psDesc: "弹窗默认始终锚定右下角并随当前卡片题型自动缩放，不挡屏幕中心、不抢打字焦点。",
+    psModeAuto: "智能自适应", psModeCustom: "自定义尺寸",
+    psCatText: "文字记忆类", psCatTextSub: "单词、句子、问答、双向、挖空、听写、听力",
+    psCatVisual: "图片与视频类", psCatVisualSub: "曼陀罗 / 双面图卡、图片遮挡、错题截图、视频",
+    psCatInter: "选择与交互类", psCatInterSub: "单选、多选、判断、排序、连线匹配",
+    psCatCode: "代码与公式类", psCatCodeSub: "编程题、数学公式、情景应用",
+    psSm: "紧凑", psMd: "标准", psLg: "宽大", psWhLbl: "宽 × 高 (px)",
+    psOvTitle: "按卡片组单独指定尺寸（可选，优先级高于题型分类）", psOvAdd: "+ 添加指定",
+    psOvEmpty: "暂未为单个卡片组单独指定尺寸（所有卡组按上方题型规则自动适配）",
+    psReset: "恢复推荐默认", psSave: "保存尺寸配置",
     apiTitle: "输入翻译引擎与大模型配置", apiFree: "免费极速翻译 (Keep-Alive)", apiLlm: "自定义大模型 API",
     apiUrlLbl: "API Base URL（如 https://api.deepseek.com/v1 或本地 Ollama）", apiKeyLbl: "API Key（本地 Ollama 可留空）",
     apiModelLbl: "模型名称（如 deepseek-chat / gpt-4o-mini / qwen2.5）", apiSave: "保存翻译设置",
@@ -1486,7 +1662,21 @@ const EXTRA_I18N = {
     promptNewDeck: "新建卡片组（支持 :: 嵌套子组，如 英语::Unit 1）：", toastPopupNow: "已弹出一轮复习卡片", toastApiSaved: "翻译引擎配置已保存", toastVoiceReset: "已恢复全部自动推荐发音"
   },
   en: {
-    defDeck: "Default Deck", popPosLbl: "📐 Popup Size & Position:", posAuto: "✨ Smart Auto", posBr: "↘ Bottom-Right", posCenter: "◎ Centered",
+    defDeck: "Default Deck", popModeLbl: "Mode:", popPosLbl: "Position:", posBr: "↘ Bottom-Right (Recommended)", posCenter: "◎ Centered",
+    btnStartRemind: "Start Reminders", btnRemindRunning: "✓ Reminders Active",
+    selectAllDecks: "☐ Select All", deselectAllDecks: "☑ Deselect All", noneDeckSelected: "No decks selected",
+    needSelectDeck: "Please select at least one study deck first", toastRemindStarted: "✓ Settings saved — scheduled reminders active",
+    ptabSchedule: "Schedule", ptabSizes: "Popup Sizes",
+    psDesc: "Popups stay anchored to the bottom-right corner and resize dynamically per card type without blocking the center or stealing focus.",
+    psModeAuto: "Smart Auto", psModeCustom: "Custom Sizes",
+    psCatText: "Text & Audio", psCatTextSub: "Word, sentence, Q&A, reverse, cloze, typing, audio",
+    psCatVisual: "Image & Video", psCatVisualSub: "Mandala / dual-sided image, occlusion, error book, video",
+    psCatInter: "Choice & Interactive", psCatInterSub: "Single/Multi MCQ, true/false, ordering, matching",
+    psCatCode: "Code & Math", psCatCodeSub: "Programming, LaTeX math, scenario cards",
+    psSm: "Compact", psMd: "Default", psLg: "Large", psWhLbl: "W × H (px)",
+    psOvTitle: "Per-Deck Size Overrides (optional, takes priority over category presets)", psOvAdd: "+ Add Override",
+    psOvEmpty: "No deck overrides yet (all decks follow the category rules above)",
+    psReset: "Reset Defaults", psSave: "Save Sizes",
     apiTitle: "Translation Engine & LLM API", apiFree: "Free Fast Translate (Keep-Alive)", apiLlm: "Custom LLM API (OpenAI-compatible)",
     apiUrlLbl: "API Base URL (e.g. https://api.deepseek.com/v1 or local Ollama)", apiKeyLbl: "API Key (leave empty for local Ollama)",
     apiModelLbl: "Model Name (e.g. deepseek-chat / gpt-4o-mini / qwen2.5)", apiSave: "Save API Settings",
@@ -1499,7 +1689,10 @@ const EXTRA_I18N = {
     promptNewDeck: "New deck name (supports :: nested decks, e.g. English::Unit 1):", toastPopupNow: "Review popup launched", toastApiSaved: "Translation API settings saved", toastVoiceReset: "Reset all voices to Auto"
   },
   fi: {
-    defDeck: "Oletuspakka", popPosLbl: "📐 Ponnahdusikkunan koko & sijainti:", posAuto: "✨ Automaattinen", posBr: "↘ Oikea alakulma", posCenter: "◎ Keskitetty",
+    defDeck: "Oletuspakka", popModeLbl: "Tila:", popPosLbl: "Sijainti:", posBr: "↘ Oikea alakulma", posCenter: "◎ Keskitetty",
+    btnStartRemind: "Käynnistä muistutukset", btnRemindRunning: "✓ Muistutukset päällä",
+    selectAllDecks: "☐ Valitse kaikki", deselectAllDecks: "☑ Poista valinnat", noneDeckSelected: "Ei pakkoja valittuna",
+    ptabSchedule: "Ajastus", ptabSizes: "Ikkunakoot", psModeAuto: "Automaattinen", psModeCustom: "Mukautettu", psReset: "Palauta oletukset", psSave: "Tallenna koot",
     apiTitle: "Käännösmoottori & LLM API", apiFree: "Ilmainen pikakäännös", apiLlm: "Oma LLM API",
     apiUrlLbl: "API Base URL", apiKeyLbl: "API Key", apiModelLbl: "Mallin nimi", apiSave: "Tallenna",
     wordsTitle: "Oma sanakirja", wordsLbl: "Syötä sanat välilyönnillä tai rivinvaihdolla eroteltuna:", wordsPh: "StudyPop Obsidian", wordsSave: "Tallenna",
@@ -1509,7 +1702,10 @@ const EXTRA_I18N = {
     promptNewDeck: "Uuden pakan nimi (esim. Suomi::Osa 1):", toastPopupNow: "Kertausikkuna avattu", toastApiSaved: "API-asetukset tallennettu", toastVoiceReset: "Äänet palautettu automaattisiksi"
   },
   sv: {
-    defDeck: "Standardlek", popPosLbl: "📐 Popup-storlek & position:", posAuto: "✨ Smart auto", posBr: "↘ Nedre högra", posCenter: "◎ Centrerad",
+    defDeck: "Standardlek", popModeLbl: "Läge:", popPosLbl: "Position:", posBr: "↘ Nedre högra", posCenter: "◎ Centrerad",
+    btnStartRemind: "Starta påminnelser", btnRemindRunning: "✓ Påminnelser aktiva",
+    selectAllDecks: "☐ Markera alla", deselectAllDecks: "☑ Avmarkera alla", noneDeckSelected: "Inga kortlekar valda",
+    ptabSchedule: "Schema", ptabSizes: "Popup-storlek", psModeAuto: "Smart auto", psModeCustom: "Anpassad", psReset: "Återställ", psSave: "Spara storlek",
     apiTitle: "Översättningsmotor & LLM API", apiFree: "Gratis snabböversättning", apiLlm: "Anpassat LLM API",
     apiUrlLbl: "API Base URL", apiKeyLbl: "API Key", apiModelLbl: "Modellnamn", apiSave: "Spara",
     wordsTitle: "Egen ordlista", wordsLbl: "Ange egna ord separerade med mellanslag eller radbrytning:", wordsPh: "StudyPop Obsidian", wordsSave: "Spara",
@@ -1519,7 +1715,10 @@ const EXTRA_I18N = {
     promptNewDeck: "Nytt namn på kortlek (t.ex. Svenska::Del 1):", toastPopupNow: "Repetitionskort öppnade", toastApiSaved: "API-inställningar sparade", toastVoiceReset: "Alla röster återställda"
   },
   de: {
-    defDeck: "Standardstapel", popPosLbl: "📐 Popup-Größe & Position:", posAuto: "✨ Automatisch", posBr: "↘ Unten rechts", posCenter: "◎ Zentriert",
+    defDeck: "Standardstapel", popModeLbl: "Modus:", popPosLbl: "Position:", posBr: "↘ Unten rechts", posCenter: "◎ Zentriert",
+    btnStartRemind: "Erinnerungen starten", btnRemindRunning: "✓ Erinnerungen aktiv",
+    selectAllDecks: "☐ Alle auswählen", deselectAllDecks: "☑ Alle abwählen", noneDeckSelected: "Keine Stapel gewählt",
+    ptabSchedule: "Zeitplan", ptabSizes: "Popup-Größen", psModeAuto: "Automatisch", psModeCustom: "Benutzerdefiniert", psReset: "Zurücksetzen", psSave: "Größen speichern",
     apiTitle: "Übersetzung & LLM API", apiFree: "Kostenlose Schnellübersetzung", apiLlm: "Eigene LLM API",
     apiUrlLbl: "API Base URL", apiKeyLbl: "API Key", apiModelLbl: "Modellname", apiSave: "Speichern",
     wordsTitle: "Eigenes Wörterbuch", wordsLbl: "Wörter mit Leerzeichen oder Zeilenumbruch eingeben:", wordsPh: "StudyPop Obsidian", wordsSave: "Speichern",
@@ -1529,7 +1728,10 @@ const EXTRA_I18N = {
     promptNewDeck: "Neuer Stapelname (z. B. Deutsch::Teil 1):", toastPopupNow: "Lernkarten geöffnet", toastApiSaved: "API-Einstellungen gespeichert", toastVoiceReset: "Stimmen zurückgesetzt"
   },
   fr: {
-    defDeck: "Paquet par défaut", popPosLbl: "📐 Taille et position :", posAuto: "✨ Auto intelligent", posBr: "↘ En bas à droite", posCenter: "◎ Centré",
+    defDeck: "Paquet par défaut", popModeLbl: "Mode :", popPosLbl: "Position :", posBr: "↘ En bas à droite", posCenter: "◎ Centré",
+    btnStartRemind: "Démarrer les rappels", btnRemindRunning: "✓ Rappels actifs",
+    selectAllDecks: "☐ Tout sélectionner", deselectAllDecks: "☑ Tout désélectionner", noneDeckSelected: "Aucun paquet",
+    ptabSchedule: "Planification", ptabSizes: "Tailles popup", psModeAuto: "Auto", psModeCustom: "Personnalisé", psReset: "Réinitialiser", psSave: "Enregistrer",
     apiTitle: "Moteur de traduction & LLM API", apiFree: "Traduction gratuite rapide", apiLlm: "API LLM personnalisée",
     apiUrlLbl: "API Base URL", apiKeyLbl: "Clé API", apiModelLbl: "Nom du modèle", apiSave: "Enregistrer",
     wordsTitle: "Dictionnaire personnalisé", wordsLbl: "Saisissez des mots séparés par des espaces ou retours à la ligne :", wordsPh: "StudyPop Obsidian", wordsSave: "Enregistrer",
@@ -1539,7 +1741,10 @@ const EXTRA_I18N = {
     promptNewDeck: "Nouveau paquet (ex. Français::Unité 1) :", toastPopupNow: "Cartes ouvertes", toastApiSaved: "API enregistrée", toastVoiceReset: "Voix réinitialisées"
   },
   es: {
-    defDeck: "Mazo por defecto", popPosLbl: "📐 Tamaño y posición:", posAuto: "✨ Automático", posBr: "↘ Abajo derecha", posCenter: "◎ Centrado",
+    defDeck: "Mazo por defecto", popModeLbl: "Modo:", popPosLbl: "Posición:", posBr: "↘ Abajo derecha", posCenter: "◎ Centrado",
+    btnStartRemind: "Iniciar recordatorios", btnRemindRunning: "✓ Recordatorios activos",
+    selectAllDecks: "☐ Seleccionar todo", deselectAllDecks: "☑ Deseleccionar todo", noneDeckSelected: "Sin mazos",
+    ptabSchedule: "Horario", ptabSizes: "Tamaños popup", psModeAuto: "Automático", psModeCustom: "Personalizado", psReset: "Restablecer", psSave: "Guardar tamaños",
     apiTitle: "Motor de traducción y LLM API", apiFree: "Traducción rápida gratuita", apiLlm: "API LLM personalizada",
     apiUrlLbl: "API Base URL", apiKeyLbl: "API Key", apiModelLbl: "Nombre del modelo", apiSave: "Guardar",
     wordsTitle: "Diccionario personalizado", wordsLbl: "Introduce palabras separadas por espacios o saltos de línea:", wordsPh: "StudyPop Obsidian", wordsSave: "Guardar",
@@ -1549,7 +1754,10 @@ const EXTRA_I18N = {
     promptNewDeck: "Nuevo mazo (ej. Español::Unidad 1):", toastPopupNow: "Tarjetas abiertas", toastApiSaved: "Configuración API guardada", toastVoiceReset: "Voces restablecidas"
   },
   ja: {
-    defDeck: "デフォルトデッキ", popPosLbl: "📐 ポップアップサイズ・位置：", posAuto: "✨ 自動調整", posBr: "↘ 常に右下", posCenter: "◎ 常に中央",
+    defDeck: "デフォルトデッキ", popModeLbl: "モード：", popPosLbl: "表示位置：", posBr: "↘ 常に右下（推奨）", posCenter: "◎ 常に中央",
+    btnStartRemind: "リマインダー開始", btnRemindRunning: "✓ リマインダー有効",
+    selectAllDecks: "☐ すべて選択", deselectAllDecks: "☑ すべて解除", noneDeckSelected: "デッキ未選択",
+    ptabSchedule: "スケジュール", ptabSizes: "ウィンドウサイズ", psModeAuto: "自動調整", psModeCustom: "カスタムサイズ", psReset: "初期値に戻す", psSave: "サイズを保存",
     apiTitle: "翻訳エンジン・LLM API 設定", apiFree: "無料高速翻訳 (Keep-Alive)", apiLlm: "カスタム LLM API",
     apiUrlLbl: "API Base URL", apiKeyLbl: "API Key（ローカル Ollama は空欄可）", apiModelLbl: "モデル名", apiSave: "保存",
     wordsTitle: "ユーザー辞書に追加", wordsLbl: "スペースまたは改行区切りで単語を入力：", wordsPh: "StudyPop Obsidian", wordsSave: "保存",
@@ -1668,31 +1876,37 @@ function renderState(data) {
 
   const due = data.due_cards || 0;
   const total = data.total_cards || 0;
-  const pDue = data.popup_due_cards ?? due;
-  const pTotal = data.popup_total_cards ?? total;
+  state.allDue = due;
+  state.allTotal = total;
   document.getElementById("dueTileBadge").textContent =
     due > 0 ? `${due} ${t("dueShort")}` : `${t("totalShort")} ${total} ${t("cardsWord")}`.trim();
-  const pMode = c.popup_mode === "due_only" ? "due_only" : "smart";
-  document.querySelectorAll("#popupModeGroup .dialect-btn").forEach(b => {
-    b.classList.toggle("active", b.dataset.pmode === pMode);
-  });
-  const pPos = ["auto", "bottom_right", "center"].includes(c.popup_position) ? c.popup_position : "auto";
-  document.querySelectorAll("#popupPosGroup .dialect-btn").forEach(b => {
-    b.classList.toggle("active", b.dataset.ppos === pPos);
-  });
-  let sumText = `${pDue} ${t("dueShort")} / ${t("totalShort")} ${pTotal} ${t("cardsWord")}`.trim();
-  if (pDue === 0 && pTotal > 0) {
-    sumText += ` · ${pMode === "due_only" ? t("pmDueHint") : t("pmSmartHint")}`;
-  }
-  document.getElementById("vocabSummary").textContent = sumText;
 
-  // Populate nested deck selectors (multi-select popup folder tree + default save deck)
+  // Populate nested deck selectors (multi-select popup folder tree + default save deck + size override deck picker)
   const decks = data.decks || ["默认卡片组"];
   const counts = data.deck_counts || {};
   state.decks = decks;
   state.deckCounts = counts;
-  state.popupDecks = Array.isArray(data.popup_decks) ? data.popup_decks.slice() : [];
+  state.savedPopupDecks = Array.isArray(data.popup_decks) ? data.popup_decks.slice() : ["__NONE__"];
+
+  const savedMode = c.popup_mode === "due_only" ? "due_only" : "smart";
+  const savedPos = c.popup_position === "center" ? "center" : "bottom_right";
+
+  if (!state.popupDirty) {
+    state.popupDecks = state.savedPopupDecks.slice();
+    state.draftPopupMode = savedMode;
+    state.draftPopupPos = savedPos;
+    document.getElementById("inpPopupMin").value = fmtMin(c.popup_interval_minutes ?? 1);
+    document.getElementById("inpPopupCnt").value = String(c.popup_batch_size ?? 5);
+  }
+
+  document.querySelectorAll("#popupModeGroup .dialect-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.pmode === (state.draftPopupMode || savedMode));
+  });
+  document.querySelectorAll("#popupPosGroup .dialect-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.ppos === (state.draftPopupPos || savedPos));
+  });
   renderPopupDeckPicker();
+  updateVocabSummary();
 
   const fmtOpt = (d) => {
     const parts = displayDeckName(d).split("::");
@@ -1711,11 +1925,9 @@ function renderState(data) {
   }
   selSave.value = c.default_save_deck && decks.includes(c.default_save_deck) ? c.default_save_deck : "默认卡片组";
 
+  renderPopupSizesUI(c.popup_sizes, decks, fmtOpt);
+
   document.getElementById("chkPopupEnabled").checked = !!c.popup_enabled;
-  if (!state.popupDirty) {
-    document.getElementById("inpPopupMin").value = fmtMin(c.popup_interval_minutes ?? 1);
-    document.getElementById("inpPopupCnt").value = String(c.popup_batch_size ?? 5);
-  }
   syncPopupDirtyState();
 
   document.querySelectorAll("#modeSegment .seg-btn").forEach(b => {
@@ -1927,18 +2139,250 @@ document.getElementById("chkAutoStart").addEventListener("change", (e) => {
   saveConfigPatch({ auto_start: e.target.checked }, t("savedOk"));
 });
 
-// Card 2 scheduled popup controls
+// Card 2 section tabs (Schedule | Popup Sizes)
+document.querySelectorAll("#popupSectionTabs .dialect-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const tab = btn.dataset.ptab;
+    document.querySelectorAll("#popupSectionTabs .dialect-btn").forEach(b => b.classList.toggle("active", b === btn));
+    document.getElementById("popupTabSchedule").classList.toggle("active", tab === "schedule");
+    document.getElementById("popupTabSizes").classList.toggle("active", tab === "sizes");
+  });
+});
+
+// Popup Sizes state & handlers
+const DEFAULT_PS = {
+  mode: "auto",
+  text: { w: 460, h: 520 },
+  visual: { w: 640, h: 620 },
+  interactive: { w: 500, h: 640 },
+  code: { w: 620, h: 580 },
+  deck_overrides: {}
+};
+let psDraft = JSON.parse(JSON.stringify(DEFAULT_PS));
+let psDirty = false;
+
+function renderPopupSizesUI(saved, decks, fmtOpt) {
+  const ovSel = document.getElementById("psOvDeckSel");
+  if (ovSel) {
+    const prev = ovSel.value;
+    ovSel.innerHTML = "";
+    for (const d of decks) {
+      const o = document.createElement("option");
+      o.value = d;
+      o.textContent = fmtOpt(d);
+      ovSel.appendChild(o);
+    }
+    if (prev && decks.includes(prev)) ovSel.value = prev;
+  }
+  if (!psDirty) {
+    const s = saved || {};
+    psDraft = {
+      mode: s.mode === "custom" ? "custom" : "auto",
+      text: { w: s.text?.w || 460, h: s.text?.h || 520 },
+      visual: { w: s.visual?.w || 640, h: s.visual?.h || 620 },
+      interactive: { w: s.interactive?.w || 500, h: s.interactive?.h || 640 },
+      code: { w: s.code?.w || 620, h: s.code?.h || 580 },
+      deck_overrides: Object.assign({}, s.deck_overrides || {})
+    };
+    for (const cat of ["text", "visual", "interactive", "code"]) {
+      const wEl = document.getElementById(`ps-${cat}-w`);
+      const hEl = document.getElementById(`ps-${cat}-h`);
+      if (wEl) wEl.value = String(psDraft[cat].w);
+      if (hEl) hEl.value = String(psDraft[cat].h);
+    }
+  }
+  document.querySelectorAll("#psModeGroup .dialect-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.psmode === psDraft.mode);
+  });
+  renderPsOverridesList();
+}
+
+function renderPsOverridesList() {
+  const host = document.getElementById("psOvList");
+  if (!host) return;
+  const entries = Object.entries(psDraft.deck_overrides || {});
+  host.innerHTML = "";
+  if (entries.length === 0) {
+    const empty = document.createElement("span");
+    empty.className = "ps-ov-empty";
+    empty.textContent = t("psOvEmpty");
+    host.appendChild(empty);
+    return;
+  }
+  for (const [dk, dim] of entries) {
+    const chip = document.createElement("span");
+    chip.className = "pchip";
+    const lbl = document.createElement("span");
+    lbl.textContent = `${displayDeckName(dk)} · ${dim.w}×${dim.h}`;
+    const xBtn = document.createElement("button");
+    xBtn.type = "button";
+    xBtn.className = "pchip-x";
+    xBtn.textContent = "×";
+    xBtn.addEventListener("click", () => {
+      delete psDraft.deck_overrides[dk];
+      psDirty = true;
+      renderPsOverridesList();
+      savePopupSizes();
+    });
+    chip.append(lbl, xBtn);
+    host.appendChild(chip);
+  }
+}
+
+document.querySelectorAll("#psModeGroup .dialect-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    psDraft.mode = btn.dataset.psmode === "custom" ? "custom" : "auto";
+    psDirty = true;
+    document.querySelectorAll("#psModeGroup .dialect-btn").forEach(b => b.classList.toggle("active", b === btn));
+    if (psDraft.mode === "auto") savePopupSizes();
+  });
+});
+
+function onPsDimInput() {
+  psDraft.mode = "custom";
+  psDirty = true;
+  document.querySelectorAll("#psModeGroup .dialect-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.psmode === "custom");
+  });
+  syncPopupDirtyState();
+}
+
+function applyCatPreset(cat, w, h) {
+  const wEl = document.getElementById(`ps-${cat}-w`);
+  const hEl = document.getElementById(`ps-${cat}-h`);
+  if (wEl) wEl.value = String(w);
+  if (hEl) hEl.value = String(h);
+  onPsDimInput();
+}
+
+function collectPsDraft() {
+  const clamp = (v, lo, hi, fb) => {
+    const n = parseInt(v, 10);
+    return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : fb;
+  };
+  return {
+    mode: psDraft.mode === "custom" ? "custom" : "auto",
+    text: {
+      w: clamp(document.getElementById("ps-text-w").value, 360, 1200, 460),
+      h: clamp(document.getElementById("ps-text-h").value, 340, 960, 520)
+    },
+    visual: {
+      w: clamp(document.getElementById("ps-visual-w").value, 360, 1200, 640),
+      h: clamp(document.getElementById("ps-visual-h").value, 340, 960, 620)
+    },
+    interactive: {
+      w: clamp(document.getElementById("ps-interactive-w").value, 360, 1200, 500),
+      h: clamp(document.getElementById("ps-interactive-h").value, 340, 960, 640)
+    },
+    code: {
+      w: clamp(document.getElementById("ps-code-w").value, 360, 1200, 620),
+      h: clamp(document.getElementById("ps-code-h").value, 340, 960, 580)
+    },
+    deck_overrides: psDraft.deck_overrides || {}
+  };
+}
+
+async function addDeckSizeOverride() {
+  const dk = document.getElementById("psOvDeckSel").value;
+  if (!dk) return;
+  const w = Math.max(360, Math.min(1200, parseInt(document.getElementById("ps-ov-w").value, 10) || 700));
+  const h = Math.max(340, Math.min(960, parseInt(document.getElementById("ps-ov-h").value, 10) || 660));
+  psDraft.deck_overrides[dk] = { w, h };
+  psDirty = true;
+  renderPsOverridesList();
+  await savePopupSizes();
+}
+
+async function savePopupSizes() {
+  const payload = collectPsDraft();
+  psDirty = false;
+  await saveConfigPatch({ popup_sizes: payload }, t("savedOk"));
+}
+
+async function resetPopupSizes() {
+  psDraft = JSON.parse(JSON.stringify(DEFAULT_PS));
+  psDirty = false;
+  await saveConfigPatch({ popup_sizes: psDraft }, t("psReset"));
+}
+
+async function previewPopupFromSizes() {
+  await savePopupSizes();
+  await api("/api/action/popup-now", "POST", {});
+  showToast(t("toastPopupNow"));
+}
+
+function isNoneSelected(list) {
+  return Array.isArray(list) && list.some(x => x === "__NONE__" || x === "NONE");
+}
+
+function isDeckCovered(deck, selectedList) {
+  if (!selectedList) return false;
+  if (isNoneSelected(selectedList)) return false;
+  if (selectedList.length === 0) return true;
+  return selectedList.some(sel => deck === sel || deck.startsWith(sel + "::"));
+}
+
+function isAllDecksSelected(selectedList, decks) {
+  if (isNoneSelected(selectedList)) return false;
+  if (!selectedList || selectedList.length === 0) return true;
+  return decks.length > 0 && decks.every(d => isDeckCovered(d, selectedList));
+}
+
+function normDeckListKey(list) {
+  if (!list) return "__NONE__";
+  if (isNoneSelected(list)) return "__NONE__";
+  if (list.length === 0) return "ALL";
+  return list.slice().sort().join("|");
+}
+
+function updateVocabSummary() {
+  const sel = state.popupDecks || ["__NONE__"];
+  const decks = state.decks || ["默认卡片组"];
+  const counts = state.deckCounts || {};
+  const pMode = state.draftPopupMode || "smart";
+  let pDue = 0, pTotal = 0;
+  if (isNoneSelected(sel)) {
+    pDue = 0; pTotal = 0;
+  } else if (sel.length === 0) {
+    pDue = state.allDue || 0;
+    pTotal = state.allTotal || 0;
+  } else {
+    // Sum top-level selected decks without double counting nested children
+    const minimal = sel.filter(d => !sel.some(other => other !== d && d.startsWith(other + "::")));
+    for (const d of minimal) {
+      pDue += counts[d]?.due || 0;
+      pTotal += counts[d]?.total || 0;
+    }
+  }
+  let sumText = isNoneSelected(sel)
+    ? t("noneDeckSelected")
+    : `${pDue} ${t("dueShort")} / ${t("totalShort")} ${pTotal} ${t("cardsWord")}`.trim();
+  if (!isNoneSelected(sel) && pDue === 0 && pTotal > 0) {
+    sumText += ` · ${pMode === "due_only" ? t("pmDueHint") : t("pmSmartHint")}`;
+  }
+  const el = document.getElementById("vocabSummary");
+  if (el) el.textContent = sumText;
+}
+
+// Card 2 scheduled popup controls (all edit draft & highlight "Start Reminders" button)
 document.querySelectorAll("#popupModeGroup .dialect-btn").forEach(btn => {
   btn.addEventListener("click", () => {
-    const pm = btn.dataset.pmode;
-    saveConfigPatch({ popup_mode: pm }, btn.textContent.trim());
+    state.draftPopupMode = btn.dataset.pmode;
+    document.querySelectorAll("#popupModeGroup .dialect-btn").forEach(b => {
+      b.classList.toggle("active", b === btn);
+    });
+    updateVocabSummary();
+    syncPopupDirtyState();
   });
 });
 
 document.querySelectorAll("#popupPosGroup .dialect-btn").forEach(btn => {
   btn.addEventListener("click", () => {
-    const pp = btn.dataset.ppos;
-    saveConfigPatch({ popup_position: pp }, btn.textContent.trim());
+    state.draftPopupPos = btn.dataset.ppos;
+    document.querySelectorAll("#popupPosGroup .dialect-btn").forEach(b => {
+      b.classList.toggle("active", b === btn);
+    });
+    syncPopupDirtyState();
   });
 });
 
@@ -1950,16 +2394,30 @@ function syncPopupDirtyState() {
   const c = state.config || {};
   const savedMin = Number(c.popup_interval_minutes ?? 1);
   const savedCnt = Number(c.popup_batch_size ?? 5);
+  const savedMode = c.popup_mode === "due_only" ? "due_only" : "smart";
+  const savedPos = c.popup_position === "center" ? "center" : "bottom_right";
   const curMin = parseFloat(document.getElementById("inpPopupMin").value);
   const curCnt = parseInt(document.getElementById("inpPopupCnt").value, 10);
+  const curMode = state.draftPopupMode || savedMode;
+  const curPos = state.draftPopupPos || savedPos;
+  const decksChanged = normDeckListKey(state.popupDecks) !== normDeckListKey(state.savedPopupDecks);
   const dirty =
     !isFinite(curMin) ||
     !Number.isInteger(curCnt) ||
     Math.abs(curMin - savedMin) > 1e-4 ||
-    curCnt !== savedCnt;
+    curCnt !== savedCnt ||
+    curMode !== savedMode ||
+    curPos !== savedPos ||
+    decksChanged ||
+    psDirty;
   state.popupDirty = dirty;
+
   const btn = document.getElementById("btnPopupApply");
-  if (btn) btn.classList.toggle("btn-primary", dirty);
+  if (btn) {
+    const needStart = dirty || !c.popup_enabled;
+    btn.classList.toggle("btn-primary", needStart);
+    btn.textContent = needStart ? t("btnStartRemind") : t("btnRemindRunning");
+  }
 }
 
 document.getElementById("inpPopupMin").addEventListener("input", syncPopupDirtyState);
@@ -2007,10 +2465,29 @@ async function applyPopupSettings(andLaunch) {
     showToast(">= 1 " + t("cardsUnit"));
     return;
   }
+  if (!andLaunch && isNoneSelected(state.popupDecks)) {
+    showToast(t("needSelectDeck"));
+    document.getElementById("popupDeckMenu")?.classList.add("open");
+    return;
+  }
+  const patch = {
+    popup_interval_minutes: mins,
+    popup_batch_size: cnt,
+    popup_decks: state.popupDecks || ["__NONE__"],
+    popup_mode: state.draftPopupMode || "smart",
+    popup_position: state.draftPopupPos || "bottom_right"
+  };
+  if (!andLaunch) {
+    patch.popup_enabled = true;
+  }
+  if (psDirty) {
+    patch.popup_sizes = collectPsDraft();
+    psDirty = false;
+  }
   state.popupDirty = false;
   await saveConfigPatch(
-    { popup_interval_minutes: mins, popup_batch_size: cnt },
-    andLaunch ? null : `${t("savedOk")} (${fmtMin(mins)} ${t("mins")} / ${cnt} ${t("cardsUnit")})`
+    patch,
+    andLaunch ? null : `${t("toastRemindStarted")} (${fmtMin(mins)} ${t("mins")} / ${cnt} ${t("cardsUnit")})`
   );
   syncPopupDirtyState();
   if (andLaunch) {
@@ -2019,28 +2496,27 @@ async function applyPopupSettings(andLaunch) {
   }
 }
 
-function isDeckCovered(deck, selectedList) {
-  if (!selectedList || selectedList.length === 0) return true;
-  return selectedList.some(sel => deck === sel || deck.startsWith(sel + "::"));
-}
-
-function savePopupDecks(nextList, msg) {
-  // If every deck is covered, normalize cleanly to [] (= ALL folders)
-  const allCovered = state.decks.length > 0 && state.decks.every(d => isDeckCovered(d, nextList));
-  const payload = allCovered ? [] : nextList;
-  saveConfigPatch({ popup_decks: payload }, msg);
+function setDraftPopupDecks(nextList) {
+  const decks = state.decks || ["默认卡片组"];
+  if (!nextList || isNoneSelected(nextList)) {
+    state.popupDecks = ["__NONE__"];
+  } else {
+    const allCovered = decks.length > 0 && decks.every(d => isDeckCovered(d, nextList));
+    state.popupDecks = allCovered ? [] : nextList.slice();
+  }
+  renderPopupDeckPicker();
+  updateVocabSummary();
+  syncPopupDirtyState();
 }
 
 function togglePopupDeck(deck) {
   const decks = state.decks || ["默认卡片组"];
-  const cur = state.popupDecks || [];
-  // Expand current selection into concrete checked set
+  const cur = state.popupDecks || ["__NONE__"];
   let checkedSet = new Set(decks.filter(d => isDeckCovered(d, cur)));
   const subtree = decks.filter(d => d === deck || d.startsWith(deck + "::"));
   const wasChecked = checkedSet.has(deck);
 
   if (wasChecked) {
-    // Uncheck this deck and its subtree, plus any ancestors that were checked (since they no longer include everything)
     subtree.forEach(d => checkedSet.delete(d));
     const parts = deck.split("::");
     for (let i = 1; i < parts.length; i++) {
@@ -2050,7 +2526,6 @@ function togglePopupDeck(deck) {
     subtree.forEach(d => checkedSet.add(d));
   }
 
-  // Minimize list: drop items already covered by a checked parent
   const minimal = Array.from(checkedSet).filter(d => {
     const parts = d.split("::");
     for (let i = 1; i < parts.length; i++) {
@@ -2060,10 +2535,9 @@ function togglePopupDeck(deck) {
   });
 
   if (minimal.length === 0) {
-    // Fallback to ALL if user unchecked everything
-    savePopupDecks([], `${t("allDecks")}`);
+    setDraftPopupDecks(["__NONE__"]);
   } else {
-    savePopupDecks(minimal, null);
+    setDraftPopupDecks(minimal);
   }
 }
 
@@ -2074,11 +2548,18 @@ function renderPopupDeckPicker() {
 
   const decks = state.decks || ["默认卡片组"];
   const counts = state.deckCounts || {};
-  const sel = state.popupDecks || [];
+  const sel = state.popupDecks || ["__NONE__"];
+  const noneSel = isNoneSelected(sel);
+  const allSel = isAllDecksSelected(sel, decks);
 
   // 1. Render selected folder chips
   chipsEl.innerHTML = "";
-  if (sel.length === 0) {
+  if (noneSel) {
+    const sp = document.createElement("span");
+    sp.className = "tag-pill";
+    sp.textContent = t("noneDeckSelected");
+    chipsEl.appendChild(sp);
+  } else if (sel.length === 0) {
     const sp = document.createElement("span");
     sp.className = "pchip";
     sp.textContent = t("allDecks");
@@ -2096,7 +2577,7 @@ function renderPopupDeckPicker() {
       xBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         const next = sel.filter(x => x !== d);
-        savePopupDecks(next, null);
+        setDraftPopupDecks(next.length === 0 ? ["__NONE__"] : next);
       });
       sp.append(txt, xBtn);
       chipsEl.appendChild(sp);
@@ -2110,10 +2591,16 @@ function renderPopupDeckPicker() {
 
   const btnAll = document.createElement("button");
   btnAll.type = "button";
-  btnAll.className = "btn btn-soft";
+  btnAll.className = allSel ? "btn btn-soft" : "btn btn-ghost";
   btnAll.style.cssText = "padding:4px 9px;font-size:11.5px;";
-  btnAll.textContent = `☑ ${t("allDecks")}`;
-  btnAll.addEventListener("click", () => savePopupDecks([], t("allDecks")));
+  btnAll.textContent = allSel ? t("deselectAllDecks") : t("selectAllDecks");
+  btnAll.addEventListener("click", () => {
+    if (allSel) {
+      setDraftPopupDecks(["__NONE__"]);
+    } else {
+      setDraftPopupDecks([]);
+    }
+  });
 
   const btnDue = document.createElement("button");
   btnDue.type = "button";
@@ -2122,7 +2609,7 @@ function renderPopupDeckPicker() {
   btnDue.textContent = t("onlyDueDecks") || "仅选有待复习";
   btnDue.addEventListener("click", () => {
     const dueDecks = decks.filter(d => (counts[d]?.due || 0) > 0 && !decks.some(child => child.startsWith(d + "::")));
-    savePopupDecks(dueDecks, null);
+    setDraftPopupDecks(dueDecks.length === 0 ? ["__NONE__"] : dueDecks);
   });
 
   head.append(btnAll, btnDue);
