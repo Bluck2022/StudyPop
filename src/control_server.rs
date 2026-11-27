@@ -118,12 +118,14 @@ fn current_memory_mb() -> f64 {
 
 fn build_state_json() -> Value {
     let a = app();
-    // Sync popup_decks & ui_lang from disk config.json so edits made in HarperStudy reflect live!
+    // Sync popup_decks, ui_lang, tts_voices & tts_rate from disk config.json so edits made in HarperStudy reflect live!
     let disk_cfg = load_config();
     let cfg = if let Ok(mut c) = a.config.lock() {
         c.popup_decks = disk_cfg.popup_decks;
         c.popup_deck = disk_cfg.popup_deck;
         c.ui_lang = disk_cfg.ui_lang;
+        c.tts_voices = disk_cfg.tts_voices;
+        c.tts_rate = disk_cfg.tts_rate;
         c.clone()
     } else {
         disk_cfg
@@ -352,6 +354,24 @@ fn handle_client(mut stream: TcpStream) {
                     if !m.trim().is_empty() {
                         cfg.llm_model = m.trim().to_string();
                         need_tr_cache_clear = true;
+                    }
+                }
+                if let Some(obj) = v.get("tts_voices").and_then(|x| x.as_object()) {
+                    for (lang_k, val_v) in obj {
+                        let lk = lang_k.trim().to_lowercase();
+                        if !lk.is_empty() {
+                            let vn = val_v.as_str().unwrap_or("").trim().to_string();
+                            if vn.is_empty() {
+                                cfg.tts_voices.remove(&lk);
+                            } else {
+                                cfg.tts_voices.insert(lk, vn);
+                            }
+                        }
+                    }
+                }
+                if let Some(r) = v.get("tts_rate").and_then(|x| x.as_f64()) {
+                    if (0.5..=1.8).contains(&r) {
+                        cfg.tts_rate = (r * 100.0).round() / 100.0;
                     }
                 }
                 save_config(&cfg);

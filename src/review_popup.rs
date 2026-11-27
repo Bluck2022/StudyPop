@@ -3,17 +3,21 @@
 //! 4 pastel rounded rating buttons (重来·1, 困难·2, 良好·3, 简单·4), Windows 11 rounded corners + shadow,
 //! zero WebView overhead, directly synced with shared vocab.json SRS schedule.
 
+use crate::config::load_config;
 use crate::vocab::{
     apply_review, compute_next_schedule, deck_matches_any, format_duration_zh, load_store,
     now_unix, VocabCard, DEFAULT_DECK,
 };
 use crate::win_util::{dpi_scale, sc, to_wide};
+use std::collections::hash_map::DefaultHasher;
 use std::ffi::c_void;
+use std::hash::{Hash, Hasher};
 use std::ptr::{null, null_mut};
 use std::sync::{Mutex, OnceLock};
 use std::thread;
 use windows_sys::Win32::Foundation::*;
 use windows_sys::Win32::Graphics::Gdi::*;
+use windows_sys::Win32::Networking::WinHttp::*;
 use windows_sys::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress, LoadLibraryW};
 use windows_sys::Win32::UI::Input::KeyboardAndMouse::{SetFocus, VK_ESCAPE, VK_SPACE};
 use windows_sys::Win32::UI::WindowsAndMessaging::*;
@@ -116,11 +120,244 @@ pub unsafe fn enable_win11_rounded_corners(hwnd: HWND) {
     }
 }
 
-fn speak_async(text: String) {
+fn tts_play_lock() -> &'static Mutex<()> {
+    static LOCK: OnceLock<Mutex<()>> = OnceLock::new();
+    LOCK.get_or_init(|| Mutex::new(()))
+}
+
+fn detect_card_tts_lang(text: &str, deck: &str, fallback_lang: &str) -> &'static str {
+    let dl = deck.to_lowercase();
+    if dl.contains("芬兰") || dl.contains("suomi") || dl.contains("finnish") {
+        return "fi";
+    }
+    if dl.contains("瑞典") || dl.contains("svenska") || dl.contains("swedish") {
+        return "sv";
+    }
+    if dl.contains("德语") || dl.contains("deutsch") || dl.contains("german") {
+        return "de";
+    }
+    if dl.contains("法语") || dl.contains("français") || dl.contains("french") {
+        return "fr";
+    }
+    if dl.contains("西班牙") || dl.contains("español") || dl.contains("spanish") {
+        return "es";
+    }
+    if dl.contains("挪威") || dl.contains("norsk") || dl.contains("norwegian") {
+        return "no";
+    }
+    if dl.contains("丹麦") || dl.contains("dansk") || dl.contains("danish") {
+        return "da";
+    }
+    if dl.contains("日语") || dl.contains("日本") || dl.contains("japanese") {
+        return "ja";
+    }
+    if dl.contains("韩语") || dl.contains("한국") || dl.contains("korean") {
+        return "ko";
+    }
+    if dl.contains("中文") || dl.contains("汉语") || dl.contains("chinese") {
+        return "zh-CN";
+    }
+    if dl.contains("英语") || dl.contains("英文") || dl.contains("english") {
+        return "en";
+    }
+
+    // Script / diacritic heuristics
+    if text.chars().any(|c| ('\u{3040}'..='\u{30ff}').contains(&c)) {
+        return "ja";
+    }
+    if text.chars().any(|c| ('\u{ac00}'..='\u{d7af}').contains(&c)) {
+        return "ko";
+    }
+    if text.chars().any(|c| ('\u{4e00}'..='\u{9fff}').contains(&c)) {
+        return "zh-CN";
+    }
+    let tl = text.to_lowercase();
+    if tl.contains('ß') || tl.contains('ü') {
+        return "de";
+    }
+    if tl.contains('å') {
+        return "sv";
+    }
+    if tl.contains('ñ') || tl.contains('¿') || tl.contains('¡') {
+        return "es";
+    }
+    if tl.contains('ç') || tl.contains('é') || tl.contains('è') || tl.contains('ê') || tl.contains('œ') {
+        return "fr";
+    }
+    if tl.contains("ää")
+        || tl.contains("öö")
+        || tl.contains("kiitos")
+        || tl.contains("hyvä")
+        || tl.contains("päivä")
+        || tl.contains("mitä")
+        || tl.contains("tämä")
+        || tl.contains("paljon")
+    {
+        return "fi";
+    }
+
+    match fallback_lang {
+        "fi" => "fi",
+        "sv" => "sv",
+        "de" => "de",
+        "fr" => "fr",
+        "es" => "es",
+        "no" => "no",
+        "da" => "da",
+        "ja" => "ja",
+        "ko" => "ko",
+        "zh-Hans" | "zh" => "zh-CN",
+        _ => "en",
+    }
+}
+
+fn percent_encode_tts(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() * 2);
+    for b in s.as_bytes() {
+        match *b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                out.push(*b as char);
+            }
+            _ => {
+                out.push_str(&format!("%{:02X}", b));
+            }
+        }
+    }
+    out
+}
+
+fn fetch_tts_mp3(lang: &str, text: &str) -> Option<Vec<u8>> {
+    let truncated: String = text.trim().chars().take(180).collect();
+    if truncated.is_empty() {
+        return None;
+    }
+    let path = format!(
+        "/translate_tts?ie=UTF-8&client=gtx&tl={}&q={}",
+        lang,
+        percent_encode_tts(&truncated)
+    );
+    unsafe {
+        let ua = to_wide("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36");
+        let h_session = WinHttpOpen(ua.as_ptr(), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, null(), null(), 0);
+        if h_session.is_null() {
+            return None;
+        }
+        let _ = WinHttpSetTimeouts(h_session, 4000, 4000, 4000, 6000);
+        let host = to_wide("translate.googleapis.com");
+        let h_conn = WinHttpConnect(h_session, host.as_ptr(), 443, 0);
+        if h_conn.is_null() {
+            WinHttpCloseHandle(h_session);
+            return None;
+        }
+        let verb = to_wide("GET");
+        let wpath = to_wide(&path);
+        let h_req = WinHttpOpenRequest(
+            h_conn,
+            verb.as_ptr(),
+            wpath.as_ptr(),
+            null(),
+            null(),
+            null(),
+            WINHTTP_FLAG_SECURE,
+        );
+        if h_req.is_null() {
+            WinHttpCloseHandle(h_conn);
+            WinHttpCloseHandle(h_session);
+            return None;
+        }
+        let ok = WinHttpSendRequest(h_req, null(), 0, null(), 0, 0, 0) != 0
+            && WinHttpReceiveResponse(h_req, null_mut()) != 0;
+        let mut bytes = Vec::new();
+        if ok {
+            let mut buf = [0u8; 4096];
+            loop {
+                let mut avail: u32 = 0;
+                if WinHttpQueryDataAvailable(h_req, &mut avail) == 0 || avail == 0 {
+                    break;
+                }
+                let to_read = (avail as usize).min(buf.len()) as u32;
+                let mut read: u32 = 0;
+                if WinHttpReadData(h_req, buf.as_mut_ptr() as *mut c_void, to_read, &mut read) == 0
+                    || read == 0
+                {
+                    break;
+                }
+                bytes.extend_from_slice(&buf[..read as usize]);
+                if bytes.len() > 2 * 1024 * 1024 {
+                    break;
+                }
+            }
+        }
+        WinHttpCloseHandle(h_req);
+        WinHttpCloseHandle(h_conn);
+        WinHttpCloseHandle(h_session);
+        if bytes.len() > 256 {
+            Some(bytes)
+        } else {
+            None
+        }
+    }
+}
+
+fn play_mp3_file(path: &std::path::Path) -> bool {
+    let _guard = tts_play_lock().lock();
+    unsafe {
+        let dll = LoadLibraryW(to_wide("winmm.dll").as_ptr());
+        if dll.is_null() {
+            return false;
+        }
+        let sym = b"mciSendStringW\0";
+        let Some(proc) = GetProcAddress(dll, sym.as_ptr()) else {
+            return false;
+        };
+        type MciFn = unsafe extern "system" fn(*const u16, *mut u16, u32, HWND) -> u32;
+        let mci: MciFn = std::mem::transmute(proc);
+        let run = |cmd: &str| -> u32 {
+            let w = to_wide(cmd);
+            mci(w.as_ptr(), null_mut(), 0, null_mut())
+        };
+        let _ = run("close harper_tts");
+        let open_cmd = format!("open \"{}\" type mpegvideo alias harper_tts", path.display());
+        if run(&open_cmd) != 0 {
+            return false;
+        }
+        let ok = run("play harper_tts wait") == 0;
+        let _ = run("close harper_tts");
+        ok
+    }
+}
+
+fn speak_async(text: String, deck: String) {
     if text.trim().is_empty() {
         return;
     }
     thread::spawn(move || {
+        let cfg = load_config();
+        let lang = detect_card_tts_lang(&text, &deck, &cfg.grammar_lang);
+
+        // 1. Primary: Natural neural MP3 TTS with local disk cache (fast, multi-language)
+        let mut hasher = DefaultHasher::new();
+        lang.hash(&mut hasher);
+        text.trim().hash(&mut hasher);
+        let key = format!("{}_{:016x}.mp3", lang, hasher.finish());
+        let cache_dir = std::env::temp_dir().join("harper_tts_cache");
+        let _ = std::fs::create_dir_all(&cache_dir);
+        let mp3_path = cache_dir.join(key);
+
+        let mut ready = mp3_path.exists()
+            && std::fs::metadata(&mp3_path).map(|m| m.len() > 256).unwrap_or(false);
+        if !ready {
+            if let Some(data) = fetch_tts_mp3(lang, &text) {
+                if std::fs::write(&mp3_path, data).is_ok() {
+                    ready = true;
+                }
+            }
+        }
+        if ready && play_mp3_file(&mp3_path) {
+            return;
+        }
+
+        // 2. Offline fallback: Windows SAPI5
         let escaped = text.replace('\'', "''").replace('\r', " ").replace('\n', " ");
         let script = format!(
             "Add-Type -AssemblyName System.Speech; $s = New-Object System.Speech.Synthesis.SpeechSynthesizer; $s.Rate = 0; $s.Speak('{}')",
@@ -642,7 +879,7 @@ unsafe extern "system" fn review_popup_wndproc(
                 3 => {
                     if let Ok(st) = popup_state().lock() {
                         if let Some(c) = st.cards.get(st.index) {
-                            speak_async(c.text.clone());
+                            speak_async(c.text.clone(), c.deck.clone());
                         }
                     }
                 }
@@ -668,7 +905,7 @@ unsafe extern "system" fn review_popup_wndproc(
             } else if vk == b'R' as u16 {
                 if let Ok(st) = popup_state().lock() {
                     if let Some(c) = st.cards.get(st.index) {
-                        speak_async(c.text.clone());
+                        speak_async(c.text.clone(), c.deck.clone());
                     }
                 }
                 return 0;

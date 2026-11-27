@@ -424,6 +424,7 @@
       </div>
       <div class="actions">
         <button class="btn btn-primary" onclick="openModal()" data-i18n="addCard">+ 添加词条</button>
+        <button class="btn" onclick="openVoiceModal()" title="多语种自然发音设置" data-i18n="voiceSettings">🎙 发音</button>
         <div class="divider-v"></div>
         <button class="btn btn-icon mono" onclick="exportFile('obsidian')" title="Export Markdown">MD</button>
         <button class="btn btn-icon mono" onclick="exportFile('csv')" title="Export CSV">CSV</button>
@@ -629,10 +630,32 @@
     </div>
   </div>
 
+  <!-- Per-Language Voice Settings Modal -->
+  <div id="voice-modal-bg" class="modal-bg" onclick="if(event.target===this) closeVoiceModal()">
+    <div class="modal" style="max-width:600px;">
+      <h3>🎙 多语种自然发音设置（Edge 神经语音）</h3>
+      <div style="font-size:12px;color:var(--muted);margin:-6px 0 12px;line-height:1.5;">
+        默认自动为每种语言优选 Microsoft Edge <b>Online (Natural)</b> 自然语音，告别机械音；你也可以按语言分别指定喜欢的发音人并即时试听。
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:10px;background:var(--surface-low);border:1px solid var(--card-border);margin-bottom:12px;">
+        <span style="font-size:13px;font-weight:600;">朗读语速</span>
+        <div style="display:flex;align-items:center;gap:10px;flex:1;max-width:300px;">
+          <input id="voice-rate" type="range" min="0.7" max="1.3" step="0.05" value="0.95" style="flex:1;accent-color:#10b981;cursor:pointer;" oninput="onVoiceRateInput(this.value)" onchange="saveVoiceRate(this.value)" />
+          <span id="voice-rate-val" class="mono" style="font-size:12.5px;font-weight:700;min-width:40px;text-align:right;">0.95x</span>
+        </div>
+      </div>
+      <div id="voice-lang-list" style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto;padding-right:4px;"></div>
+      <div class="modal-foot" style="justify-content:space-between;">
+        <button class="btn" onclick="resetAllVoices()">恢复全部自动推荐</button>
+        <button class="btn btn-primary" onclick="closeVoiceModal()">完成</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast"></div>
 
 <script>
-let STATE = { cards: [], decks: ['默认卡片组'], popup_decks: [], daily_reviews: {}, now: 0, today: '', previews: {}, ui_lang: 'auto', effective_ui_lang: 'en' };
+let STATE = { cards: [], decks: ['默认卡片组'], popup_decks: [], daily_reviews: {}, now: 0, today: '', previews: {}, ui_lang: 'auto', effective_ui_lang: 'en', grammar_lang: 'auto', tts_voices: {}, tts_rate: 0.95 };
 let UI_LANG = 'en';
 let currentDeck = localStorage.getItem('hs_deck') || 'ALL';
 let currentTab = 'review';
@@ -644,7 +667,7 @@ const HS_I18N = {
     kpiSents: '❝ 句子本', kpiCtx: '语境库', kpiSentsSub: '语境沉浸例句', kpiMastered: '✓ 已掌握', kpiMasteredSub: '稳固记忆 (≥21天)',
     hmTitle: '12周记忆与复习热力', manageDecks: '📂 管理卡片组', allDecks: '全部卡片组',
     fDue: '全部待复习', fWord: '仅单词', fSent: '仅句子', fAll: '提前练习全部', autoSpeak: '自动朗读',
-    kbdHint: '按空格翻转 · 1-4 评级 · R 朗读', r1: '重来', r2: '困难', r3: '良好', r4: '简单', speak: '🔊 朗读'
+    kbdHint: '按空格翻转 · 1-4 评级 · R 朗读', r1: '重来', r2: '困难', r3: '良好', r4: '简单', speak: '🔊 朗读', voiceSettings: '🎙 发音'
   },
   en: {
     pageTitle: 'HarperStudy Vocabulary', addCard: '+ Add Card', tabReview: 'Flashcards', tabRecall: 'Spelling & Cloze', tabLibrary: 'Library',
@@ -652,7 +675,7 @@ const HS_I18N = {
     kpiSents: '❝ Sentences', kpiCtx: 'Context', kpiSentsSub: 'Example sentences', kpiMastered: '✓ Mastered', kpiMasteredSub: 'Long-term (≥21d)',
     hmTitle: '12-Week Review Heatmap', manageDecks: '📂 Manage Decks', allDecks: 'All Decks',
     fDue: 'All Due', fWord: 'Words', fSent: 'Sentences', fAll: 'Practice All', autoSpeak: 'Auto Speak',
-    kbdHint: 'Space flip · 1-4 rate · R speak', r1: 'Again', r2: 'Hard', r3: 'Good', r4: 'Easy', speak: '🔊 Speak'
+    kbdHint: 'Space flip · 1-4 rate · R speak', r1: 'Again', r2: 'Hard', r3: 'Good', r4: 'Easy', speak: '🔊 Speak', voiceSettings: '🎙 Voices'
   },
   fi: {
     pageTitle: 'HarperStudy Sanasto', addCard: '+ Lisää kortti', tabReview: 'Kertaus', tabRecall: 'Kirjoitus & Aukko', tabLibrary: 'Sanakirja',
@@ -660,7 +683,7 @@ const HS_I18N = {
     kpiSents: '❝ Lauseet', kpiCtx: 'Konteksti', kpiSentsSub: 'Esimerkkilauseet', kpiMastered: '✓ Hallittu', kpiMasteredSub: 'Pitkä muisti (≥21pv)',
     hmTitle: '12 viikon aktiivisuus', manageDecks: '📂 Hallitse pakkoja', allDecks: 'Kaikki pakat',
     fDue: 'Erääntyneet', fWord: 'Vain sanat', fSent: 'Vain lauseet', fAll: 'Harjoittele kaikki', autoSpeak: 'Automaattinen puhe',
-    kbdHint: 'Välilyönti käännä · 1-4 arvioi · R puhu', r1: 'Uudelleen', r2: 'Vaikea', r3: 'Hyvä', r4: 'Helppo', speak: '🔊 Puhu'
+    kbdHint: 'Välilyönti käännä · 1-4 arvioi · R puhu', r1: 'Uudelleen', r2: 'Vaikea', r3: 'Hyvä', r4: 'Helppo', speak: '🔊 Puhu', voiceSettings: '🎙 Äänet'
   },
   sv: {
     pageTitle: 'HarperStudy Ordlista', addCard: '+ Lägg till', tabReview: 'Flashcards', tabRecall: 'Stavning & Lucktext', tabLibrary: 'Bibliotek',
@@ -668,7 +691,7 @@ const HS_I18N = {
     kpiSents: '❝ Meningar', kpiCtx: 'Kontext', kpiSentsSub: 'Exempelmeningar', kpiMastered: '✓ Bemästrad', kpiMasteredSub: 'Långtidsminne (≥21d)',
     hmTitle: '12 veckors aktivitet', manageDecks: '📂 Hantera lekar', allDecks: 'Alla kortlekar',
     fDue: 'Att öva', fWord: 'Endast ord', fSent: 'Endast meningar', fAll: 'Öva alla', autoSpeak: 'Läs upp',
-    kbdHint: 'Mellanslag vänd · 1-4 betyg · R läs', r1: 'Igen', r2: 'Svår', r3: 'Bra', r4: 'Lätt', speak: '🔊 Läs'
+    kbdHint: 'Mellanslag vänd · 1-4 betyg · R läs', r1: 'Igen', r2: 'Svår', r3: 'Bra', r4: 'Lätt', speak: '🔊 Läs', voiceSettings: '🎙 Röster'
   },
   de: {
     pageTitle: 'HarperStudy Vokabeln', addCard: '+ Neue Karte', tabReview: 'Lernkarten', tabRecall: 'Schreiben & Lücke', tabLibrary: 'Bibliothek',
@@ -676,7 +699,7 @@ const HS_I18N = {
     kpiSents: '❝ Sätze', kpiCtx: 'Kontext', kpiSentsSub: 'Beispielsätze', kpiMastered: '✓ Gemeistert', kpiMasteredSub: 'Langzeit (≥21T)',
     hmTitle: '12-Wochen-Verlauf', manageDecks: '📂 Stapel verwalten', allDecks: 'Alle Stapel',
     fDue: 'Alle fällig', fWord: 'Nur Wörter', fSent: 'Nur Sätze', fAll: 'Alle üben', autoSpeak: 'Vorlesen',
-    kbdHint: 'Leertaste drehen · 1-4 bewerten · R sprechen', r1: 'Nochmal', r2: 'Schwer', r3: 'Gut', r4: 'Einfach', speak: '🔊 Vorlesen'
+    kbdHint: 'Leertaste drehen · 1-4 bewerten · R sprechen', r1: 'Nochmal', r2: 'Schwer', r3: 'Gut', r4: 'Einfach', speak: '🔊 Vorlesen', voiceSettings: '🎙 Stimmen'
   },
   fr: {
     pageTitle: 'HarperStudy Vocabulaire', addCard: '+ Ajouter', tabReview: 'Cartes', tabRecall: 'Dictée & Texte à trous', tabLibrary: 'Bibliothèque',
@@ -684,7 +707,7 @@ const HS_I18N = {
     kpiSents: '❝ Phrases', kpiCtx: 'Contexte', kpiSentsSub: 'Phrases d’exemple', kpiMastered: '✓ Maîtrisé', kpiMasteredSub: 'Long terme (≥21j)',
     hmTitle: 'Activité sur 12 semaines', manageDecks: '📂 Gérer paquets', allDecks: 'Tous les paquets',
     fDue: 'À revoir', fWord: 'Mots', fSent: 'Phrases', fAll: 'Tout pratiquer', autoSpeak: 'Lecture auto',
-    kbdHint: 'Espace retourner · 1-4 noter · R lire', r1: 'Revoir', r2: 'Difficile', r3: 'Bien', r4: 'Facile', speak: '🔊 Lire'
+    kbdHint: 'Espace retourner · 1-4 noter · R lire', r1: 'Revoir', r2: 'Difficile', r3: 'Bien', r4: 'Facile', speak: '🔊 Lire', voiceSettings: '🎙 Voix'
   },
   es: {
     pageTitle: 'HarperStudy Vocabulario', addCard: '+ Añadir', tabReview: 'Tarjetas', tabRecall: 'Ortografía y Huecos', tabLibrary: 'Biblioteca',
@@ -692,7 +715,7 @@ const HS_I18N = {
     kpiSents: '❝ Frases', kpiCtx: 'Contexto', kpiSentsSub: 'Frases de ejemplo', kpiMastered: '✓ Dominado', kpiMasteredSub: 'Largo plazo (≥21d)',
     hmTitle: 'Mapa de 12 semanas', manageDecks: '📂 Gestionar mazos', allDecks: 'Todos los mazos',
     fDue: 'Pendientes', fWord: 'Palabras', fSent: 'Frases', fAll: 'Practicar todo', autoSpeak: 'Leer auto',
-    kbdHint: 'Espacio girar · 1-4 puntuar · R leer', r1: 'Otra vez', r2: 'Difícil', r3: 'Bien', r4: 'Fácil', speak: '🔊 Leer'
+    kbdHint: 'Espacio girar · 1-4 puntuar · R leer', r1: 'Otra vez', r2: 'Difícil', r3: 'Bien', r4: 'Fácil', speak: '🔊 Leer', voiceSettings: '🎙 Voces'
   },
   ja: {
     pageTitle: 'HarperStudy 単語帳', addCard: '+ 追加', tabReview: 'フラッシュカード', tabRecall: 'スペル・穴埋め', tabLibrary: '単語・例文一覧',
@@ -700,7 +723,7 @@ const HS_I18N = {
     kpiSents: '❝ 例文', kpiCtx: '文脈', kpiSentsSub: '収録例文', kpiMastered: '✓ 習得済み', kpiMasteredSub: '定着 (≥21日)',
     hmTitle: '12週間の学習ヒートマップ', manageDecks: '📂 デッキ管理', allDecks: 'すべてのデッキ',
     fDue: '復習待ち', fWord: '単語のみ', fSent: '例文のみ', fAll: 'すべて練習', autoSpeak: '自動音声',
-    kbdHint: 'Space 反転 · 1-4 評価 · R 音声', r1: 'もう一度', r2: '難しい', r3: '普通', r4: '簡単', speak: '🔊 音声'
+    kbdHint: 'Space 反転 · 1-4 評価 · R 音声', r1: 'もう一度', r2: '難しい', r3: '普通', r4: '簡単', speak: '🔊 音声', voiceSettings: '🎙 音声設定'
   }
 };
 
@@ -763,15 +786,210 @@ if (localStorage.getItem('hs_theme') === 'light') {
   document.getElementById('theme-btn').textContent = '☀';
 }
 
-function speak(text) {
+const TTS_LANGS = [
+  { code: 'en', label: '英语 English', bcp: 'en-US', prefixes: ['en-'], prefer: ['Aria Online (Natural)', 'Emma Multilingual Online (Natural)', 'Andrew Multilingual Online (Natural)', 'Jenny Online (Natural)', 'Brian Multilingual Online (Natural)', 'Sonia Online (Natural)', 'Libby Online (Natural)'], sample: 'Practice makes perfect. Knowledge is power.' },
+  { code: 'fi', label: '芬兰语 Suomi', bcp: 'fi-FI', prefixes: ['fi-'], prefer: ['Noora Online (Natural)', 'Harri Online (Natural)', 'Selma Online (Natural)'], sample: 'Hei, kiitos paljon avusta! Mukavaa päivää.' },
+  { code: 'sv', label: '瑞典语 Svenska', bcp: 'sv-SE', prefixes: ['sv-'], prefer: ['Sofie Online (Natural)', 'Mattias Online (Natural)'], sample: 'Hej, tack så mycket för hjälpen!' },
+  { code: 'de', label: '德语 Deutsch', bcp: 'de-DE', prefixes: ['de-'], prefer: ['Katja Online (Natural)', 'Conrad Online (Natural)', 'Amala Online (Natural)', 'Florian Multilingual Online (Natural)'], sample: 'Guten Tag! Wie geht es Ihnen heute?' },
+  { code: 'fr', label: '法语 Français', bcp: 'fr-FR', prefixes: ['fr-'], prefer: ['Denise Online (Natural)', 'Henri Online (Natural)', 'Vivienne Multilingual Online (Natural)'], sample: 'Bonjour, merci beaucoup pour votre aide.' },
+  { code: 'es', label: '西班牙语 Español', bcp: 'es-ES', prefixes: ['es-'], prefer: ['Elvira Online (Natural)', 'Alvaro Online (Natural)', 'Dalia Online (Natural)'], sample: 'Hola, muchas gracias por tu ayuda.' },
+  { code: 'no', label: '挪威语 Norsk', bcp: 'nb-NO', prefixes: ['nb-', 'no-'], prefer: ['Pernille Online (Natural)', 'Finn Online (Natural)'], sample: 'Hei, tusen takk for hjelpen!' },
+  { code: 'da', label: '丹麦语 Dansk', bcp: 'da-DK', prefixes: ['da-'], prefer: ['Christel Online (Natural)', 'Jeppe Online (Natural)'], sample: 'Hej, mange tak for hjælpen!' },
+  { code: 'ja', label: '日语 日本語', bcp: 'ja-JP', prefixes: ['ja-'], prefer: ['Nanami Online (Natural)', 'Keita Online (Natural)'], sample: 'こんにちは、毎日の復習を続けましょう。' },
+  { code: 'ko', label: '韩语 한국어', bcp: 'ko-KR', prefixes: ['ko-'], prefer: ['SunHi Online (Natural)', 'InJoon Online (Natural)'], sample: '안녕하세요, 오늘도 열심히 공부해 봅시다.' },
+  { code: 'zh', label: '中文 简体中文', bcp: 'zh-CN', prefixes: ['zh-'], prefer: ['Xiaoxiao Online (Natural)', 'Yunxi Online (Natural)', 'Xiaoyi Online (Natural)'], sample: '你好，欢迎使用自然语音朗读。' }
+];
+
+let ALL_VOICES = [];
+function refreshVoicesList() {
+  if (!('speechSynthesis' in window)) return [];
+  ALL_VOICES = window.speechSynthesis.getVoices() || [];
+  if (document.getElementById('voice-modal-bg')?.classList.contains('open')) {
+    renderVoiceModal();
+  }
+  return ALL_VOICES;
+}
+if ('speechSynthesis' in window) {
+  refreshVoicesList();
+  window.speechSynthesis.onvoiceschanged = refreshVoicesList;
+}
+
+function isNaturalVoice(v) {
+  return /Online\s*\(Natural\)|Natural|Neural|Google/i.test(v.name || '') || v.localService === false;
+}
+
+function formatVoiceLabel(v) {
+  let clean = (v.name || '')
+    .replace(/^Microsoft\s+/i, '')
+    .replace(/\s+Online\s*\(Natural\)\s*-\s*/i, ' · ')
+    .replace(/\s*\(Natural\)/i, '');
+  const tag = isNaturalVoice(v) ? '✨ ' : '离线 · ';
+  return `${tag}${clean} [${v.lang}]`;
+}
+
+function getVoicesForLang(langCode) {
+  const cfg = TTS_LANGS.find(x => x.code === langCode) || TTS_LANGS[0];
+  const vs = ALL_VOICES.length ? ALL_VOICES : refreshVoicesList();
+  const matched = vs.filter(v => cfg.prefixes.some(p => (v.lang || '').toLowerCase().startsWith(p)));
+  return matched.sort((a, b) => {
+    const an = isNaturalVoice(a) ? 0 : 1;
+    const bn = isNaturalVoice(b) ? 0 : 1;
+    if (an !== bn) return an - bn;
+    const ai = cfg.prefer.findIndex(k => a.name.includes(k));
+    const bi = cfg.prefer.findIndex(k => b.name.includes(k));
+    if (ai !== -1 || bi !== -1) return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
+    return a.name.localeCompare(b.name);
+  });
+}
+
+function pickBestVoice(langCode) {
+  const list = getVoicesForLang(langCode);
+  if (!list.length) return null;
+  const saved = (STATE.tts_voices || {})[langCode];
+  if (saved) {
+    const exact = list.find(v => v.name === saved) || ALL_VOICES.find(v => v.name === saved);
+    if (exact) return exact;
+  }
+  return list[0];
+}
+
+function detectCardLang(text, deck = '') {
+  const dl = String(deck || '').toLowerCase();
+  if (/芬兰|suomi|finnish|\bfi\b/.test(dl)) return 'fi';
+  if (/瑞典|svenska|swedish|\bsv\b/.test(dl)) return 'sv';
+  if (/德语|deutsch|german|\bde\b/.test(dl)) return 'de';
+  if (/法语|français|french|\bfr\b/.test(dl)) return 'fr';
+  if (/西班牙|español|spanish|\bes\b/.test(dl)) return 'es';
+  if (/挪威|norsk|norwegian|\bno\b/.test(dl)) return 'no';
+  if (/丹麦|dansk|danish|\bda\b/.test(dl)) return 'da';
+  if (/日语|日本語|japanese|\bja\b/.test(dl)) return 'ja';
+  if (/韩语|한국어|korean|\bko\b/.test(dl)) return 'ko';
+  if (/中文|汉语|chinese|\bzh\b/.test(dl)) return 'zh';
+  if (/英语|英文|english|\ben\b/.test(dl)) return 'en';
+
+  const s = String(text || '');
+  if (/[\u3040-\u30ff]/.test(s)) return 'ja';
+  if (/[\uac00-\ud7af]/.test(s)) return 'ko';
+  if (/[\u4e00-\u9fff]/.test(s)) return 'zh';
+  const sl = s.toLowerCase();
+  if (/[ßü]/.test(sl)) return 'de';
+  if (/å/.test(sl)) return 'sv';
+  if (/[ñ¿¡]/.test(sl)) return 'es';
+  if (/[çéèêœàù]/.test(sl)) return 'fr';
+  if (/ää|öö|\b(kiitos|hyvä|päivä|mitä|tämä|paljon|huomenta|moi|hei)\b/.test(sl)) return 'fi';
+
+  const gl = (STATE.grammar_lang || 'auto').toLowerCase();
+  if (gl !== 'auto') {
+    const base = gl.startsWith('zh') ? 'zh' : gl.slice(0, 2);
+    if (TTS_LANGS.some(x => x.code === base)) return base;
+  }
+  return 'en';
+}
+
+function speak(text, deck = '', forceLang = '', forceVoiceName = '') {
   if (!text || !('speechSynthesis' in window)) return;
-  try {
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = /[\u4e00-\u9fa5]/.test(text) ? 'zh-CN' : 'en-US';
-    u.rate = 0.96;
-    window.speechSynthesis.speak(u);
-  } catch {}
+  const doSpeak = () => {
+    try {
+      window.speechSynthesis.cancel();
+      const langCode = forceLang || detectCardLang(text, deck);
+      const langCfg = TTS_LANGS.find(x => x.code === langCode) || TTS_LANGS[0];
+      const u = new SpeechSynthesisUtterance(text);
+      let voice = null;
+      if (forceVoiceName) {
+        voice = ALL_VOICES.find(v => v.name === forceVoiceName) || null;
+      }
+      if (!voice) voice = pickBestVoice(langCode);
+      if (voice) {
+        u.voice = voice;
+        u.lang = voice.lang || langCfg.bcp;
+      } else {
+        u.lang = langCfg.bcp;
+      }
+      const rate = Number(STATE.tts_rate);
+      u.rate = isFinite(rate) && rate >= 0.5 && rate <= 1.8 ? rate : 0.95;
+      window.speechSynthesis.speak(u);
+    } catch {}
+  };
+  if (ALL_VOICES.length === 0) {
+    refreshVoicesList();
+    if (ALL_VOICES.length === 0) {
+      setTimeout(() => { refreshVoicesList(); doSpeak(); }, 220);
+      return;
+    }
+  }
+  doSpeak();
+}
+
+function openVoiceModal() {
+  refreshVoicesList();
+  renderVoiceModal();
+  document.getElementById('voice-modal-bg').classList.add('open');
+}
+function closeVoiceModal() {
+  document.getElementById('voice-modal-bg').classList.remove('open');
+}
+function onVoiceRateInput(val) {
+  document.getElementById('voice-rate-val').textContent = Number(val).toFixed(2) + 'x';
+}
+async function saveVoiceRate(val) {
+  const rate = parseFloat(val) || 0.95;
+  STATE.tts_rate = rate;
+  await fetch('/api/tts-config', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ tts_rate: rate })
+  });
+}
+async function changeLangVoice(langCode, voiceName) {
+  STATE.tts_voices = STATE.tts_voices || {};
+  if (voiceName) STATE.tts_voices[langCode] = voiceName;
+  else delete STATE.tts_voices[langCode];
+  const res = await fetch('/api/tts-config', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ tts_voices: { [langCode]: voiceName } })
+  }).then(r => r.json());
+  if (res.ok) {
+    STATE.tts_voices = res.tts_voices || {};
+    const cfg = TTS_LANGS.find(x => x.code === langCode);
+    showToast(`已更新「${cfg ? cfg.label : langCode}」发音`);
+    if (cfg) speak(cfg.sample, '', langCode, voiceName);
+  }
+}
+async function resetAllVoices() {
+  const clearMap = {};
+  for (const l of TTS_LANGS) clearMap[l.code] = '';
+  const res = await fetch('/api/tts-config', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ tts_voices: clearMap, tts_rate: 0.95 })
+  }).then(r => r.json());
+  if (res.ok) {
+    STATE.tts_voices = {};
+    STATE.tts_rate = 0.95;
+    renderVoiceModal();
+    showToast('已恢复全部语言为 Edge 自然语音自动推荐');
+  }
+}
+function renderVoiceModal() {
+  const rate = Number(STATE.tts_rate) || 0.95;
+  const rEl = document.getElementById('voice-rate');
+  if (rEl) {
+    rEl.value = String(rate);
+    document.getElementById('voice-rate-val').textContent = rate.toFixed(2) + 'x';
+  }
+  const box = document.getElementById('voice-lang-list');
+  if (!box) return;
+  box.innerHTML = TTS_LANGS.map(l => {
+    const list = getVoicesForLang(l.code);
+    const saved = (STATE.tts_voices || {})[l.code] || '';
+    const autoBest = list[0] ? formatVoiceLabel(list[0]) : '系统默认';
+    const opts = [
+      `<option value="">✨ 自动推荐（${esc(autoBest)}）</option>`,
+      ...list.map(v => `<option value="${esc(v.name)}" ${v.name === saved ? 'selected' : ''}>${esc(formatVoiceLabel(v))}</option>`)
+    ].join('');
+    return `<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:var(--surface-low);border:1px solid var(--card-border);">
+      <span style="min-width:108px;font-size:12.5px;font-weight:700;">${esc(l.label)}</span>
+      <select onchange="changeLangVoice('${l.code}', this.value)" style="flex:1;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid var(--card-border);background:var(--surface);color:var(--text);font-size:12px;outline:none;">${opts}</select>
+      <button class="btn" style="padding:5px 10px;font-size:12px;flex-shrink:0;" onclick="speak(${JSON.stringify(l.sample).replace(/"/g, '&quot;')}, '', '${l.code}')">▶ 试听</button>
+    </div>`;
+  }).join('');
 }
 
 function esc(s) {
@@ -1112,7 +1330,7 @@ function renderReviewCard() {
           ${c.source ? `<span class="chip src mono">${esc(c.source)}</span>` : ''}
           <span class="stars" title="熟悉度">${starStr}</span>
         </div>
-        <button class="speak-btn" onclick="event.stopPropagation(); speak(${JSON.stringify(c.text)})">${ht('speak')}</button>
+        <button class="speak-btn" onclick="event.stopPropagation(); speak(${JSON.stringify(c.text).replace(/"/g, '&quot;')}, ${JSON.stringify(c.deck || '').replace(/"/g, '&quot;')})">${ht('speak')}</button>
       </div>
 
       <div class="fc-center">
@@ -1137,7 +1355,7 @@ function renderReviewCard() {
       </div>
     ` : ''}
   `;
-  if (!cardFlipped && document.getElementById('chk-autospeak').checked) speak(c.text);
+  if (!cardFlipped && document.getElementById('chk-autospeak').checked) speak(c.text, c.deck);
 }
 
 function flipCard() {
@@ -1184,7 +1402,7 @@ function nextRecallCard() {
       ? recallAnswer[0] + ' ' + '_ '.repeat(Math.min(recallAnswer.length - 2, 12)) + recallAnswer[recallAnswer.length - 1]
       : '_ '.repeat(recallAnswer.length);
     stage.innerHTML = `<div class="recall-card">
-      <div class="fc-top"><span class="chip">单词拼写默写</span><button class="speak-btn" onclick="speak(${JSON.stringify(recallAnswer)})">🔊 听发音</button></div>
+      <div class="fc-top"><span class="chip">单词拼写默写</span><button class="speak-btn" onclick="speak(${JSON.stringify(recallAnswer).replace(/"/g, '&quot;')}, ${JSON.stringify(recallCard.deck || '').replace(/"/g, '&quot;')})">🔊 听发音</button></div>
       <div class="recall-q">${esc(recallCard.translation || recallCard.pos_def)}</div>
       <div class="mono" style="color:var(--muted);font-size:13px;">提示：${esc(hint)} ${recallCard.phonetic ? '&nbsp;&nbsp;' + esc(recallCard.phonetic) : ''}</div>
       <input id="recall-in" class="recall-input mono" autocomplete="off" placeholder="输入英文拼写后按 Enter 核对…" onkeydown="if(event.key==='Enter') checkRecall()" />
@@ -1204,7 +1422,7 @@ function nextRecallCard() {
       ? esc(recallCard.text).replace(new RegExp('\\b' + chosen.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b'), `<span class="cloze-blank mono">${chosen[0]}${'_'.repeat(Math.max(3, chosen.length - 1))}</span>`)
       : esc(recallCard.text);
     stage.innerHTML = `<div class="recall-card">
-      <div class="fc-top"><span class="chip sent">句子完形填空</span><button class="speak-btn" onclick="speak(${JSON.stringify(recallCard.text)})">🔊 朗读整句</button></div>
+      <div class="fc-top"><span class="chip sent">句子完形填空</span><button class="speak-btn" onclick="speak(${JSON.stringify(recallCard.text).replace(/"/g, '&quot;')}, ${JSON.stringify(recallCard.deck || '').replace(/"/g, '&quot;')})">🔊 朗读整句</button></div>
       <div style="color:var(--primary);font-size:15px;font-weight:600;margin-top:12px;">${esc(recallCard.translation)}</div>
       <div class="recall-q">${masked}</div>
       <input id="recall-in" class="recall-input mono" autocomplete="off" placeholder="填入缺失的英文单词后按 Enter 核对…" onkeydown="if(event.key==='Enter') checkRecall()" />
@@ -1225,7 +1443,7 @@ async function checkRecall() {
   if (recallChecked) { nextRecallCard(); return; }
   const ok = inp.value.trim().toLowerCase() === recallAnswer.toLowerCase();
   recallChecked = true;
-  speak(recallCard.text);
+  speak(recallCard.text, recallCard.deck);
   if (ok) {
     fb.innerHTML = `<span style="color:var(--primary);">✓ 回答正确：${esc(recallAnswer)}</span> &nbsp; <button class="btn btn-primary" onclick="nextRecallCard()">下一题</button>`;
     await fetch('/api/review', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({id: recallCard.id, rating: 3}) });
@@ -1238,7 +1456,7 @@ async function checkRecall() {
 
 function revealRecall() {
   recallChecked = true;
-  speak(recallCard.text);
+  speak(recallCard.text, recallCard.deck);
   document.getElementById('recall-feedback').innerHTML = `<span style="color:#d97706;">答案：<b>${esc(recallAnswer)}</b></span> &nbsp; <button class="btn" onclick="nextRecallCard()">下一题</button>`;
 }
 
@@ -1290,7 +1508,7 @@ function renderLibrary() {
         </div>
       </div>
       <div class="row-ops">
-        <button class="btn btn-icon" onclick="speak(${JSON.stringify(c.text)})" title="朗读">🔊</button>
+        <button class="btn btn-icon" onclick="speak(${JSON.stringify(c.text).replace(/"/g, '&quot;')}, ${JSON.stringify(c.deck || '').replace(/"/g, '&quot;')})" title="朗读">🔊</button>
         <button class="btn" onclick="openModal('${c.id}')">编辑</button>
         <button class="btn" onclick="resetCard('${c.id}')">重学</button>
         <button class="btn btn-danger" onclick="deleteCard('${c.id}')">删除</button>
@@ -1363,7 +1581,7 @@ document.addEventListener('keydown', e => {
   if (currentTab === 'review' && reviewQueue.length > 0 && reviewIndex < reviewQueue.length) {
     const c = reviewQueue[reviewIndex];
     if (e.code === 'Space') { e.preventDefault(); flipCard(); }
-    else if (e.key.toLowerCase() === 'r') speak(c.text);
+    else if (e.key.toLowerCase() === 'r') speak(c.text, c.deck);
     else if (cardFlipped && ['1','2','3','4'].includes(e.key)) rateCard(c.id, parseInt(e.key, 10));
   }
 });

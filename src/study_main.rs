@@ -245,8 +245,39 @@ fn handle_client(mut stream: TcpStream, shutdown: Arc<AtomicBool>, last_ping: Ar
                     "today": today,
                     "previews": previews,
                     "ui_lang": cfg.ui_lang,
-                    "effective_ui_lang": eff_ui_lang
+                    "effective_ui_lang": eff_ui_lang,
+                    "grammar_lang": cfg.grammar_lang,
+                    "tts_voices": cfg.tts_voices,
+                    "tts_rate": cfg.tts_rate
                 }),
+            );
+        }
+        ("POST", "/api/tts-config") => {
+            let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+            let mut cfg = load_config();
+            if let Some(obj) = v.get("tts_voices").and_then(|x| x.as_object()) {
+                for (lang_k, val_v) in obj {
+                    let lk = lang_k.trim().to_lowercase();
+                    if !lk.is_empty() {
+                        let vn = val_v.as_str().unwrap_or("").trim().to_string();
+                        if vn.is_empty() {
+                            cfg.tts_voices.remove(&lk);
+                        } else {
+                            cfg.tts_voices.insert(lk, vn);
+                        }
+                    }
+                }
+            }
+            if let Some(r) = v.get("tts_rate").and_then(|x| x.as_f64()) {
+                if (0.5..=1.8).contains(&r) {
+                    cfg.tts_rate = (r * 100.0).round() / 100.0;
+                }
+            }
+            save_config(&cfg);
+            send_json(
+                &mut stream,
+                "200 OK",
+                &json!({ "ok": true, "tts_voices": cfg.tts_voices, "tts_rate": cfg.tts_rate }),
             );
         }
         ("POST", "/api/popup-decks") => {

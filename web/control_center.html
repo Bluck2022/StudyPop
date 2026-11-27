@@ -1188,6 +1188,7 @@ body.dark .seg-btn:hover {
     <div class="row-between">
       <div class="brand-sub" id="vocabSummary">…</div>
       <div class="btn-group">
+        <button class="btn" id="btnOpenVoice" type="button" data-i18n="voiceSettings">🎙 发音声音</button>
         <button class="btn" id="btnPopupNow" type="button" data-i18n="btnPopupNow">✨ 立即弹出一轮卡片预览</button>
         <button class="btn btn-primary" id="btnPopupApply" type="button" data-i18n="btnPopupApply">应用定时配置</button>
       </div>
@@ -1306,6 +1307,31 @@ body.dark .seg-btn:hover {
   </div>
 </div>
 
+<!-- Modal: Per-Language Voice Settings -->
+<div class="modal-backdrop" id="voiceModal">
+  <div class="modal" style="max-width:600px;">
+    <div class="card-head">
+      <span class="card-title">🎙 多语种自然发音设置（Edge 神经语音）</span>
+      <button class="icon-btn" type="button" onclick="closeModal('voiceModal')">✕</button>
+    </div>
+    <div style="font-size:12px;color:var(--text-muted);line-height:1.5;">
+      默认自动为每种语言优选 Microsoft Edge <b>Online (Natural)</b> 自然语音，并实时同步到 HarperStudy 单词本；你也可以按语言分别挑选喜欢的发音人并点击试听。
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:10px;background:var(--surface-low);border:1px solid var(--border-soft);">
+      <span style="font-size:13px;font-weight:600;">朗读语速</span>
+      <div style="display:flex;align-items:center;gap:10px;flex:1;max-width:290px;">
+        <input id="ctrlVoiceRate" type="range" min="0.7" max="1.3" step="0.05" value="0.95" style="flex:1;accent-color:#10b981;cursor:pointer;" />
+        <span id="ctrlVoiceRateVal" style="font-family:var(--font-mono);font-size:12.5px;font-weight:700;min-width:42px;text-align:right;">0.95x</span>
+      </div>
+    </div>
+    <div id="ctrlVoiceList" style="display:flex;flex-direction:column;gap:8px;max-height:330px;overflow-y:auto;padding-right:4px;"></div>
+    <div class="row-between">
+      <button class="btn btn-ghost" type="button" id="btnResetVoices">恢复全部自动推荐</button>
+      <button class="btn btn-primary" type="button" onclick="closeModal('voiceModal')">完成</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -1331,7 +1357,7 @@ const I18N = {
     intervalTitle: "弹出间隔频率", intervalSub: "支持 0.1 ~ 1440 分钟自定义", every: "每隔", mins: "分钟",
     batchTitle: "单次闪卡数量", batchSub: "支持 1 ~ 100 张自由设定", each: "每次", cardsUnit: "张",
     popupDeckLbl: "📂 弹出学习卡片组：", btnChooseDecks: "📂 选择卡片组 ▾", allDecks: "全部卡片组", onlyDueDecks: "仅选有待复习", dueShort: "待复习", totalShort: "共", cardsWord: "张",
-    btnPopupNow: "✨ 立即弹出一轮卡片预览", btnPopupApply: "应用定时配置",
+    voiceSettings: "🎙 发音声音", btnPopupNow: "✨ 立即弹出一轮卡片预览", btnPopupApply: "应用定时配置",
     card3Title: "多语种智能纠错与全局热键", gramLangLbl: "纠错语言：", autoDetect: "自动识别", addPack: "添加语言包", installing: "安装中…",
     modeBubble: "💬 悬浮气泡提示（推荐）", modeAuto: "⚡ 全自动实时替换", modeOff: "⌨️ 仅手动快捷键 (Ctrl+Alt+G)",
     lookupHkLbl: "划词收藏热键：", saveDeckLbl: "默认存入：", btnNewDeck: "+ 新建组", btnRecHk: "🎙 录制热键", btnReset: "恢复默认",
@@ -1345,7 +1371,7 @@ const I18N = {
     intervalTitle: "Popup Interval", intervalSub: "Custom 0.1 ~ 1440 minutes", every: "Every", mins: "min",
     batchTitle: "Cards per Popup", batchSub: "Custom 1 ~ 100 cards", each: "Show", cardsUnit: "cards",
     popupDeckLbl: "📂 Popup Study Decks:", btnChooseDecks: "📂 Select Decks ▾", allDecks: "All Decks", onlyDueDecks: "Due Only", dueShort: "due", totalShort: "total", cardsWord: "",
-    btnPopupNow: "✨ Preview Cards Now", btnPopupApply: "Apply Schedule",
+    voiceSettings: "🎙 Voices", btnPopupNow: "✨ Preview Cards Now", btnPopupApply: "Apply Schedule",
     card3Title: "Multi-Language Proofreading & Hotkeys", gramLangLbl: "Proofread Lang:", autoDetect: "Auto Detect", addPack: "Add Pack", installing: "Installing…",
     modeBubble: "💬 Bubble Hints (Recommended)", modeAuto: "⚡ Auto Replace", modeOff: "⌨️ Manual Only (Ctrl+Alt+G)",
     lookupHkLbl: "Lookup Hotkey:", saveDeckLbl: "Default Deck:", btnNewDeck: "+ Deck", btnRecHk: "🎙 Record", btnReset: "Reset",
@@ -2118,6 +2144,131 @@ document.getElementById("btnSaveWords").addEventListener("click", async () => {
     showToast(`已添加 ${res.added} 个单词到自定义白名单`);
     closeModal("wordsModal");
   }
+});
+
+// Per-Language Edge Natural Voice Picker (synced with HarperStudy via config.json)
+const CTRL_TTS_LANGS = [
+  { code: "en", label: "英语 English", bcp: "en-US", prefixes: ["en-"], prefer: ["Aria Online (Natural)", "Emma Multilingual Online (Natural)", "Andrew Multilingual Online (Natural)", "Jenny Online (Natural)", "Sonia Online (Natural)"], sample: "Practice makes perfect. Knowledge is power." },
+  { code: "fi", label: "芬兰语 Suomi", bcp: "fi-FI", prefixes: ["fi-"], prefer: ["Noora Online (Natural)", "Harri Online (Natural)", "Selma Online (Natural)"], sample: "Hei, kiitos paljon avusta! Mukavaa päivää." },
+  { code: "sv", label: "瑞典语 Svenska", bcp: "sv-SE", prefixes: ["sv-"], prefer: ["Sofie Online (Natural)", "Mattias Online (Natural)"], sample: "Hej, tack så mycket för hjälpen!" },
+  { code: "de", label: "德语 Deutsch", bcp: "de-DE", prefixes: ["de-"], prefer: ["Katja Online (Natural)", "Conrad Online (Natural)", "Amala Online (Natural)"], sample: "Guten Tag! Wie geht es Ihnen heute?" },
+  { code: "fr", label: "法语 Français", bcp: "fr-FR", prefixes: ["fr-"], prefer: ["Denise Online (Natural)", "Henri Online (Natural)"], sample: "Bonjour, merci beaucoup pour votre aide." },
+  { code: "es", label: "西班牙语 Español", bcp: "es-ES", prefixes: ["es-"], prefer: ["Elvira Online (Natural)", "Alvaro Online (Natural)"], sample: "Hola, muchas gracias por tu ayuda." },
+  { code: "no", label: "挪威语 Norsk", bcp: "nb-NO", prefixes: ["nb-", "no-"], prefer: ["Pernille Online (Natural)", "Finn Online (Natural)"], sample: "Hei, tusen takk for hjelpen!" },
+  { code: "da", label: "丹麦语 Dansk", bcp: "da-DK", prefixes: ["da-"], prefer: ["Christel Online (Natural)", "Jeppe Online (Natural)"], sample: "Hej, mange tak for hjælpen!" },
+  { code: "ja", label: "日语 日本語", bcp: "ja-JP", prefixes: ["ja-"], prefer: ["Nanami Online (Natural)", "Keita Online (Natural)"], sample: "こんにちは、毎日の復習を続けましょう。" },
+  { code: "ko", label: "韩语 한국어", bcp: "ko-KR", prefixes: ["ko-"], prefer: ["SunHi Online (Natural)", "InJoon Online (Natural)"], sample: "안녕하세요, 오늘도 열심히 공부해 봅시다." },
+  { code: "zh", label: "中文 简体中文", bcp: "zh-CN", prefixes: ["zh-"], prefer: ["Xiaoxiao Online (Natural)", "Yunxi Online (Natural)", "Xiaoyi Online (Natural)"], sample: "你好，欢迎使用自然语音朗读。" }
+];
+
+let CTRL_VOICES = [];
+function refreshCtrlVoices() {
+  if (!("speechSynthesis" in window)) return [];
+  CTRL_VOICES = window.speechSynthesis.getVoices() || [];
+  if (document.getElementById("voiceModal")?.classList.contains("open")) {
+    renderCtrlVoiceModal();
+  }
+  return CTRL_VOICES;
+}
+if ("speechSynthesis" in window) {
+  refreshCtrlVoices();
+  window.speechSynthesis.onvoiceschanged = refreshCtrlVoices;
+}
+function isCtrlNatural(v) {
+  return /Online\s*\(Natural\)|Natural|Neural|Google/i.test(v.name || "") || v.localService === false;
+}
+function fmtCtrlVoice(v) {
+  let clean = (v.name || "")
+    .replace(/^Microsoft\s+/i, "")
+    .replace(/\s+Online\s*\(Natural\)\s*-\s*/i, " · ")
+    .replace(/\s*\(Natural\)/i, "");
+  return `${isCtrlNatural(v) ? "✨ " : "离线 · "}${clean} [${v.lang}]`;
+}
+function getCtrlVoicesFor(langCode) {
+  const cfg = CTRL_TTS_LANGS.find(x => x.code === langCode) || CTRL_TTS_LANGS[0];
+  const vs = CTRL_VOICES.length ? CTRL_VOICES : refreshCtrlVoices();
+  return vs
+    .filter(v => cfg.prefixes.some(p => (v.lang || "").toLowerCase().startsWith(p)))
+    .sort((a, b) => {
+      const an = isCtrlNatural(a) ? 0 : 1, bn = isCtrlNatural(b) ? 0 : 1;
+      if (an !== bn) return an - bn;
+      const ai = cfg.prefer.findIndex(k => a.name.includes(k));
+      const bi = cfg.prefer.findIndex(k => b.name.includes(k));
+      if (ai !== -1 || bi !== -1) return (ai === -1 ? 999 : ai) - (bi === -1 ? 999 : bi);
+      return a.name.localeCompare(b.name);
+    });
+}
+function previewCtrlVoice(langCode, voiceName) {
+  if (!("speechSynthesis" in window)) return;
+  const cfg = CTRL_TTS_LANGS.find(x => x.code === langCode) || CTRL_TTS_LANGS[0];
+  const list = getCtrlVoicesFor(langCode);
+  const chosen = (voiceName ? list.find(v => v.name === voiceName) : null) || list[0] || null;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(cfg.sample);
+  if (chosen) { u.voice = chosen; u.lang = chosen.lang || cfg.bcp; } else { u.lang = cfg.bcp; }
+  const rate = Number(state.config.tts_rate);
+  u.rate = isFinite(rate) && rate >= 0.5 && rate <= 1.8 ? rate : 0.95;
+  window.speechSynthesis.speak(u);
+}
+function renderCtrlVoiceModal() {
+  const rate = Number(state.config.tts_rate) || 0.95;
+  document.getElementById("ctrlVoiceRate").value = String(rate);
+  document.getElementById("ctrlVoiceRateVal").textContent = rate.toFixed(2) + "x";
+  const savedMap = state.config.tts_voices || {};
+  const listEl = document.getElementById("ctrlVoiceList");
+  listEl.innerHTML = "";
+  for (const l of CTRL_TTS_LANGS) {
+    const vs = getCtrlVoicesFor(l.code);
+    const saved = savedMap[l.code] || "";
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:var(--surface-low);border:1px solid var(--border-soft);";
+    const lbl = document.createElement("span");
+    lbl.style.cssText = "min-width:108px;font-size:12.5px;font-weight:700;";
+    lbl.textContent = l.label;
+    const sel = document.createElement("select");
+    sel.style.cssText = "flex:1;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;outline:none;";
+    const optAuto = document.createElement("option");
+    optAuto.value = "";
+    optAuto.textContent = `✨ 自动推荐（${vs[0] ? fmtCtrlVoice(vs[0]) : "系统默认"}）`;
+    sel.appendChild(optAuto);
+    for (const v of vs) {
+      const o = document.createElement("option");
+      o.value = v.name;
+      o.textContent = fmtCtrlVoice(v);
+      if (v.name === saved) o.selected = true;
+      sel.appendChild(o);
+    }
+    sel.addEventListener("change", () => {
+      const vn = sel.value;
+      saveConfigPatch({ tts_voices: { [l.code]: vn } }, `已更新「${l.label}」发音`);
+      previewCtrlVoice(l.code, vn);
+    });
+    const btnPlay = document.createElement("button");
+    btnPlay.type = "button";
+    btnPlay.className = "btn";
+    btnPlay.style.cssText = "padding:5px 10px;font-size:12px;flex-shrink:0;";
+    btnPlay.textContent = "▶ 试听";
+    btnPlay.addEventListener("click", () => previewCtrlVoice(l.code, sel.value));
+    row.append(lbl, sel, btnPlay);
+    listEl.appendChild(row);
+  }
+}
+document.getElementById("btnOpenVoice").addEventListener("click", () => {
+  refreshCtrlVoices();
+  renderCtrlVoiceModal();
+  openModal("voiceModal");
+});
+document.getElementById("ctrlVoiceRate").addEventListener("input", (e) => {
+  document.getElementById("ctrlVoiceRateVal").textContent = Number(e.target.value).toFixed(2) + "x";
+});
+document.getElementById("ctrlVoiceRate").addEventListener("change", (e) => {
+  saveConfigPatch({ tts_rate: parseFloat(e.target.value) || 0.95 }, null);
+});
+document.getElementById("btnResetVoices").addEventListener("click", async () => {
+  const clearMap = {};
+  for (const l of CTRL_TTS_LANGS) clearMap[l.code] = "";
+  await saveConfigPatch({ tts_voices: clearMap, tts_rate: 0.95 }, "已恢复全部语言为 Edge 自然语音自动推荐");
+  renderCtrlVoiceModal();
 });
 
 // Close modal on backdrop click

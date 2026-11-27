@@ -1,6 +1,6 @@
 #![allow(dead_code)]
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::PathBuf;
 
@@ -27,6 +27,8 @@ pub struct AppConfig {
     pub popup_batch_size: usize,
     pub popup_deck: String,        // Legacy single deck ("ALL" or path)
     pub popup_decks: Vec<String>,  // Multi-select decks (empty = ALL decks)
+    pub tts_voices: BTreeMap<String, String>, // Per-language preferred voice name (empty = auto Edge Natural)
+    pub tts_rate: f64,             // Speech rate (0.6 ~ 1.5, default 0.95)
 }
 
 impl AppConfig {
@@ -72,6 +74,8 @@ impl Default for AppConfig {
             popup_batch_size: 5,
             popup_deck: "ALL".to_string(),
             popup_decks: Vec::new(),
+            tts_voices: BTreeMap::new(),
+            tts_rate: 0.95,
         }
     }
 }
