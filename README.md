@@ -4,7 +4,7 @@
 
 # StudyPop
 
-**Lightweight Pure-Rust Windows Suite for Offline Multi-Language Proofreading, Live Input Translation, Natural Neural TTS & Local Spaced-Repetition Flashcards**
+**Lightweight Pure-Rust Windows Suite for Offline Multi-Language Proofreading, Live Input Translation,  Spaced-Repetition Flashcards**
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-0078D4?style=flat-square&logo=windows)
 ![Language](https://img.shields.io/badge/Built%20with-Pure%20Rust-DEA584?style=flat-square&logo=rust)
@@ -42,7 +42,7 @@ No subscription · No account login · 100% offline multi-language proofreading 
 
 ## 1. How to Add Offline Language Packs (Example: Finnish)
 
-StudyPop ships with the built-in **Harper English grammar & spell engine** out of the box. For 21 additional languages (**Finnish, Swedish, German, Norwegian, Danish, French, Spanish, Italian, Portuguese, Dutch, Chinese, Japanese, Korean, Polish, Russian, etc.**), StudyPop uses Windows' native **`ISpellChecker` offline language packs** — completely free, 100% local, and requiring **no API key**.
+StudyPop ships with the built-in **Harper English grammar & spell engine** out of the box. For 21 additional languages (**Finnish, Swedish, German, Norwegian, Danish, French, Spanish, Italian, Portuguese, Dutch, Chinese, Japanese, Korean, Polish, Russian, etc.**).
 
 > **Tip:** The language dropdown is ordered for Nordic & European learners: **English → Finnish (`Suomi`) → Swedish (`Svenska`) → German (`Deutsch`) → Norwegian (`Norsk`) → ...**
 
@@ -79,7 +79,7 @@ If you also want deep sentence-level grammar polishing in Finnish, German, Engli
   <img src="docs/screenshots/voice-settings.png" alt="Per-Language Edge Natural Voice Settings" width="820" />
 </p>
 
-- **Automatic Edge `Online (Natural)` Neural Voices**: Says goodbye to robotic legacy Windows SAPI5 voices (`Microsoft Zira`). Both `StudyPop` and `StudyPop` automatically prioritize studio-quality Microsoft Edge neural voices per language — e.g., **Aria / Emma / Andrew** (English), **Noora / Harri** (Finnish), **Sofie** (Swedish), **Katja** (German), **Denise** (French), **Elvira** (Spanish), **Nanami** (Japanese), and **Xiaoxiao** (Chinese).
+
 - **Per-Language Voice Selection & Instant Preview**: Click **🎙 Voices** in `StudyPop` or `StudyPop Settings` to choose your favorite voice independently for each of 11 languages, adjust playback speed (`0.70x ~ 1.30x`), and click **▶ Preview** to audition immediately. Settings sync automatically across both apps.
 - **Smart Card Language Detection**: Automatically detects each flashcard's language from its deck name (e.g., `Finnish::Daily`, `芬兰语::日常`, `German`) and text heuristics so every language speaks with its own native voice — including in the native bottom-right desktop flashcard popup.
 
