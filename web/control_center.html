@@ -1085,384 +1085,811 @@ body.dark .seg-btn:hover {
 .ps-ov-add { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ps-ov-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .ps-ov-empty { font-size: 11.5px; color: var(--text-muted); }
+
+/* ===== Modern Desktop Sidebar Settings Shell ===== */
+html, body {
+  height: 100%;
+  overflow: hidden;
+}
+.settings-shell {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  background: var(--bg);
+}
+.settings-sidebar {
+  width: 228px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 12px 14px;
+  gap: 12px;
+  user-select: none;
+}
+body.dark .settings-sidebar {
+  background: #131920;
+}
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px 10px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.sidebar-brand-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.sidebar-brand-name {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  line-height: 1.2;
+}
+.sidebar-status-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  flex-shrink: 0;
+}
+.status-dot.on {
+  background: var(--primary-bright);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+}
+.nav-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 2px;
+}
+.nav-group-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  padding: 8px 10px 3px;
+}
+.nav-item {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-sec);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 11px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  position: relative;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+  width: 100%;
+}
+.nav-item:hover {
+  background: var(--surface-low);
+  color: var(--text);
+}
+.nav-item.active {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: var(--primary-border);
+}
+body.dark .nav-item.active {
+  color: var(--primary-bright);
+}
+.nav-item.active::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 7px;
+  bottom: 7px;
+  width: 3px;
+  border-radius: 0 4px 4px 0;
+  background: var(--primary-bright);
+}
+.nav-ico {
+  width: 17px;
+  height: 17px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+.nav-item.active .nav-ico { opacity: 1; }
+.nav-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nav-badge {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-mid);
+  color: var(--text-muted);
+}
+.nav-item.active .nav-badge {
+  background: rgba(16, 185, 129, 0.22);
+  color: var(--primary);
+}
+body.dark .nav-item.active .nav-badge {
+  color: var(--primary-bright);
+}
+.sidebar-footer {
+  border-top: 1px solid var(--border-soft);
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sidebar-vocab-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface-low);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  transition: all 0.15s ease;
+  width: 100%;
+}
+.sidebar-vocab-btn:hover {
+  border-color: var(--primary-bright);
+  background: var(--surface);
+}
+.sidebar-foot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+  gap: 6px;
+}
+.sidebar-mem {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.settings-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.pane-topbar {
+  padding: 16px 26px 14px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(247, 249, 253, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+}
+body.dark .pane-topbar {
+  background: rgba(15, 20, 25, 0.85);
+}
+.pane-head-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.pane-title {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.pane-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.pane-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 20px 26px 32px;
+}
+.settings-pane {
+  display: none;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 760px;
+  animation: paneFade 0.14s ease;
+}
+.settings-pane.active {
+  display: flex;
+}
+@keyframes paneFade {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-low);
+  border: 1px solid var(--border-soft);
+}
+.setting-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.setting-row-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+.setting-row-desc {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+.hk-ref-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+@media (max-width: 760px) {
+  .settings-sidebar { width: 184px; }
+  .pane-topbar, .pane-scroll { padding-left: 16px; padding-right: 16px; }
+  .hk-ref-grid { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body class="dark">
 
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand">
-      <div class="brand-logo"><img src="/icon-256.png" alt="StudyPop" style="width:100%;height:100%;object-fit:cover;border-radius:10px;display:block;" /></div>
-      <span class="brand-title" data-i18n="appTitle">StudyPop 设置</span>
-    </div>
-    <div class="hk-bar">
-      <span class="hk-pill accent" id="topHkLookup">Ctrl+Q 划词</span>
-      <span class="hk-pill" data-i18n="hkTr">Ctrl+Alt+T 翻译</span>
-      <span class="hk-pill" data-i18n="hkFix">Ctrl+Alt+G 纠错</span>
-      <span class="hk-pill" data-i18n="hkAccept">F2 采纳</span>
-      <select class="ui-lang-sel" id="selUiLang" title="Interface Language">
-        <option value="auto">🌐 Auto (OS)</option>
-        <option value="zh">简体中文</option>
-        <option value="en">English</option>
-        <option value="fi">Suomi</option>
-        <option value="sv">Svenska</option>
-        <option value="de">Deutsch</option>
-        <option value="fr">Français</option>
-        <option value="es">Español</option>
-        <option value="ja">日本語</option>
-      </select>
-      <button class="icon-btn" id="themeBtn" title="切换明暗主题">☀️</button>
-    </div>
-  </div>
-</header>
-
-<main class="container">
-  <!-- Card 1: 快捷启动与联动中心 (Compact) -->
-  <section class="card" style="padding:14px 18px;gap:10px;">
-    <div class="card-head">
-      <div class="card-title-wrap">
-        <span class="card-accent"></span>
-        <span class="card-title" data-i18n="card1Title">快捷启动与多语种联动</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-        <label class="toggle-label" style="font-size:12.5px;">
-          <span data-i18n="autoStart">开机启动</span>
-          <span class="switch">
-            <input type="checkbox" id="chkAutoStart" />
-            <span class="slider"></span>
-          </span>
-        </label>
-        <span class="tag-pill emerald" id="providerPill">翻译引擎：免费极速 Keep-Alive</span>
+<div class="settings-shell">
+  <!-- Left Navigation Sidebar -->
+  <aside class="settings-sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-logo" style="width:34px;height:34px;"><img src="/icon-256.png" alt="StudyPop" style="width:100%;height:100%;object-fit:cover;border-radius:10px;display:block;" /></div>
+      <div class="sidebar-brand-meta">
+        <span class="sidebar-brand-name" data-i18n="appTitle">StudyPop 设置</span>
+        <span class="sidebar-status-row">
+          <span class="status-dot" id="sidebarStatusDot"></span>
+          <span id="sidebarStatusText">…</span>
+        </span>
       </div>
     </div>
-    <div class="tile-grid">
-      <button class="action-tile" id="btnOpenTr">
-        <span class="tile-left">
-          <span class="tile-ico">🌐</span>
-          <span class="tile-name" data-i18n="tileTr">输入翻译悬浮条</span>
-        </span>
-        <span class="tag-pill">Ctrl+Alt+T</span>
-      </button>
-      <button class="action-tile" id="btnOpenStudy">
-        <span class="tile-left">
-          <span class="tile-ico">📚</span>
-          <span class="tile-name" data-i18n="tileStudy">StudyPop 单词本</span>
-        </span>
-        <span class="tag-pill emerald" id="dueTileBadge">单词本</span>
-      </button>
-      <button class="action-tile" id="btnOpenApi">
-        <span class="tile-left">
-          <span class="tile-ico">⚙️</span>
-          <span class="tile-name" data-i18n="tileApi">翻译 / 大模型 API</span>
-        </span>
-        <span class="tag-pill" data-i18n="btnCfg">配置</span>
-      </button>
-    </div>
-  </section>
 
-  <!-- Card 2: 定时右下角闪卡复习引擎 -->
-  <section class="card">
-    <div class="card-head">
-      <div class="card-title-wrap">
-        <span class="card-accent"></span>
-        <span class="card-title" data-i18n="card2Title">定时右下角闪卡复习引擎</span>
-        <div class="dialect-group" id="popupSectionTabs" style="padding:3px;">
-          <button class="dialect-btn active" data-ptab="schedule" type="button" data-i18n="ptabSchedule">定时调度</button>
-          <button class="dialect-btn" data-ptab="sizes" type="button" data-i18n="ptabSizes">弹窗尺寸</button>
-        </div>
+    <nav class="nav-scroll" id="settingsNav">
+      <div class="nav-group-label" data-i18n="navGrpStudy">学习与弹窗</div>
+      <button type="button" class="nav-item active" data-nav="popup">
+        <span class="nav-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+        <span class="nav-label" data-i18n="navPopup">定时弹窗提醒</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="sizes">
+        <span class="nav-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 3v18"/><path d="M3 9h18"/></svg></span>
+        <span class="nav-label" data-i18n="navSizes">弹窗尺寸</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="voice">
+        <span class="nav-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></span>
+        <span class="nav-label" data-i18n="navVoice">语音与发音</span>
+      </button>
+
+      <div class="nav-group-label" data-i18n="navGrpTools">纠错与翻译</div>
+      <button type="button" class="nav-item" data-nav="grammar">
+        <span class="nav-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
+        <span class="nav-label" data-i18n="navGrammar">纠错与热键</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="translate">
+        <span class="nav-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+        <span class="nav-label" data-i18n="navTranslate">翻译与大模型</span>
+      </button>
+
+      <div class="nav-group-label" data-i18n="navGrpApp">应用</div>
+      <button type="button" class="nav-item" data-nav="general">
+        <span class="nav-ico"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
+        <span class="nav-label" data-i18n="navGeneral">通用与外观</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="sidebar-vocab-btn" id="btnOpenStudy" type="button">
+        <span style="display:flex;align-items:center;gap:7px;min-width:0;">
+          <span>📚</span>
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" data-i18n="tileStudy">单词本</span>
+        </span>
+        <span class="tag-pill emerald" id="dueTileBadge" style="font-size:11px;padding:2px 8px;white-space:nowrap;flex-shrink:0;">0</span>
+      </button>
+      <div class="sidebar-foot-row" style="justify-content:flex-end;">
+        <button class="icon-btn" id="themeBtn" style="width:30px;height:30px;font-size:14px;" title="切换明暗主题">☀️</button>
       </div>
-      <label class="toggle-label">
-        <span data-i18n="popupToggle">定时右下角弹出复习</span>
-        <span class="switch">
-          <input type="checkbox" id="chkPopupEnabled" checked />
-          <span class="slider"></span>
-        </span>
-      </label>
     </div>
+  </aside>
 
-    <!-- Tab 1: Scheduled Popup Controls -->
-    <div id="popupTabSchedule" class="ps-tab-pane active">
-      <div class="stepper-grid">
-        <div class="stepper-box">
-          <div class="stepper-title" data-i18n="intervalTitle">弹出间隔频率</div>
-          <div class="stepper-ctrl">
-            <span class="unit-txt" data-i18n="every">每隔</span>
-            <div class="stepper-pill">
-              <button class="step-btn" type="button" id="minMinus">−</button>
-              <input class="step-input" id="inpPopupMin" type="text" value="1" />
-              <button class="step-btn" type="button" id="minPlus">+</button>
+  <!-- Right Settings Content Pane -->
+  <div class="settings-main">
+    <header class="pane-topbar">
+      <div class="pane-head-text">
+        <h1 class="pane-title" id="paneTitle" data-i18n="navPopup">定时弹窗提醒</h1>
+        <div class="pane-sub" id="paneSub" data-i18n="subPopup">配置闪卡弹出频率、学习卡片组、复习策略与自动朗读</div>
+      </div>
+      <div class="hk-bar">
+        <span class="hk-pill accent" id="topHkLookup">Ctrl+Q 划词</span>
+        <button class="btn btn-soft" id="btnOpenTr" type="button" style="padding:5px 10px;font-size:12px;">
+          <span>🌐</span>
+          <span data-i18n="tileTr">输入翻译悬浮条</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="pane-scroll">
+      <!-- Pane 1: 定时弹窗提醒 -->
+      <section class="settings-pane active" id="pane-popup">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="card-accent"></span>
+              <span class="card-title" data-i18n="card2Title">定时右下角闪卡复习引擎</span>
             </div>
-            <span class="unit-txt" data-i18n="mins">分钟</span>
+            <label class="toggle-label">
+              <span data-i18n="popupToggle">定时右下角弹出复习</span>
+              <span class="switch">
+                <input type="checkbox" id="chkPopupEnabled" checked />
+                <span class="slider"></span>
+              </span>
+            </label>
           </div>
-        </div>
 
-        <div class="stepper-box">
-          <div class="stepper-title" data-i18n="batchTitle">单次闪卡数量</div>
-          <div class="stepper-ctrl">
-            <span class="unit-txt" data-i18n="each">每次</span>
-            <div class="stepper-pill">
-              <button class="step-btn" type="button" id="cntMinus">−</button>
-              <input class="step-input" id="inpPopupCnt" type="text" value="5" />
-              <button class="step-btn" type="button" id="cntPlus">+</button>
+          <div class="stepper-grid">
+            <div class="stepper-box">
+              <div class="stepper-title" data-i18n="intervalTitle">弹出间隔频率</div>
+              <div class="stepper-ctrl">
+                <span class="unit-txt" data-i18n="every">每隔</span>
+                <div class="stepper-pill">
+                  <button class="step-btn" type="button" id="minMinus">−</button>
+                  <input class="step-input" id="inpPopupMin" type="text" value="1" />
+                  <button class="step-btn" type="button" id="minPlus">+</button>
+                </div>
+                <span class="unit-txt" data-i18n="mins">分钟</span>
+              </div>
             </div>
-            <span class="unit-txt" data-i18n="cardsUnit">张</span>
+
+            <div class="stepper-box">
+              <div class="stepper-title" data-i18n="batchTitle">单次闪卡数量</div>
+              <div class="stepper-ctrl">
+                <span class="unit-txt" data-i18n="each">每次</span>
+                <div class="stepper-pill">
+                  <button class="step-btn" type="button" id="cntMinus">−</button>
+                  <input class="step-input" id="inpPopupCnt" type="text" value="5" />
+                  <button class="step-btn" type="button" id="cntPlus">+</button>
+                </div>
+                <span class="unit-txt" data-i18n="cardsUnit">张</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dedicated Prominent Popup Study Decks Multi-Selector -->
+          <div class="popup-deck-box" id="popupDeckBox">
+            <div class="popup-deck-left">
+              <span style="font-size:12.5px;font-weight:700;color:var(--text);" data-i18n="popupDeckLbl">📂 弹出学习卡片组：</span>
+              <div class="popup-chips" id="popupDeckChips"></div>
+            </div>
+            <button class="btn btn-soft" id="btnChoosePopupDecks" type="button" style="padding:6px 12px;font-size:12.5px;" data-i18n="btnChooseDecks">📂 选择卡片组 ▾</button>
+            <div class="deck-tree-pop" id="popupDeckMenu"></div>
+          </div>
+
+          <div class="row-between" style="padding:2px 2px 0;gap:10px;flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:12.5px;font-weight:600;color:var(--text-sec);" data-i18n="popModeLbl">复习策略：</span>
+              <div class="dialect-group" id="popupModeGroup" style="padding:3px;">
+                <button class="dialect-btn active" data-pmode="smart" type="button" data-i18n="pmSmart">🔁 智能循环</button>
+                <button class="dialect-btn" data-pmode="due_only" type="button" data-i18n="pmDueOnly">📅 仅到期</button>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:12.5px;font-weight:600;color:var(--text-sec);" data-i18n="popPosLbl">弹出位置：</span>
+              <div class="dialect-group" id="popupPosGroup" style="padding:3px;">
+                <button class="dialect-btn active" data-ppos="bottom_right" type="button" data-i18n="posBr">↘ 始终右下角（推荐）</button>
+                <button class="dialect-btn" data-ppos="center" type="button" data-i18n="posCenter">◎ 始终居中</button>
+              </div>
+            </div>
+            <label class="toggle-label" style="font-size:12.5px;font-weight:600;color:var(--text-sec);">
+              <span data-i18n="popAutoSpeakLbl">弹出自动朗读</span>
+              <span class="switch">
+                <input type="checkbox" id="chkPopupAutoSpeak" />
+                <span class="slider"></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="row-between" style="padding-top:4px;border-top:1px solid var(--border-soft);">
+            <div class="brand-sub" id="vocabSummary">…</div>
+            <div class="btn-group">
+              <button class="btn" id="btnOpenVoice" type="button" data-i18n="voiceSettings">🎙 发音声音</button>
+              <button class="btn" id="btnPopupNow" type="button" data-i18n="btnPopupNow">✨ 立即弹出一轮卡片预览</button>
+              <button class="btn" id="btnPopupApply" type="button" data-i18n="btnStartRemind">开始弹窗提醒</button>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <!-- Dedicated Prominent Popup Study Decks Multi-Selector -->
-      <div class="popup-deck-box" id="popupDeckBox">
-        <div class="popup-deck-left">
-          <span style="font-size:12.5px;font-weight:700;color:var(--text);" data-i18n="popupDeckLbl">📂 弹出学习卡片组：</span>
-          <div class="popup-chips" id="popupDeckChips"></div>
-        </div>
-        <button class="btn btn-soft" id="btnChoosePopupDecks" type="button" style="padding:6px 12px;font-size:12.5px;" data-i18n="btnChooseDecks">📂 选择卡片组 ▾</button>
-        <div class="deck-tree-pop" id="popupDeckMenu"></div>
-      </div>
+      <!-- Pane 2: 弹窗尺寸 -->
+      <section class="settings-pane" id="pane-sizes">
+        <div class="card">
+          <div class="row-between">
+            <div style="font-size:12.5px;color:var(--text-sec);" data-i18n="psDesc">
+              弹窗默认始终锚定右下角并随当前卡片题型自动缩放，不挡屏幕中心、不抢打字焦点。
+            </div>
+            <div class="dialect-group" id="psModeGroup" style="padding:3px;flex-shrink:0;">
+              <button class="dialect-btn active" data-psmode="auto" type="button" data-i18n="psModeAuto">智能自适应</button>
+              <button class="dialect-btn" data-psmode="custom" type="button" data-i18n="psModeCustom">自定义尺寸</button>
+            </div>
+          </div>
 
-      <div class="row-between" style="padding:2px 2px 0;gap:10px;flex-wrap:wrap;">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span style="font-size:12.5px;font-weight:600;color:var(--text-sec);" data-i18n="popModeLbl">复习策略：</span>
-          <div class="dialect-group" id="popupModeGroup" style="padding:3px;">
-            <button class="dialect-btn active" data-pmode="smart" type="button" data-i18n="pmSmart">🔁 智能循环</button>
-            <button class="dialect-btn" data-pmode="due_only" type="button" data-i18n="pmDueOnly">📅 仅到期</button>
+          <div class="ps-grid">
+            <div class="ps-card">
+              <div class="ps-card-head">
+                <span class="ps-card-title" data-i18n="psCatText">文字记忆类</span>
+                <span class="ps-presets">
+                  <button type="button" class="ps-preset" onclick="applyCatPreset('text',420,460)" data-i18n="psSm">紧凑</button>
+                  <button type="button" class="ps-preset" onclick="applyCatPreset('text',460,520)" data-i18n="psMd">标准</button>
+                  <button type="button" class="ps-preset" onclick="applyCatPreset('text',540,580)" data-i18n="psLg">宽大</button>
+                </span>
+              </div>
+              <div class="ps-card-sub" data-i18n="psCatTextSub">单词、句子、问答、双向、挖空、听写、听力</div>
+              <div class="ps-dim-row">
+                <span class="unit-txt" data-i18n="psWhLbl">宽 × 高 (px)</span>
+                <span class="ps-inputs">
+                  <input class="ps-num" id="ps-text-w" type="number" min="360" max="1200" step="10" value="460" oninput="onPsDimInput()" />
+                  <span class="unit-txt">×</span>
+                  <input class="ps-num" id="ps-text-h" type="number" min="340" max="960" step="10" value="520" oninput="onPsDimInput()" />
+                </span>
+              </div>
+            </div>
+
+            <div class="ps-card">
+              <div class="ps-card-head">
+                <span class="ps-card-title" data-i18n="psCatVisual">图片与视频类</span>
+                <span class="ps-presets">
+                  <button type="button" class="ps-preset" onclick="applyCatPreset('visual',560,540)" data-i18n="psSm">紧凑</button>
+                  <button type="button" class="ps-preset" onclick="applyCatPreset('visual',640,620)" data-i18n="psMd">标准</button>
+                  <button type="button" class="ps-preset" onclick="applyCatPreset('visual',760,700)" data-i18n="psLg">宽大</button>
+                </span>
+              </div>
+              <div class="ps-card-sub" data-i18n="psCatVisualSub">曼陀罗 / 双面图卡、图片遮挡、错题截图、视频</div>
+              <div class="ps-dim-row">
+                <span class="unit-txt" data-i18n="psWhLbl">宽 × 高 (px)</span>
+                <span class="ps-inputs">
+                  <input class="ps-num" id="ps-visual-w" type="number" min="360" max="1200" step="10" value="640" oninput="onPsDimInput()" />
+                  <span class="unit-txt">×</span>
+                  <input class="ps-num" id="ps-visual-h" type="number" min="340" max="960" step="10" value="620" oninput="onPsDimInput()" />
+                </span>
+              </div>
+            </div>
+
+            <div class="ps-card">
+              <div class="ps-card-head">
+                <span class="ps-card-title" data-i18n="psCatInter">选择与交互类</span>
+                <span class="ps-presets">
+                  <button type="button" class="ps-preset" onclick="applyCatPreset('interactive',460,560)" data-i18n="psSm">紧凑</button>
+                  <button type="button" class="ps-preset" onclick="applyCatPreset('interactive',500,640)" data-i18n="psMd">标准</button>
+                  <button type="button" class="ps-preset" onclick="applyCatPreset('interactive',580,720)" data-i18n="psLg">宽大</button>
+                </span>
+              </div>
+              <div class="ps-card-sub" data-i18n="psCatInterSub">单选、多选、判断、排序、连线匹配</div>
+              <div class="ps-dim-row">
+                <span class="unit-txt" data-i18n="psWhLbl">宽 × 高 (px)</span>
+                <span class="ps-inputs">
+                  <input class="ps-num" id="ps-interactive-w" type="number" min="360" max="1200" step="10" value="500" oninput="onPsDimInput()" />
+                  <span class="unit-txt">×</span>
+                  <input class="ps-num" id="ps-interactive-h" type="number" min="340" max="960" step="10" value="640" oninput="onPsDimInput()" />
+                </span>
+              </div>
+            </div>
+
+            <div class="ps-card">
+              <div class="ps-card-head">
+                <span class="ps-card-title" data-i18n="psCatCode">代码与公式类</span>
+                <span class="ps-presets">
+                  <button type="button" class="ps-preset" onclick="applyCatPreset('code',540,520)" data-i18n="psSm">紧凑</button>
+                  <button type="button" class="ps-preset" onclick="applyCatPreset('code',620,580)" data-i18n="psMd">标准</button>
+                  <button type="button" class="ps-preset" onclick="applyCatPreset('code',740,660)" data-i18n="psLg">宽大</button>
+                </span>
+              </div>
+              <div class="ps-card-sub" data-i18n="psCatCodeSub">编程题、数学公式、情景应用</div>
+              <div class="ps-dim-row">
+                <span class="unit-txt" data-i18n="psWhLbl">宽 × 高 (px)</span>
+                <span class="ps-inputs">
+                  <input class="ps-num" id="ps-code-w" type="number" min="360" max="1200" step="10" value="620" oninput="onPsDimInput()" />
+                  <span class="unit-txt">×</span>
+                  <input class="ps-num" id="ps-code-h" type="number" min="340" max="960" step="10" value="580" oninput="onPsDimInput()" />
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="ps-ov-box">
+            <div style="font-size:12.5px;font-weight:700;color:var(--text);" data-i18n="psOvTitle">按卡片组单独指定尺寸（可选，优先级高于题型分类）</div>
+            <div class="ps-ov-add">
+              <select class="deck-select" id="psOvDeckSel" style="min-width:160px;"></select>
+              <span class="ps-inputs">
+                <input class="ps-num" id="ps-ov-w" type="number" min="360" max="1200" step="10" value="700" />
+                <span class="unit-txt">×</span>
+                <input class="ps-num" id="ps-ov-h" type="number" min="340" max="960" step="10" value="660" />
+              </span>
+              <button type="button" class="btn btn-soft" style="padding:5px 11px;font-size:12px;" onclick="addDeckSizeOverride()" data-i18n="psOvAdd">+ 添加指定</button>
+            </div>
+            <div class="ps-ov-list" id="psOvList"></div>
+          </div>
+
+          <div class="row-between">
+            <button type="button" class="btn btn-ghost" onclick="resetPopupSizes()" data-i18n="psReset">恢复推荐默认</button>
+            <div class="btn-group">
+              <button type="button" class="btn" onclick="previewPopupFromSizes()" data-i18n="btnPopupNow">✨ 立即弹出一轮卡片预览</button>
+              <button type="button" class="btn btn-primary" id="btnSaveSizes" onclick="savePopupSizes()" data-i18n="psSave">保存尺寸配置</button>
+            </div>
           </div>
         </div>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span style="font-size:12.5px;font-weight:600;color:var(--text-sec);" data-i18n="popPosLbl">弹出位置：</span>
-          <div class="dialect-group" id="popupPosGroup" style="padding:3px;">
-            <button class="dialect-btn active" data-ppos="bottom_right" type="button" data-i18n="posBr">↘ 始终右下角（推荐）</button>
-            <button class="dialect-btn" data-ppos="center" type="button" data-i18n="posCenter">◎ 始终居中</button>
+      </section>
+
+      <!-- Pane 3: 语音与发音 -->
+      <section class="settings-pane" id="pane-voice">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="card-accent"></span>
+              <span class="card-title" data-i18n="voiceTitle">🎙 多语种自然发音设置（Edge 神经语音）</span>
+            </div>
+            <button class="btn btn-ghost" type="button" id="btnResetVoices" style="padding:5px 10px;font-size:12px;" data-i18n="voiceReset">恢复全部自动推荐</button>
+          </div>
+          <div style="font-size:12.5px;color:var(--text-muted);line-height:1.55;" data-i18n="voiceDesc">
+            默认自动为每种语言优选 Microsoft Edge Online (Natural) 自然语音，并实时同步到 StudyPop 单词本；你也可以按语言分别挑选喜欢的发音人并点击试听。
+          </div>
+          <div class="setting-row">
+            <span style="font-size:13px;font-weight:600;" data-i18n="voiceRateLbl">朗读语速</span>
+            <div style="display:flex;align-items:center;gap:10px;flex:1;max-width:320px;">
+              <input id="ctrlVoiceRate" type="range" min="0.7" max="1.3" step="0.05" value="0.95" style="flex:1;accent-color:#10b981;cursor:pointer;" />
+              <span id="ctrlVoiceRateVal" style="font-family:var(--font-mono);font-size:12.5px;font-weight:700;min-width:42px;text-align:right;">0.95x</span>
+            </div>
+          </div>
+          <div id="ctrlVoiceList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </section>
+
+      <!-- Pane 4: 纠错与热键 -->
+      <section class="settings-pane" id="pane-grammar">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="card-accent"></span>
+              <span class="card-title" data-i18n="card3Title">多语种智能纠错与全局热键</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:12px;color:var(--text-muted);font-weight:600;" data-i18n="gramLangLbl">纠错语言：</span>
+              <div class="lang-picker" id="langPicker">
+                <button class="lang-trigger" id="langTrigger" type="button">
+                  <span class="lang-trigger-left" id="langTriggerLabel">自动识别</span>
+                  <span style="font-size:11px;color:var(--text-muted);">▾</span>
+                </button>
+                <div class="lang-menu" id="langMenu"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="segmented" id="modeSegment">
+            <button class="seg-btn active" data-mode="bubble" type="button" data-i18n="modeBubble">💬 悬浮气泡提示（推荐）</button>
+            <button class="seg-btn" data-mode="auto" type="button" data-i18n="modeAuto">⚡ 全自动实时替换</button>
+            <button class="seg-btn" data-mode="off" type="button" data-i18n="modeOff">⌨️ 仅手动快捷键 (Ctrl+Alt+G)</button>
+          </div>
+
+          <div class="setting-row" style="flex-wrap:wrap;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span style="font-size:13px;font-weight:600;color:var(--text-sec);" data-i18n="autoDelayLbl">停顿纠错延迟：</span>
+              <div class="dialect-group" id="autoDelayGroup" style="padding:3px;">
+                <button class="dialect-btn" data-delay="800" type="button">0.8s</button>
+                <button class="dialect-btn active" data-delay="1500" type="button">1.5s</button>
+                <button class="dialect-btn" data-delay="2500" type="button">2.5s</button>
+                <button class="dialect-btn" data-delay="4000" type="button">4.0s</button>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="unit-txt" data-i18n="customLbl">自定义</span>
+              <input class="ps-num" id="inpAutoDelaySec" type="number" min="0.3" max="10" step="0.1" value="1.5" style="width:66px;" />
+              <span class="unit-txt" data-i18n="secUnit">秒</span>
+            </div>
+          </div>
+
+          <div class="hk-recorder">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span style="font-size:13px;font-weight:600;" data-i18n="lookupHkLbl">划词收藏热键：</span>
+              <span class="hk-keycap" id="hkDisplay">Ctrl+Q</span>
+              <span style="font-size:12.5px;font-weight:600;color:var(--text-sec);margin-left:6px;" data-i18n="lookupTargetLbl">划词译为：</span>
+              <select class="deck-select" id="selLookupTarget" style="min-width:140px;max-width:190px;"></select>
+              <span style="font-size:12.5px;font-weight:600;color:var(--text-sec);margin-left:6px;" data-i18n="saveDeckLbl">默认存入：</span>
+              <select class="deck-select" id="selSaveDeck" style="min-width:140px;max-width:190px;"></select>
+              <button class="btn btn-ghost" id="btnQuickNewDeck" type="button" style="padding:5px 8px;font-size:12px;" data-i18n="btnNewDeck">+ 新建组</button>
+            </div>
+            <div class="btn-group">
+              <button class="btn btn-soft" id="btnRecordHk" type="button" data-i18n="btnRecHk">🎙 录制热键</button>
+              <button class="btn btn-ghost" id="btnResetHk" type="button" data-i18n="btnReset">恢复默认</button>
+            </div>
+          </div>
+
+          <div class="sub-options">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span style="font-size:13px;font-weight:600;color:var(--text-sec);" data-i18n="dialectLbl">英语方言：</span>
+              <div class="dialect-group" id="dialectGroup">
+                <button class="dialect-btn active" data-dialect="American" type="button">American</button>
+                <button class="dialect-btn" data-dialect="British" type="button">British</button>
+                <button class="dialect-btn" data-dialect="Canadian" type="button">Canadian</button>
+                <button class="dialect-btn" data-dialect="Australian" type="button">Australian</button>
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+              <label class="toggle-label" style="font-size:12px;font-weight:500;">
+                <span data-i18n="autoSelLbl">Ctrl+Alt+G 未选中时自动全选</span>
+                <span class="switch">
+                  <input type="checkbox" id="chkAutoSelect" checked />
+                  <span class="slider"></span>
+                </span>
+              </label>
+              <button class="btn" id="btnOpenWords" type="button" data-i18n="btnAddWords">➕ 添加白名单单词</button>
+            </div>
           </div>
         </div>
-        <label class="toggle-label" style="font-size:12.5px;font-weight:600;color:var(--text-sec);">
-          <span data-i18n="popAutoSpeakLbl">弹出自动朗读</span>
-          <span class="switch">
-            <input type="checkbox" id="chkPopupAutoSpeak" />
-            <span class="slider"></span>
-          </span>
-        </label>
-      </div>
+      </section>
 
-      <div class="row-between">
-        <div class="brand-sub" id="vocabSummary">…</div>
-        <div class="btn-group">
-          <button class="btn" id="btnOpenVoice" type="button" data-i18n="voiceSettings">🎙 发音声音</button>
-          <button class="btn" id="btnPopupNow" type="button" data-i18n="btnPopupNow">✨ 立即弹出一轮卡片预览</button>
-          <button class="btn" id="btnPopupApply" type="button" data-i18n="btnStartRemind">开始弹窗提醒</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- Tab 2: Per-Category & Per-Deck Popup Sizes -->
-    <div id="popupTabSizes" class="ps-tab-pane">
-      <div class="row-between">
-        <div style="font-size:12.5px;color:var(--text-sec);" data-i18n="psDesc">
-          弹窗默认始终锚定右下角并随当前卡片题型自动缩放，不挡屏幕中心、不抢打字焦点。
-        </div>
-        <div class="dialect-group" id="psModeGroup" style="padding:3px;flex-shrink:0;">
-          <button class="dialect-btn active" data-psmode="auto" type="button" data-i18n="psModeAuto">智能自适应</button>
-          <button class="dialect-btn" data-psmode="custom" type="button" data-i18n="psModeCustom">自定义尺寸</button>
-        </div>
-      </div>
-
-      <div class="ps-grid">
-        <div class="ps-card">
-          <div class="ps-card-head">
-            <span class="ps-card-title" data-i18n="psCatText">文字记忆类</span>
-            <span class="ps-presets">
-              <button type="button" class="ps-preset" onclick="applyCatPreset('text',420,460)" data-i18n="psSm">紧凑</button>
-              <button type="button" class="ps-preset" onclick="applyCatPreset('text',460,520)" data-i18n="psMd">标准</button>
-              <button type="button" class="ps-preset" onclick="applyCatPreset('text',540,580)" data-i18n="psLg">宽大</button>
-            </span>
+      <!-- Pane 5: 翻译与大模型 -->
+      <section class="settings-pane" id="pane-translate">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="card-accent"></span>
+              <span class="card-title" data-i18n="apiTitle">输入翻译引擎与大模型配置</span>
+            </div>
+            <span class="tag-pill emerald" id="providerPill">翻译引擎：免费极速 Keep-Alive</span>
           </div>
-          <div class="ps-card-sub" data-i18n="psCatTextSub">单词、句子、问答、双向、挖空、听写、听力</div>
-          <div class="ps-dim-row">
-            <span class="unit-txt" data-i18n="psWhLbl">宽 × 高 (px)</span>
-            <span class="ps-inputs">
-              <input class="ps-num" id="ps-text-w" type="number" min="360" max="1200" step="10" value="460" oninput="onPsDimInput()" />
-              <span class="unit-txt">×</span>
-              <input class="ps-num" id="ps-text-h" type="number" min="340" max="960" step="10" value="520" oninput="onPsDimInput()" />
-            </span>
+
+          <div class="segmented" style="grid-template-columns:1fr 1fr;" id="provSeg">
+            <button class="seg-btn active" data-prov="auto" type="button" data-i18n="apiFree">免费极速翻译 (Keep-Alive)</button>
+            <button class="seg-btn" data-prov="openai" type="button" data-i18n="apiLlm">自定义大模型 API</button>
+          </div>
+          <div class="field">
+            <label data-i18n="apiUrlLbl">API Base URL（如 https://api.deepseek.com/v1 或本地 Ollama）</label>
+            <input id="inpBaseUrl" type="text" placeholder="https://api.deepseek.com/v1" />
+          </div>
+          <div class="field">
+            <label data-i18n="apiKeyLbl">API Key（本地 Ollama 可留空）</label>
+            <input id="inpApiKey" type="password" placeholder="sk-..." />
+          </div>
+          <div class="field">
+            <label data-i18n="apiModelLbl">模型名称（如 deepseek-chat / gpt-4o-mini / qwen2.5）</label>
+            <input id="inpModel" type="text" placeholder="deepseek-chat" />
+          </div>
+          <div class="row-between">
+            <span style="font-size:12px;color:var(--text-muted);" data-i18n="trHint">按 Ctrl+Alt+T 可随时在任意软件中呼出实时翻译悬浮条</span>
+            <button class="btn btn-primary" type="button" id="btnSaveApi" data-i18n="apiSave">保存翻译设置</button>
           </div>
         </div>
+      </section>
 
-        <div class="ps-card">
-          <div class="ps-card-head">
-            <span class="ps-card-title" data-i18n="psCatVisual">图片与视频类</span>
-            <span class="ps-presets">
-              <button type="button" class="ps-preset" onclick="applyCatPreset('visual',560,540)" data-i18n="psSm">紧凑</button>
-              <button type="button" class="ps-preset" onclick="applyCatPreset('visual',640,620)" data-i18n="psMd">标准</button>
-              <button type="button" class="ps-preset" onclick="applyCatPreset('visual',760,700)" data-i18n="psLg">宽大</button>
-            </span>
+      <!-- Pane 6: 通用与外观 -->
+      <section class="settings-pane" id="pane-general">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="card-accent"></span>
+              <span class="card-title" data-i18n="navGeneral">通用与外观</span>
+            </div>
           </div>
-          <div class="ps-card-sub" data-i18n="psCatVisualSub">曼陀罗 / 双面图卡、图片遮挡、错题截图、视频</div>
-          <div class="ps-dim-row">
-            <span class="unit-txt" data-i18n="psWhLbl">宽 × 高 (px)</span>
-            <span class="ps-inputs">
-              <input class="ps-num" id="ps-visual-w" type="number" min="360" max="1200" step="10" value="640" oninput="onPsDimInput()" />
-              <span class="unit-txt">×</span>
-              <input class="ps-num" id="ps-visual-h" type="number" min="340" max="960" step="10" value="620" oninput="onPsDimInput()" />
-            </span>
-          </div>
-        </div>
 
-        <div class="ps-card">
-          <div class="ps-card-head">
-            <span class="ps-card-title" data-i18n="psCatInter">选择与交互类</span>
-            <span class="ps-presets">
-              <button type="button" class="ps-preset" onclick="applyCatPreset('interactive',460,560)" data-i18n="psSm">紧凑</button>
-              <button type="button" class="ps-preset" onclick="applyCatPreset('interactive',500,640)" data-i18n="psMd">标准</button>
-              <button type="button" class="ps-preset" onclick="applyCatPreset('interactive',580,720)" data-i18n="psLg">宽大</button>
-            </span>
+          <div class="setting-row">
+            <div class="setting-row-info">
+              <span class="setting-row-title" data-i18n="uiLangLbl">界面显示语言</span>
+              <span class="setting-row-desc" data-i18n="uiLangDesc">支持自动跟随系统或手动切换 8 种界面语言</span>
+            </div>
+            <select class="ui-lang-sel" id="selUiLang" title="Interface Language">
+              <option value="auto">🌐 Auto (OS)</option>
+              <option value="zh">简体中文</option>
+              <option value="en">English</option>
+              <option value="fi">Suomi</option>
+              <option value="sv">Svenska</option>
+              <option value="de">Deutsch</option>
+              <option value="fr">Français</option>
+              <option value="es">Español</option>
+              <option value="ja">日本語</option>
+            </select>
           </div>
-          <div class="ps-card-sub" data-i18n="psCatInterSub">单选、多选、判断、排序、连线匹配</div>
-          <div class="ps-dim-row">
-            <span class="unit-txt" data-i18n="psWhLbl">宽 × 高 (px)</span>
-            <span class="ps-inputs">
-              <input class="ps-num" id="ps-interactive-w" type="number" min="360" max="1200" step="10" value="500" oninput="onPsDimInput()" />
-              <span class="unit-txt">×</span>
-              <input class="ps-num" id="ps-interactive-h" type="number" min="340" max="960" step="10" value="640" oninput="onPsDimInput()" />
-            </span>
+
+          <div class="setting-row">
+            <div class="setting-row-info">
+              <span class="setting-row-title" data-i18n="autoStart">开机启动</span>
+              <span class="setting-row-desc" data-i18n="autoStartDesc">登录 Windows 时静默启动到系统托盘（无需管理员权限）</span>
+            </div>
+            <label class="toggle-label">
+              <span class="switch">
+                <input type="checkbox" id="chkAutoStart" />
+                <span class="slider"></span>
+              </span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-row-info">
+              <span class="setting-row-title" data-i18n="themeLbl">界面主题</span>
+              <span class="setting-row-desc" data-i18n="themeDesc">在深色与浅色外观之间自由切换</span>
+            </div>
+            <div class="dialect-group" id="themeSegGroup" style="padding:3px;">
+              <button type="button" class="dialect-btn active" data-theme="dark" data-i18n="themeDark">🌙 深色</button>
+              <button type="button" class="dialect-btn" data-theme="light" data-i18n="themeLight">☀️ 浅色</button>
+            </div>
           </div>
         </div>
 
-        <div class="ps-card">
-          <div class="ps-card-head">
-            <span class="ps-card-title" data-i18n="psCatCode">代码与公式类</span>
-            <span class="ps-presets">
-              <button type="button" class="ps-preset" onclick="applyCatPreset('code',540,520)" data-i18n="psSm">紧凑</button>
-              <button type="button" class="ps-preset" onclick="applyCatPreset('code',620,580)" data-i18n="psMd">标准</button>
-              <button type="button" class="ps-preset" onclick="applyCatPreset('code',740,660)" data-i18n="psLg">宽大</button>
-            </span>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <span class="card-accent"></span>
+              <span class="card-title" data-i18n="hkOverviewTitle">全局快捷键一览</span>
+            </div>
           </div>
-          <div class="ps-card-sub" data-i18n="psCatCodeSub">编程题、数学公式、情景应用</div>
-          <div class="ps-dim-row">
-            <span class="unit-txt" data-i18n="psWhLbl">宽 × 高 (px)</span>
-            <span class="ps-inputs">
-              <input class="ps-num" id="ps-code-w" type="number" min="360" max="1200" step="10" value="620" oninput="onPsDimInput()" />
-              <span class="unit-txt">×</span>
-              <input class="ps-num" id="ps-code-h" type="number" min="340" max="960" step="10" value="580" oninput="onPsDimInput()" />
-            </span>
+          <div class="hk-ref-grid">
+            <div class="setting-row" style="padding:9px 12px;">
+              <span class="setting-row-title" style="font-size:12.5px;" data-i18n="hkTr">Ctrl+Alt+T 翻译</span>
+              <span class="hk-pill">Ctrl+Alt+T</span>
+            </div>
+            <div class="setting-row" style="padding:9px 12px;">
+              <span class="setting-row-title" style="font-size:12.5px;" data-i18n="hkFix">Ctrl+Alt+G 纠错</span>
+              <span class="hk-pill">Ctrl+Alt+G</span>
+            </div>
+            <div class="setting-row" style="padding:9px 12px;">
+              <span class="setting-row-title" style="font-size:12.5px;" data-i18n="hkAccept">F2 采纳</span>
+              <span class="hk-pill">F2</span>
+            </div>
+            <div class="setting-row" style="padding:9px 12px;">
+              <span class="setting-row-title" style="font-size:12.5px;" data-i18n="appTitle">StudyPop 设置</span>
+              <span class="hk-pill">Ctrl+Alt+H</span>
+            </div>
           </div>
         </div>
-      </div>
-
-      <div class="ps-ov-box">
-        <div style="font-size:12.5px;font-weight:700;color:var(--text);" data-i18n="psOvTitle">按卡片组单独指定尺寸（可选，优先级高于题型分类）</div>
-        <div class="ps-ov-add">
-          <select class="deck-select" id="psOvDeckSel" style="min-width:160px;"></select>
-          <span class="ps-inputs">
-            <input class="ps-num" id="ps-ov-w" type="number" min="360" max="1200" step="10" value="700" />
-            <span class="unit-txt">×</span>
-            <input class="ps-num" id="ps-ov-h" type="number" min="340" max="960" step="10" value="660" />
-          </span>
-          <button type="button" class="btn btn-soft" style="padding:5px 11px;font-size:12px;" onclick="addDeckSizeOverride()" data-i18n="psOvAdd">+ 添加指定</button>
-        </div>
-        <div class="ps-ov-list" id="psOvList"></div>
-      </div>
-
-      <div class="row-between">
-        <button type="button" class="btn btn-ghost" onclick="resetPopupSizes()" data-i18n="psReset">恢复推荐默认</button>
-        <div class="btn-group">
-          <button type="button" class="btn" onclick="previewPopupFromSizes()" data-i18n="btnPopupNow">✨ 立即弹出一轮卡片预览</button>
-          <button type="button" class="btn btn-primary" id="btnSaveSizes" onclick="savePopupSizes()" data-i18n="psSave">保存尺寸配置</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Card 3: 多语种智能纠错与划词热键 -->
-  <section class="card">
-    <div class="card-head">
-      <div class="card-title-wrap">
-        <span class="card-accent"></span>
-        <span class="card-title" data-i18n="card3Title">多语种智能纠错与全局热键</span>
-      </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span style="font-size:12px;color:var(--text-muted);font-weight:600;" data-i18n="gramLangLbl">纠错语言：</span>
-        <div class="lang-picker" id="langPicker">
-          <button class="lang-trigger" id="langTrigger" type="button">
-            <span class="lang-trigger-left" id="langTriggerLabel">自动识别</span>
-            <span style="font-size:11px;color:var(--text-muted);">▾</span>
-          </button>
-          <div class="lang-menu" id="langMenu"></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="segmented" id="modeSegment">
-      <button class="seg-btn active" data-mode="bubble" type="button" data-i18n="modeBubble">💬 悬浮气泡提示（推荐）</button>
-      <button class="seg-btn" data-mode="auto" type="button" data-i18n="modeAuto">⚡ 全自动实时替换</button>
-      <button class="seg-btn" data-mode="off" type="button" data-i18n="modeOff">⌨️ 仅手动快捷键 (Ctrl+Alt+G)</button>
-    </div>
-
-    <div class="hk-recorder">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <span style="font-size:13px;font-weight:600;" data-i18n="lookupHkLbl">划词收藏热键：</span>
-        <span class="hk-keycap" id="hkDisplay">Ctrl+Q</span>
-        <span style="font-size:12.5px;font-weight:600;color:var(--text-sec);margin-left:6px;" data-i18n="saveDeckLbl">默认存入：</span>
-        <select class="deck-select" id="selSaveDeck" style="min-width:140px;max-width:190px;"></select>
-        <button class="btn btn-ghost" id="btnQuickNewDeck" type="button" style="padding:5px 8px;font-size:12px;" data-i18n="btnNewDeck">+ 新建组</button>
-      </div>
-      <div class="btn-group">
-        <button class="btn btn-soft" id="btnRecordHk" type="button" data-i18n="btnRecHk">🎙 录制热键</button>
-        <button class="btn btn-ghost" id="btnResetHk" type="button" data-i18n="btnReset">恢复默认</button>
-      </div>
-    </div>
-
-    <div class="sub-options">
-      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-        <span style="font-size:13px;font-weight:600;color:var(--text-sec);" data-i18n="dialectLbl">英语方言：</span>
-        <div class="dialect-group" id="dialectGroup">
-          <button class="dialect-btn active" data-dialect="American" type="button">American</button>
-          <button class="dialect-btn" data-dialect="British" type="button">British</button>
-          <button class="dialect-btn" data-dialect="Canadian" type="button">Canadian</button>
-          <button class="dialect-btn" data-dialect="Australian" type="button">Australian</button>
-        </div>
-      </div>
-
-      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
-        <label class="toggle-label" style="font-size:12px;font-weight:500;">
-          <span data-i18n="autoSelLbl">Ctrl+Alt+G 未选中时自动全选</span>
-          <span class="switch">
-            <input type="checkbox" id="chkAutoSelect" checked />
-            <span class="slider"></span>
-          </span>
-        </label>
-        <button class="btn" id="btnOpenWords" type="button" data-i18n="btnAddWords">➕ 添加白名单单词</button>
-      </div>
-    </div>
-  </section>
-</main>
-
-<!-- Modal: API Settings -->
-<div class="modal-backdrop" id="apiModal">
-  <div class="modal">
-    <div class="card-head">
-      <span class="card-title" data-i18n="apiTitle">输入翻译引擎与大模型配置</span>
-      <button class="icon-btn" type="button" onclick="closeModal('apiModal')">✕</button>
-    </div>
-    <div class="segmented" style="grid-template-columns:1fr 1fr;" id="provSeg">
-      <button class="seg-btn active" data-prov="auto" type="button" data-i18n="apiFree">免费极速翻译 (Keep-Alive)</button>
-      <button class="seg-btn" data-prov="openai" type="button" data-i18n="apiLlm">自定义大模型 API</button>
-    </div>
-    <div class="field">
-      <label data-i18n="apiUrlLbl">API Base URL（如 https://api.deepseek.com/v1 或本地 Ollama）</label>
-      <input id="inpBaseUrl" type="text" placeholder="https://api.deepseek.com/v1" />
-    </div>
-    <div class="field">
-      <label data-i18n="apiKeyLbl">API Key（本地 Ollama 可留空）</label>
-      <input id="inpApiKey" type="password" placeholder="sk-..." />
-    </div>
-    <div class="field">
-      <label data-i18n="apiModelLbl">模型名称（如 deepseek-chat / gpt-4o-mini / qwen2.5）</label>
-      <input id="inpModel" type="text" placeholder="deepseek-chat" />
-    </div>
-    <div class="btn-group" style="justify-content:flex-end;">
-      <button class="btn btn-ghost" type="button" onclick="closeModal('apiModal')" data-i18n="cancel">取消</button>
-      <button class="btn btn-primary" type="button" id="btnSaveApi" data-i18n="apiSave">保存翻译设置</button>
-    </div>
+      </section>
+    </main>
   </div>
 </div>
 
@@ -1480,31 +1907,6 @@ body.dark .seg-btn:hover {
     <div class="btn-group" style="justify-content:flex-end;">
       <button class="btn btn-ghost" type="button" onclick="closeModal('wordsModal')" data-i18n="cancel">取消</button>
       <button class="btn btn-primary" type="button" id="btnSaveWords" data-i18n="wordsSave">保存到词典</button>
-    </div>
-  </div>
-</div>
-
-<!-- Modal: Per-Language Voice Settings -->
-<div class="modal-backdrop" id="voiceModal">
-  <div class="modal" style="max-width:600px;">
-    <div class="card-head">
-      <span class="card-title" data-i18n="voiceTitle">🎙 多语种自然发音设置（Edge 神经语音）</span>
-      <button class="icon-btn" type="button" onclick="closeModal('voiceModal')">✕</button>
-    </div>
-    <div style="font-size:12px;color:var(--text-muted);line-height:1.5;" data-i18n="voiceDesc">
-      默认自动为每种语言优选 Microsoft Edge Online (Natural) 自然语音，并实时同步到 StudyPop 单词本；你也可以按语言分别挑选喜欢的发音人并点击试听。
-    </div>
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:10px;background:var(--surface-low);border:1px solid var(--border-soft);">
-      <span style="font-size:13px;font-weight:600;" data-i18n="voiceRateLbl">朗读语速</span>
-      <div style="display:flex;align-items:center;gap:10px;flex:1;max-width:290px;">
-        <input id="ctrlVoiceRate" type="range" min="0.7" max="1.3" step="0.05" value="0.95" style="flex:1;accent-color:#10b981;cursor:pointer;" />
-        <span id="ctrlVoiceRateVal" style="font-family:var(--font-mono);font-size:12.5px;font-weight:700;min-width:42px;text-align:right;">0.95x</span>
-      </div>
-    </div>
-    <div id="ctrlVoiceList" style="display:flex;flex-direction:column;gap:8px;max-height:330px;overflow-y:auto;padding-right:4px;"></div>
-    <div class="row-between">
-      <button class="btn btn-ghost" type="button" id="btnResetVoices" data-i18n="voiceReset">恢复全部自动推荐</button>
-      <button class="btn btn-primary" type="button" onclick="closeModal('voiceModal')" data-i18n="done">完成</button>
     </div>
   </div>
 </div>
@@ -1528,7 +1930,7 @@ let state = {
 const I18N = {
   zh: {
     appTitle: "StudyPop 设置", hkLookup: "划词", hkTr: "Ctrl+Alt+T 翻译", hkFix: "Ctrl+Alt+G 纠错", hkAccept: "F2 采纳",
-    card1Title: "快捷启动与多语种联动", autoStart: "开机启动", tileTr: "输入翻译悬浮条", tileStudy: "StudyPop 单词本", tileApi: "翻译 / 大模型 API", btnCfg: "配置",
+    card1Title: "快捷启动与多语种联动", autoStart: "开机启动", tileTr: "输入翻译悬浮条", tileStudy: "单词本", tileApi: "翻译 / 大模型 API", btnCfg: "配置",
     provFree: "翻译引擎：免费极速 Keep-Alive", provLlm: "翻译引擎：LLM",
     card2Title: "定时右下角闪卡复习引擎", localSrs: "本地独立记忆调度", popupToggle: "定时右下角弹出复习",
     pmSmart: "🔁 智能循环", pmDueOnly: "📅 仅到期", pmSmartHint: "到点自动轮播巩固", pmDueHint: "已学完，到期再弹",
@@ -1543,7 +1945,7 @@ const I18N = {
   },
   en: {
     appTitle: "StudyPop Settings", hkLookup: "Lookup", hkTr: "Ctrl+Alt+T Translate", hkFix: "Ctrl+Alt+G Fix", hkAccept: "F2 Accept",
-    card1Title: "Quick Launch & Translation", autoStart: "Launch at Startup", tileTr: "Translate HUD", tileStudy: "StudyPop Vocab", tileApi: "Translate / LLM API", btnCfg: "Setup",
+    card1Title: "Quick Launch & Translation", autoStart: "Launch at Startup", tileTr: "Translate HUD", tileStudy: "Vocabulary", tileApi: "Translate / LLM API", btnCfg: "Setup",
     provFree: "Engine: Free Keep-Alive", provLlm: "Engine: LLM",
     card2Title: "Scheduled Flashcard Popup", localSrs: "Local SRS Engine", popupToggle: "Enable Timed Popup",
     pmSmart: "🔁 Smart Cycle", pmDueOnly: "📅 Due Only", pmSmartHint: "auto-cycles selected decks", pmDueHint: "all done, waits until due",
@@ -1558,7 +1960,7 @@ const I18N = {
   },
   fi: {
     appTitle: "StudyPop Asetukset", hkLookup: "Haku", hkTr: "Ctrl+Alt+T Käännä", hkFix: "Ctrl+Alt+G Korjaa", hkAccept: "F2 Hyväksy",
-    card1Title: "Pikakäynnistys ja kielet", autoStart: "Käynnistä kirjautuessa", tileTr: "Käännöspalkki", tileStudy: "StudyPop Sanasto", tileApi: "Käännös / LLM API", btnCfg: "Asetukset",
+    card1Title: "Pikakäynnistys ja kielet", autoStart: "Käynnistä kirjautuessa", tileTr: "Käännöspalkki", tileStudy: "Sanasto", tileApi: "Käännös / LLM API", btnCfg: "Asetukset",
     provFree: "Moottori: Ilmainen", provLlm: "Moottori: LLM",
     card2Title: "Ajastettu korttikertaus", localSrs: "Paikallinen SRS", popupToggle: "Ota ajastettu ponnahdus käyttöön",
     intervalTitle: "Ponnahdusväli", intervalSub: "0.1 ~ 1440 minuuttia", every: "Joka", mins: "min",
@@ -1572,7 +1974,7 @@ const I18N = {
   },
   sv: {
     appTitle: "StudyPop Inställningar", hkLookup: "Slå upp", hkTr: "Ctrl+Alt+T Översätt", hkFix: "Ctrl+Alt+G Rätta", hkAccept: "F2 Godkänn",
-    card1Title: "Snabbstart & Språk", autoStart: "Starta med Windows", tileTr: "Översättningsfält", tileStudy: "StudyPop Ordlista", tileApi: "Översättning / LLM API", btnCfg: "Ställ in",
+    card1Title: "Snabbstart & Språk", autoStart: "Starta med Windows", tileTr: "Översättningsfält", tileStudy: "Ordlista", tileApi: "Översättning / LLM API", btnCfg: "Ställ in",
     provFree: "Motor: Gratis", provLlm: "Motor: LLM",
     card2Title: "Schemalagd kortrepetition", localSrs: "Lokal SRS", popupToggle: "Aktivera popup-repetition",
     intervalTitle: "Intervall", intervalSub: "0.1 ~ 1440 minuter", every: "Var", mins: "min",
@@ -1586,7 +1988,7 @@ const I18N = {
   },
   de: {
     appTitle: "StudyPop Einstellungen", hkLookup: "Nachschlagen", hkTr: "Ctrl+Alt+T Übersetzen", hkFix: "Ctrl+Alt+G Prüfen", hkAccept: "F2 Übernehmen",
-    card1Title: "Schnellstart & Sprachen", autoStart: "Mit Windows starten", tileTr: "Übersetzungsleiste", tileStudy: "StudyPop Vokabeln", tileApi: "Übersetzung / LLM API", btnCfg: "Setup",
+    card1Title: "Schnellstart & Sprachen", autoStart: "Mit Windows starten", tileTr: "Übersetzungsleiste", tileStudy: "Vokabeln", tileApi: "Übersetzung / LLM API", btnCfg: "Setup",
     provFree: "Engine: Kostenlos", provLlm: "Engine: LLM",
     card2Title: "Zeitgesteuerte Lernkarten", localSrs: "Lokales SRS", popupToggle: "Popup-Wiederholung aktivieren",
     intervalTitle: "Intervall", intervalSub: "0.1 ~ 1440 Minuten", every: "Alle", mins: "Min.",
@@ -1600,7 +2002,7 @@ const I18N = {
   },
   fr: {
     appTitle: "StudyPop Paramètres", hkLookup: "Chercher", hkTr: "Ctrl+Alt+T Traduire", hkFix: "Ctrl+Alt+G Corriger", hkAccept: "F2 Accepter",
-    card1Title: "Accès rapide & Langues", autoStart: "Démarrer avec Windows", tileTr: "Barre de traduction", tileStudy: "Vocabulaire StudyPop", tileApi: "API Traduction / LLM", btnCfg: "Config",
+    card1Title: "Accès rapide & Langues", autoStart: "Démarrer avec Windows", tileTr: "Barre de traduction", tileStudy: "Vocabulaire", tileApi: "API Traduction / LLM", btnCfg: "Config",
     provFree: "Moteur : Gratuit", provLlm: "Moteur : LLM",
     card2Title: "Rappel par cartes mémoire", localSrs: "SRS local", popupToggle: "Activer les rappels",
     intervalTitle: "Intervalle", intervalSub: "0.1 ~ 1440 minutes", every: "Toutes les", mins: "min",
@@ -1614,7 +2016,7 @@ const I18N = {
   },
   es: {
     appTitle: "StudyPop Ajustes", hkLookup: "Buscar", hkTr: "Ctrl+Alt+T Traducir", hkFix: "Ctrl+Alt+G Corregir", hkAccept: "F2 Aceptar",
-    card1Title: "Inicio rápido e idiomas", autoStart: "Iniciar con Windows", tileTr: "Barra de traducción", tileStudy: "Vocabulario StudyPop", tileApi: "API Traducción / LLM", btnCfg: "Ajustes",
+    card1Title: "Inicio rápido e idiomas", autoStart: "Iniciar con Windows", tileTr: "Barra de traducción", tileStudy: "Vocabulario", tileApi: "API Traducción / LLM", btnCfg: "Ajustes",
     provFree: "Motor: Gratuito", provLlm: "Motor: LLM",
     card2Title: "Tarjetas programadas", localSrs: "SRS local", popupToggle: "Activar ventana programada",
     intervalTitle: "Intervalo", intervalSub: "0.1 ~ 1440 minutos", every: "Cada", mins: "min",
@@ -1628,7 +2030,7 @@ const I18N = {
   },
   ja: {
     appTitle: "StudyPop 設定", hkLookup: "検索", hkTr: "Ctrl+Alt+T 翻訳", hkFix: "Ctrl+Alt+G 校正", hkAccept: "F2 適用",
-    card1Title: "クイック起動・多言語連携", autoStart: "スタートアップ起動", tileTr: "入力翻訳バー", tileStudy: "StudyPop 単語帳", tileApi: "翻訳 / LLM API", btnCfg: "設定",
+    card1Title: "クイック起動・多言語連携", autoStart: "スタートアップ起動", tileTr: "入力翻訳バー", tileStudy: "単語帳", tileApi: "翻訳 / LLM API", btnCfg: "設定",
     provFree: "エンジン: 無料高速", provLlm: "エンジン: LLM",
     card2Title: "定時フラッシュカード復習", localSrs: "ローカルSRS", popupToggle: "定時ポップアップを有効化",
     intervalTitle: "表示間隔", intervalSub: "0.1 ~ 1440 分で指定", every: "毎", mins: "分",
@@ -1644,6 +2046,20 @@ const I18N = {
 
 const EXTRA_I18N = {
   zh: {
+    navGrpStudy: "学习与弹窗", navGrpTools: "纠错与翻译", navGrpApp: "应用",
+    navPopup: "定时弹窗提醒", navSizes: "弹窗尺寸", navVoice: "语音与发音", navGrammar: "纠错与热键", navTranslate: "翻译与大模型", navGeneral: "通用与外观",
+    subPopup: "配置闪卡弹出频率、学习卡片组、复习策略与自动朗读",
+    subSizes: "按卡片题型或单个卡片组自定义右下角弹窗宽高",
+    subVoice: "优选 Microsoft Edge Online (Natural) 多语种神经语音并实时同步到单词本",
+    subGrammar: "离线多语种拼写语法纠错、划词热键录制与自定义白名单词典",
+    subTranslate: "配置免费极速翻译或自定义 OpenAI / DeepSeek / Ollama 大模型接口",
+    subGeneral: "切换 8 种界面语言、明暗主题、开机静默自启与全局快捷键一览",
+    statusActive: "定时提醒运行中", statusPaused: "定时提醒未开启",
+    trHint: "按 Ctrl+Alt+T 可随时在任意软件中呼出实时翻译悬浮条",
+    uiLangLbl: "界面显示语言", uiLangDesc: "支持自动跟随系统或手动切换 8 种界面语言",
+    autoStartDesc: "登录 Windows 时静默启动到系统托盘（无需管理员权限）",
+    themeLbl: "界面主题", themeDesc: "在深色与浅色外观之间自由切换", themeDark: "🌙 深色", themeLight: "☀️ 浅色",
+    hkOverviewTitle: "全局快捷键一览", autoDelayLbl: "停顿纠错延迟：", customLbl: "自定义", secUnit: "秒", lookupTargetLbl: "划词译为：", lookupAutoOpt: "自动（外语↔中文）",
     defDeck: "默认卡片组", popModeLbl: "复习策略：", popPosLbl: "弹出位置：", posBr: "↘ 始终右下角（推荐）", posCenter: "◎ 始终居中", popAutoSpeakLbl: "弹出自动朗读",
     btnStartRemind: "开始弹窗提醒", btnRemindRunning: "✓ 提醒已启用",
     selectAllDecks: "☐ 全选全部卡片组", deselectAllDecks: "☑ 全不选", noneDeckSelected: "未选择卡片组",
@@ -1671,6 +2087,20 @@ const EXTRA_I18N = {
     promptNewDeck: "新建卡片组（支持 :: 嵌套子组，如 英语::Unit 1）：", toastPopupNow: "已弹出一轮复习卡片", toastApiSaved: "翻译引擎配置已保存", toastVoiceReset: "已恢复全部自动推荐发音"
   },
   en: {
+    navGrpStudy: "Study & Popups", navGrpTools: "Proofread & Translate", navGrpApp: "Application",
+    navPopup: "Timed Popups", navSizes: "Popup Sizes", navVoice: "Voices & TTS", navGrammar: "Proofread & Hotkeys", navTranslate: "Translate & LLM", navGeneral: "General & Appearance",
+    subPopup: "Configure flashcard popup interval, study decks, review mode, and auto-speak",
+    subSizes: "Customize bottom-right popup dimensions per card category or individual deck",
+    subVoice: "Select Microsoft Edge Online (Natural) neural voices per language, synced with StudyPop Vocab",
+    subGrammar: "Offline multi-language proofreading, lookup hotkey recorder, and custom whitelist dictionary",
+    subTranslate: "Configure free fast translation or a custom OpenAI / DeepSeek / Ollama API endpoint",
+    subGeneral: "Switch 8 interface languages, dark/light theme, Windows startup, and view global hotkeys",
+    statusActive: "Reminders active", statusPaused: "Reminders paused",
+    trHint: "Press Ctrl+Alt+T anytime in any app to open the live translation HUD",
+    uiLangLbl: "Interface Language", uiLangDesc: "Follow OS language automatically or pick from 8 supported languages",
+    autoStartDesc: "Start quietly in the system tray when signing in to Windows (no admin needed)",
+    themeLbl: "Appearance Theme", themeDesc: "Switch between dark and light interface themes", themeDark: "🌙 Dark", themeLight: "☀️ Light",
+    hkOverviewTitle: "Global Shortcuts Reference", autoDelayLbl: "Pause before check:", customLbl: "Custom", secUnit: "s", lookupTargetLbl: "Translate to:", lookupAutoOpt: "Auto (Foreign ↔ ZH)",
     defDeck: "Default Deck", popModeLbl: "Mode:", popPosLbl: "Position:", posBr: "↘ Bottom-Right (Recommended)", posCenter: "◎ Centered", popAutoSpeakLbl: "Auto-Speak on Popup",
     btnStartRemind: "Start Reminders", btnRemindRunning: "✓ Reminders Active",
     selectAllDecks: "☐ Select All", deselectAllDecks: "☑ Deselect All", noneDeckSelected: "No decks selected",
@@ -1698,6 +2128,20 @@ const EXTRA_I18N = {
     promptNewDeck: "New deck name (supports :: nested decks, e.g. English::Unit 1):", toastPopupNow: "Review popup launched", toastApiSaved: "Translation API settings saved", toastVoiceReset: "Reset all voices to Auto"
   },
   fi: {
+    navGrpStudy: "Oppiminen", navGrpTools: "Oikoluku & Käännös", navGrpApp: "Sovellus",
+    navPopup: "Ajastetut kortit", navSizes: "Ikkunakoot", navVoice: "Puheäänet", navGrammar: "Oikoluku & Pikanäppäimet", navTranslate: "Käännös & LLM", navGeneral: "Yleiset & Ulkoasu",
+    subPopup: "Aseta ponnahdusväli, korttipakat, kertaustila ja automaattinen ääneenluku",
+    subSizes: "Mukauta kortti-ikkunoiden kokoja korttityypin tai pakan mukaan",
+    subVoice: "Valitse Microsoft Edge Online (Natural) -puheäänet kullekin kielelle",
+    subGrammar: "Paikallinen monikielinen oikoluku, hakupikanäppäin ja oma sanakirja",
+    subTranslate: "Määritä ilmainen pikakäännös tai oma OpenAI / Ollama LLM API",
+    subGeneral: "Käyttöliittymän kieli, tumma/vaalea teema, käynnistys ja pikanäppäimet",
+    statusActive: "Muistutukset päällä", statusPaused: "Muistutukset pois",
+    trHint: "Avaa käännöspalkki missä tahansa painamalla Ctrl+Alt+T",
+    uiLangLbl: "Käyttöliittymän kieli", uiLangDesc: "Seuraa järjestelmää tai valitse 8 kielestä",
+    autoStartDesc: "Käynnistä hiljaisesti ilmoitusalueelle Windowsiin kirjautuessa",
+    themeLbl: "Teema", themeDesc: "Vaihda tumman ja vaalean teeman välillä", themeDark: "🌙 Tumma", themeLight: "☀️ Vaalea",
+    hkOverviewTitle: "Pikanäppäimet", autoDelayLbl: "Tarkistusviive:", customLbl: "Oma", secUnit: "s", lookupTargetLbl: "Käännä kielelle:", lookupAutoOpt: "Automaattinen (↔ Kiina)",
     defDeck: "Oletuspakka", popModeLbl: "Tila:", popPosLbl: "Sijainti:", posBr: "↘ Oikea alakulma", posCenter: "◎ Keskitetty", popAutoSpeakLbl: "Automaattinen ääneenluku",
     btnStartRemind: "Käynnistä muistutukset", btnRemindRunning: "✓ Muistutukset päällä",
     selectAllDecks: "☐ Valitse kaikki", deselectAllDecks: "☑ Poista valinnat", noneDeckSelected: "Ei pakkoja valittuna",
@@ -1711,6 +2155,20 @@ const EXTRA_I18N = {
     promptNewDeck: "Uuden pakan nimi (esim. Suomi::Osa 1):", toastPopupNow: "Kertausikkuna avattu", toastApiSaved: "API-asetukset tallennettu", toastVoiceReset: "Äänet palautettu automaattisiksi"
   },
   sv: {
+    navGrpStudy: "Studier & Popup", navGrpTools: "Rättstavning & Översättning", navGrpApp: "App",
+    navPopup: "Schemalagda kort", navSizes: "Popup-storlek", navVoice: "Röster & TTS", navGrammar: "Rättstavning & Genvägar", navTranslate: "Översättning & LLM", navGeneral: "Allmänt & Utseende",
+    subPopup: "Ställ in intervall, kortlekar, repetitionsläge och automatisk uppläsning",
+    subSizes: "Anpassa popup-storlekar efter korttyp eller enskild kortlek",
+    subVoice: "Välj Microsoft Edge Online (Natural)-röster per språk",
+    subGrammar: "Offline-rättstavning, snabbknapp för uppslag och egen ordlista",
+    subTranslate: "Konfigurera gratis snabböversättning eller eget LLM API",
+    subGeneral: "Språk, mörkt/ljust tema, autostart och snabbkommandon",
+    statusActive: "Påminnelser aktiva", statusPaused: "Påminnelser pausade",
+    trHint: "Tryck Ctrl+Alt+T när som helst för att öppna översättningsfältet",
+    uiLangLbl: "Gränssnittsspråk", uiLangDesc: "Följ systemet eller välj bland 8 språk",
+    autoStartDesc: "Starta tyst i systemfältet när Windows startar",
+    themeLbl: "Tema", themeDesc: "Växla mellan mörkt och ljust utseende", themeDark: "🌙 Mörkt", themeLight: "☀️ Ljust",
+    hkOverviewTitle: "Globala genvägar", autoDelayLbl: "Paus före kontroll:", customLbl: "Anpassad", secUnit: "s", lookupTargetLbl: "Översätt till:", lookupAutoOpt: "Auto (↔ Kinesiska)",
     defDeck: "Standardlek", popModeLbl: "Läge:", popPosLbl: "Position:", posBr: "↘ Nedre högra", posCenter: "◎ Centrerad", popAutoSpeakLbl: "Läs upp automatiskt",
     btnStartRemind: "Starta påminnelser", btnRemindRunning: "✓ Påminnelser aktiva",
     selectAllDecks: "☐ Markera alla", deselectAllDecks: "☑ Avmarkera alla", noneDeckSelected: "Inga kortlekar valda",
@@ -1724,6 +2182,20 @@ const EXTRA_I18N = {
     promptNewDeck: "Nytt namn på kortlek (t.ex. Svenska::Del 1):", toastPopupNow: "Repetitionskort öppnade", toastApiSaved: "API-inställningar sparade", toastVoiceReset: "Alla röster återställda"
   },
   de: {
+    navGrpStudy: "Lernen & Popups", navGrpTools: "Korrektur & Übersetzung", navGrpApp: "App",
+    navPopup: "Zeitgesteuerte Popups", navSizes: "Popup-Größen", navVoice: "Stimmen & TTS", navGrammar: "Korrektur & Kürzel", navTranslate: "Übersetzung & LLM", navGeneral: "Allgemein & Design",
+    subPopup: "Intervall, Lernstapel, Wiederholungsmodus und automatisches Vorlesen festlegen",
+    subSizes: "Popup-Größen pro Kartentyp oder einzelnem Stapel anpassen",
+    subVoice: "Microsoft Edge Online (Natural)-Stimmen je Sprache auswählen",
+    subGrammar: "Offline-Rechtschreibprüfung, Suchkürzel und eigenes Wörterbuch",
+    subTranslate: "Kostenlose Schnellübersetzung oder eigene LLM-API einrichten",
+    subGeneral: "Sprache, dunkles/helles Design, Autostart und globale Tastenkürzel",
+    statusActive: "Erinnerungen aktiv", statusPaused: "Erinnerungen pausiert",
+    trHint: "Drücken Sie jederzeit Ctrl+Alt+T für die Live-Übersetzungsleiste",
+    uiLangLbl: "Sprache der Oberfläche", uiLangDesc: "Automatisch oder eine von 8 Sprachen wählen",
+    autoStartDesc: "Beim Windows-Start still im Infobereich starten",
+    themeLbl: "Design", themeDesc: "Zwischen dunklem und hellem Design wechseln", themeDark: "🌙 Dunkel", themeLight: "☀️ Hell",
+    hkOverviewTitle: "Globale Tastenkürzel", autoDelayLbl: "Prüfverzögerung:", customLbl: "Eigene", secUnit: "s", lookupTargetLbl: "Übersetzen in:", lookupAutoOpt: "Auto (↔ Chinesisch)",
     defDeck: "Standardstapel", popModeLbl: "Modus:", popPosLbl: "Position:", posBr: "↘ Unten rechts", posCenter: "◎ Zentriert", popAutoSpeakLbl: "Automatisch vorlesen",
     btnStartRemind: "Erinnerungen starten", btnRemindRunning: "✓ Erinnerungen aktiv",
     selectAllDecks: "☐ Alle auswählen", deselectAllDecks: "☑ Alle abwählen", noneDeckSelected: "Keine Stapel gewählt",
@@ -1737,6 +2209,20 @@ const EXTRA_I18N = {
     promptNewDeck: "Neuer Stapelname (z. B. Deutsch::Teil 1):", toastPopupNow: "Lernkarten geöffnet", toastApiSaved: "API-Einstellungen gespeichert", toastVoiceReset: "Stimmen zurückgesetzt"
   },
   fr: {
+    navGrpStudy: "Révision & Popups", navGrpTools: "Correction & Traduction", navGrpApp: "Application",
+    navPopup: "Rappels programmés", navSizes: "Tailles popup", navVoice: "Voix & Audio", navGrammar: "Correction & Raccourcis", navTranslate: "Traduction & LLM", navGeneral: "Général & Apparence",
+    subPopup: "Réglez l'intervalle, les paquets, le mode de révision et la lecture auto",
+    subSizes: "Personnalisez la taille des fenêtres par type de carte ou par paquet",
+    subVoice: "Choisissez les voix neuronales Microsoft Edge Online (Natural) par langue",
+    subGrammar: "Correction hors ligne, raccourci de recherche et dictionnaire personnalisé",
+    subTranslate: "Configurez la traduction gratuite rapide ou votre API LLM personnalisée",
+    subGeneral: "Langue, thème sombre/clair, démarrage Windows et raccourcis globaux",
+    statusActive: "Rappels actifs", statusPaused: "Rappels en pause",
+    trHint: "Appuyez sur Ctrl+Alt+T à tout moment pour ouvrir la barre de traduction",
+    uiLangLbl: "Langue de l'interface", uiLangDesc: "Suivre le système ou choisir parmi 8 langues",
+    autoStartDesc: "Démarrer discrètement dans la zone de notification Windows",
+    themeLbl: "Thème", themeDesc: "Basculer entre le thème sombre et clair", themeDark: "🌙 Sombre", themeLight: "☀️ Clair",
+    hkOverviewTitle: "Raccourcis globaux", autoDelayLbl: "Délai avant correction :", customLbl: "Perso", secUnit: "s", lookupTargetLbl: "Traduire en :", lookupAutoOpt: "Auto (↔ Chinois)",
     defDeck: "Paquet par défaut", popModeLbl: "Mode :", popPosLbl: "Position :", posBr: "↘ En bas à droite", posCenter: "◎ Centré", popAutoSpeakLbl: "Lecture audio auto",
     btnStartRemind: "Démarrer les rappels", btnRemindRunning: "✓ Rappels actifs",
     selectAllDecks: "☐ Tout sélectionner", deselectAllDecks: "☑ Tout désélectionner", noneDeckSelected: "Aucun paquet",
@@ -1750,6 +2236,20 @@ const EXTRA_I18N = {
     promptNewDeck: "Nouveau paquet (ex. Français::Unité 1) :", toastPopupNow: "Cartes ouvertes", toastApiSaved: "API enregistrée", toastVoiceReset: "Voix réinitialisées"
   },
   es: {
+    navGrpStudy: "Estudio y Popups", navGrpTools: "Corrección y Traducción", navGrpApp: "Aplicación",
+    navPopup: "Avisos programados", navSizes: "Tamaños popup", navVoice: "Voces y Audio", navGrammar: "Corrección y Atajos", navTranslate: "Traducción y LLM", navGeneral: "General y Apariencia",
+    subPopup: "Configura el intervalo, mazos, estrategia de repaso y lectura automática",
+    subSizes: "Personaliza el tamaño de la ventana por tipo de tarjeta o mazo",
+    subVoice: "Elige voces neuronales Microsoft Edge Online (Natural) para cada idioma",
+    subGrammar: "Corrección sin conexión, atajo de búsqueda y diccionario personalizado",
+    subTranslate: "Configura la traducción gratuita o tu propia API LLM (OpenAI / Ollama)",
+    subGeneral: "Idioma, tema oscuro/claro, inicio con Windows y atajos globales",
+    statusActive: "Recordatorios activos", statusPaused: "Recordatorios pausados",
+    trHint: "Pulsa Ctrl+Alt+T en cualquier app para abrir la barra de traducción",
+    uiLangLbl: "Idioma de interfaz", uiLangDesc: "Seguir al sistema o elegir entre 8 idiomas",
+    autoStartDesc: "Iniciar en segundo plano en la bandeja de Windows",
+    themeLbl: "Tema", themeDesc: "Cambiar entre modo oscuro y claro", themeDark: "🌙 Oscuro", themeLight: "☀️ Claro",
+    hkOverviewTitle: "Atajos globales", autoDelayLbl: "Pausa antes de corregir:", customLbl: "Personalizado", secUnit: "s", lookupTargetLbl: "Traducir a:", lookupAutoOpt: "Auto (↔ Chino)",
     defDeck: "Mazo por defecto", popModeLbl: "Modo:", popPosLbl: "Posición:", posBr: "↘ Abajo derecha", posCenter: "◎ Centrado", popAutoSpeakLbl: "Lectura automática",
     btnStartRemind: "Iniciar recordatorios", btnRemindRunning: "✓ Recordatorios activos",
     selectAllDecks: "☐ Seleccionar todo", deselectAllDecks: "☑ Deseleccionar todo", noneDeckSelected: "Sin mazos",
@@ -1763,6 +2263,20 @@ const EXTRA_I18N = {
     promptNewDeck: "Nuevo mazo (ej. Español::Unidad 1):", toastPopupNow: "Tarjetas abiertas", toastApiSaved: "Configuración API guardada", toastVoiceReset: "Voces restablecidas"
   },
   ja: {
+    navGrpStudy: "学習とポップアップ", navGrpTools: "校正と翻訳", navGrpApp: "アプリ",
+    navPopup: "定時ポップアップ", navSizes: "ウィンドウサイズ", navVoice: "音声・読み上げ", navGrammar: "校正・ショートカット", navTranslate: "翻訳・LLM API", navGeneral: "一般・外観",
+    subPopup: "表示間隔、学習デッキ、復習モード、自動読み上げを設定します",
+    subSizes: "カード種別やデッキごとに右下ポップアップのサイズを調整します",
+    subVoice: "言語ごとに Microsoft Edge Online (Natural) 音声を選択・試聴できます",
+    subGrammar: "オフライン多言語校正、選択検索ホットキー、ユーザー辞書を設定します",
+    subTranslate: "無料高速翻訳またはカスタム OpenAI / DeepSeek / Ollama API を設定します",
+    subGeneral: "表示言語、ダーク/ライトテーマ、スタートアップ起動、ショートカット一覧",
+    statusActive: "リマインダー有効", statusPaused: "リマインダー停止中",
+    trHint: "Ctrl+Alt+T でいつでも翻訳バーを呼び出せます",
+    uiLangLbl: "表示言語", uiLangDesc: "OS に合わせるか 8 言語から手動選択できます",
+    autoStartDesc: "Windows サインイン時にトレイへ静かに自動起動します",
+    themeLbl: "外観テーマ", themeDesc: "ダークモードとライトモードを切り替えます", themeDark: "🌙 ダーク", themeLight: "☀️ ライト",
+    hkOverviewTitle: "グローバルショートカット一覧", autoDelayLbl: "入力停止後の校正待機：", customLbl: "カスタム", secUnit: "秒", lookupTargetLbl: "翻訳先言語：", lookupAutoOpt: "自動（外国語↔中国語）",
     defDeck: "デフォルトデッキ", popModeLbl: "モード：", popPosLbl: "表示位置：", posBr: "↘ 常に右下（推奨）", posCenter: "◎ 常に中央", popAutoSpeakLbl: "ポップアップ自動読み上げ",
     btnStartRemind: "リマインダー開始", btnRemindRunning: "✓ リマインダー有効",
     selectAllDecks: "☐ すべて選択", deselectAllDecks: "☑ すべて解除", noneDeckSelected: "デッキ未選択",
@@ -1789,6 +2303,48 @@ function displayDeckName(d) {
   return s.replace(/^默认卡片组::/, t("defDeck") + "::");
 }
 
+const NAV_META = {
+  popup: { title: "navPopup", sub: "subPopup" },
+  sizes: { title: "navSizes", sub: "subSizes" },
+  voice: { title: "navVoice", sub: "subVoice" },
+  grammar: { title: "navGrammar", sub: "subGrammar" },
+  translate: { title: "navTranslate", sub: "subTranslate" },
+  general: { title: "navGeneral", sub: "subGeneral" }
+};
+state.activeNav = localStorage.getItem("sp_ctrl_nav") || "popup";
+if (!NAV_META[state.activeNav]) state.activeNav = "popup";
+
+function updatePaneHeader() {
+  const m = NAV_META[state.activeNav] || NAV_META.popup;
+  const tEl = document.getElementById("paneTitle");
+  const sEl = document.getElementById("paneSub");
+  if (tEl) tEl.textContent = t(m.title);
+  if (sEl) sEl.textContent = t(m.sub);
+}
+
+function switchNav(navId) {
+  if (!NAV_META[navId]) navId = "popup";
+  state.activeNav = navId;
+  try { localStorage.setItem("sp_ctrl_nav", navId); } catch {}
+  document.querySelectorAll("#settingsNav .nav-item").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.nav === navId);
+  });
+  document.querySelectorAll(".settings-pane").forEach(p => {
+    p.classList.toggle("active", p.id === `pane-${navId}`);
+  });
+  updatePaneHeader();
+  const sc = document.querySelector(".pane-scroll");
+  if (sc) sc.scrollTop = 0;
+  if (navId === "voice") {
+    refreshCtrlVoices();
+    renderCtrlVoiceModal();
+  }
+}
+
+document.querySelectorAll("#settingsNav .nav-item").forEach(btn => {
+  btn.addEventListener("click", () => switchNav(btn.dataset.nav));
+});
+
 function applyUiLang(langCode) {
   state.uiLang = I18N[langCode] ? langCode : "en";
   document.title = t("appTitle");
@@ -1800,6 +2356,8 @@ function applyUiLang(langCode) {
     const k = el.getAttribute("data-i18n-ph");
     if (k) el.setAttribute("placeholder", t(k));
   });
+  updatePaneHeader();
+  if (state.activeNav === "voice") renderCtrlVoiceModal();
 }
 
 // Reordered strictly: English -> Finnish -> Swedish -> German -> ...
@@ -1844,8 +2402,8 @@ function showToast(msg) {
   t._tid = setTimeout(() => t.classList.remove("show"), 2600);
 }
 
-function openModal(id) { document.getElementById(id).classList.add("open"); }
-function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+function openModal(id) { document.getElementById(id)?.classList.add("open"); }
+function closeModal(id) { document.getElementById(id)?.classList.remove("open"); }
 
 async function api(path, method = "GET", body = null) {
   const opts = { method, headers: {} };
@@ -1887,8 +2445,11 @@ function renderState(data) {
   const total = data.total_cards || 0;
   state.allDue = due;
   state.allTotal = total;
-  document.getElementById("dueTileBadge").textContent =
-    due > 0 ? `${due} ${t("dueShort")}` : `${t("totalShort")} ${total} ${t("cardsWord")}`.trim();
+  const dueBadge = document.getElementById("dueTileBadge");
+  dueBadge.textContent = String(due > 0 ? due : total);
+  dueBadge.title = due > 0
+    ? `${due} ${t("dueShort")} / ${t("totalShort")} ${total}`
+    : `${t("totalShort")} ${total}`;
 
   // Populate nested deck selectors (multi-select popup folder tree + default save deck + size override deck picker)
   const decks = data.decks || ["默认卡片组"];
@@ -1938,14 +2499,39 @@ function renderState(data) {
   }
   selSave.value = c.default_save_deck && decks.includes(c.default_save_deck) ? c.default_save_deck : "默认卡片组";
 
+  const selLkTarget = document.getElementById("selLookupTarget");
+  if (selLkTarget) {
+    selLkTarget.innerHTML = "";
+    for (const item of GRAMMAR_LANGS) {
+      const o = document.createElement("option");
+      o.value = item.code;
+      o.textContent = item.code === "auto" ? t("lookupAutoOpt") : (state.uiLang === "zh" ? item.zh : item.native);
+      selLkTarget.appendChild(o);
+    }
+    const savedLt = c.lookup_target_lang || "auto";
+    selLkTarget.value = GRAMMAR_LANGS.some(x => x.code === savedLt) ? savedLt : "auto";
+  }
+
   renderPopupSizesUI(c.popup_sizes, decks, fmtOpt);
 
   document.getElementById("chkPopupEnabled").checked = !!c.popup_enabled;
+  const sDot = document.getElementById("sidebarStatusDot");
+  const sTxt = document.getElementById("sidebarStatusText");
+  if (sDot) sDot.classList.toggle("on", !!c.popup_enabled);
+  if (sTxt) sTxt.textContent = c.popup_enabled ? t("statusActive") : t("statusPaused");
   syncPopupDirtyState();
 
   document.querySelectorAll("#modeSegment .seg-btn").forEach(b => {
     b.classList.toggle("active", b.dataset.mode === (c.auto_mode || "bubble"));
   });
+  const delayMs = Number(c.auto_check_delay_ms) || 1500;
+  document.querySelectorAll("#autoDelayGroup .dialect-btn").forEach(b => {
+    b.classList.toggle("active", Number(b.dataset.delay) === delayMs);
+  });
+  const delayInp = document.getElementById("inpAutoDelaySec");
+  if (delayInp && document.activeElement !== delayInp) {
+    delayInp.value = (delayMs / 1000).toFixed(1).replace(/\.0$/, ".0");
+  }
   document.querySelectorAll("#dialectGroup .dialect-btn").forEach(b => {
     b.classList.toggle("active", b.dataset.dialect === (c.dialect || "American"));
   });
@@ -2003,18 +2589,22 @@ async function saveConfigPatch(patch, toastMsg) {
 }
 
 // Theme toggle (Default: Dark Mode)
-const savedTheme = localStorage.getItem("hw_theme");
-if (savedTheme === "light") {
-  document.body.classList.remove("dark");
-  document.getElementById("themeBtn").textContent = "🌙";
-} else {
-  document.body.classList.add("dark");
-  document.getElementById("themeBtn").textContent = "☀️";
-}
-document.getElementById("themeBtn").addEventListener("click", () => {
-  const isDark = document.body.classList.toggle("dark");
-  document.getElementById("themeBtn").textContent = isDark ? "☀️" : "🌙";
+function applyThemeMode(mode) {
+  const isDark = mode !== "light";
+  document.body.classList.toggle("dark", isDark);
+  const tb = document.getElementById("themeBtn");
+  if (tb) tb.textContent = isDark ? "☀️" : "🌙";
+  document.querySelectorAll("#themeSegGroup .dialect-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.theme === (isDark ? "dark" : "light"));
+  });
   localStorage.setItem("hw_theme", isDark ? "dark" : "light");
+}
+applyThemeMode(localStorage.getItem("hw_theme") === "light" ? "light" : "dark");
+document.getElementById("themeBtn").addEventListener("click", () => {
+  applyThemeMode(document.body.classList.contains("dark") ? "light" : "dark");
+});
+document.querySelectorAll("#themeSegGroup .dialect-btn").forEach(b => {
+  b.addEventListener("click", () => applyThemeMode(b.dataset.theme));
 });
 
 document.getElementById("selUiLang").addEventListener("change", (e) => {
@@ -2137,7 +2727,7 @@ document.addEventListener("click", (e) => {
   if (p && !p.contains(e.target)) p.classList.remove("open");
 });
 
-// Card 1 quick actions
+// Quick actions
 document.getElementById("btnOpenTr").addEventListener("click", async () => {
   await api("/api/action/translate-bar", "POST", {});
   showToast(t("tileTr"));
@@ -2146,20 +2736,9 @@ document.getElementById("btnOpenStudy").addEventListener("click", async () => {
   await api("/api/action/open-study", "POST", {});
   showToast(t("tileStudy"));
 });
-document.getElementById("btnOpenApi").addEventListener("click", () => openModal("apiModal"));
 
 document.getElementById("chkAutoStart").addEventListener("change", (e) => {
   saveConfigPatch({ auto_start: e.target.checked }, t("savedOk"));
-});
-
-// Card 2 section tabs (Schedule | Popup Sizes)
-document.querySelectorAll("#popupSectionTabs .dialect-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const tab = btn.dataset.ptab;
-    document.querySelectorAll("#popupSectionTabs .dialect-btn").forEach(b => b.classList.toggle("active", b === btn));
-    document.getElementById("popupTabSchedule").classList.toggle("active", tab === "schedule");
-    document.getElementById("popupTabSizes").classList.toggle("active", tab === "sizes");
-  });
 });
 
 // Popup Sizes state & handlers
@@ -2686,6 +3265,12 @@ document.getElementById("selSaveDeck").addEventListener("change", (e) => {
   saveConfigPatch({ default_save_deck: v }, displayDeckName(v));
 });
 
+document.getElementById("selLookupTarget").addEventListener("change", (e) => {
+  const v = e.target.value;
+  const lbl = v === "auto" ? t("lookupAutoOpt") : getLangLabel(v);
+  saveConfigPatch({ lookup_target_lang: v }, lbl);
+});
+
 document.getElementById("btnQuickNewDeck").addEventListener("click", async () => {
   const name = prompt(t("promptNewDeck"));
   if (!name || !name.trim()) return;
@@ -2697,11 +3282,38 @@ document.getElementById("btnQuickNewDeck").addEventListener("click", async () =>
   }
 });
 
-// Card 3 mode, dialect, autoselect, hotkey recorder
+// Card 3 mode, auto-check delay, dialect, autoselect, hotkey recorder
 document.querySelectorAll("#modeSegment .seg-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     saveConfigPatch({ auto_mode: btn.dataset.mode }, btn.textContent.trim());
   });
+});
+
+function saveAutoCheckDelayMs(ms) {
+  const clamped = Math.max(300, Math.min(10000, Math.round(ms)));
+  const secStr = (clamped / 1000).toFixed(1);
+  const inp = document.getElementById("inpAutoDelaySec");
+  if (inp) inp.value = secStr;
+  document.querySelectorAll("#autoDelayGroup .dialect-btn").forEach(b => {
+    b.classList.toggle("active", Number(b.dataset.delay) === clamped);
+  });
+  saveConfigPatch({ auto_check_delay_ms: clamped }, `${secStr} ${t("secUnit")} · ${t("savedOk")}`);
+}
+
+document.querySelectorAll("#autoDelayGroup .dialect-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    saveAutoCheckDelayMs(Number(btn.dataset.delay) || 1500);
+  });
+});
+
+document.getElementById("inpAutoDelaySec").addEventListener("change", (e) => {
+  const sec = parseFloat(e.target.value);
+  if (!isFinite(sec)) {
+    const cur = Number(state.config.auto_check_delay_ms) || 1500;
+    e.target.value = (cur / 1000).toFixed(1);
+    return;
+  }
+  saveAutoCheckDelayMs(sec * 1000);
 });
 
 document.querySelectorAll("#dialectGroup .dialect-btn").forEach(btn => {
@@ -2846,7 +3458,7 @@ let CTRL_VOICES = [];
 function refreshCtrlVoices() {
   if (!("speechSynthesis" in window)) return [];
   CTRL_VOICES = window.speechSynthesis.getVoices() || [];
-  if (document.getElementById("voiceModal")?.classList.contains("open")) {
+  if (state.activeNav === "voice") {
     renderCtrlVoiceModal();
   }
   return CTRL_VOICES;
@@ -2936,10 +3548,9 @@ function renderCtrlVoiceModal() {
   }
 }
 document.getElementById("btnOpenVoice").addEventListener("click", () => {
-  refreshCtrlVoices();
-  renderCtrlVoiceModal();
-  openModal("voiceModal");
+  switchNav("voice");
 });
+switchNav(state.activeNav);
 document.getElementById("ctrlVoiceRate").addEventListener("input", (e) => {
   document.getElementById("ctrlVoiceRateVal").textContent = Number(e.target.value).toFixed(2) + "x";
 });

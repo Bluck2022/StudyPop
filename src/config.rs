@@ -54,6 +54,7 @@ pub struct AppConfig {
     pub dialect: String,
     pub grammar_lang: String, // "auto" | "en" | "de" | "fr" | "es" | "sv" | "da" | "no" | "fi" | "ja" | "ko" | "zh-Hans"
     pub auto_mode: String, // "bubble" | "auto" | "off"
+    pub auto_check_delay_ms: u32, // Typing pause debounce before auto-proofread (300..=10000 ms, default 1500)
     pub auto_select_all: bool,
     pub show_toast: bool,
     pub toast_seconds: f64,
@@ -64,6 +65,7 @@ pub struct AppConfig {
     pub llm_api_key: String,
     pub llm_model: String,
     pub lookup_hotkey: String, // Any custom combo, default "Ctrl+Q"
+    pub lookup_target_lang: String, // "auto" (foreign<->zh-Hans) or any of the 22 supported languages
     pub default_save_deck: String, // Default deck when saving via hotkey / translate bar
     pub popup_enabled: bool,
     pub popup_interval_minutes: f64,
@@ -166,6 +168,7 @@ impl Default for AppConfig {
             dialect: "American".to_string(),
             grammar_lang: "auto".to_string(),
             auto_mode: "bubble".to_string(),
+            auto_check_delay_ms: 1500,
             auto_select_all: true,
             show_toast: true,
             toast_seconds: 3.5,
@@ -176,6 +179,7 @@ impl Default for AppConfig {
             llm_api_key: String::new(),
             llm_model: "deepseek-chat".to_string(),
             lookup_hotkey: "Ctrl+Q".to_string(),
+            lookup_target_lang: "auto".to_string(),
             default_save_deck: "默认卡片组".to_string(),
             popup_enabled: false,
             popup_interval_minutes: 1.0,
@@ -298,6 +302,11 @@ pub fn load_config() -> AppConfig {
         if let Ok(mut cfg) = serde_json::from_str::<AppConfig>(&raw) {
             if !matches!(cfg.auto_mode.as_str(), "bubble" | "auto" | "off") {
                 cfg.auto_mode = "bubble".to_string();
+            }
+            if cfg.auto_check_delay_ms == 0 {
+                cfg.auto_check_delay_ms = 1500;
+            } else {
+                cfg.auto_check_delay_ms = cfg.auto_check_delay_ms.clamp(300, 10000);
             }
             return cfg;
         }

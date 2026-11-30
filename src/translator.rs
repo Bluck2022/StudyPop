@@ -196,6 +196,76 @@ impl Translator {
         (phonetic, pos_parts.join(" ; "))
     }
 
+    /// Lookup translation for hotkey word/phrase capture:
+    /// For single words / short terms in free mode, requests Google `dt=t&dt=bd` to return
+    /// multi-POS Chinese/target definitions (e.g. `v. 跑；运行；经营\nn. 跑步；行程`),
+    /// while falling back seamlessly to `translate()` for sentences or LLM mode.
+    pub fn lookup_translate(&self, text: &str, target_lang: &str, cfg: &AppConfig) -> TranslateResult {
+        let cleaned = text.trim();
+        let is_short_term = !cleaned.is_empty()
+            && !cleaned.contains('\n')
+            && cleaned.chars().count() <= 40
+            && cleaned.split_whitespace().count() <= 3;
+
+        if cfg.translate_provider == "openai" || !is_short_term {
+            return self.translate(cleaned, target_lang, cfg);
+        }
+
+        let cache_key = (
+            format!("dict:{}", cfg.translate_provider),
+            target_lang.to_string(),
+            cleaned.to_string(),
+        );
+        if let Ok(st) = self.state.lock() {
+            if let Some((cached, prov)) = st.cache.get(&cache_key) {
+                return TranslateResult {
+                    ok: true,
+                    translated: cached.clone(),
+                    provider: format!("{}(缓存)", prov),
+                    error: String::new(),
+                    elapsed_ms: 0.1,
+                };
+            }
+        }
+
+        let start = Instant::now();
+        let res = self
+            .translate_google_dict(cleaned, target_lang)
+            .map(|t| (t, "Google词典".to_string()))
+            .or_else(|e1| {
+                self.translate_mymemory(cleaned, target_lang)
+                    .map(|t| (t, "MyMemory".to_string()))
+                    .map_err(|e2| format!("Google: {} | MyMemory: {}", e1, e2))
+            });
+
+        let elapsed_ms = (start.elapsed().as_secs_f64() * 10000.0).round() / 10.0;
+        match res {
+            Ok((translated, provider)) => {
+                if let Ok(mut st) = self.state.lock() {
+                    if st.cache.len() > 256 {
+                        st.cache.clear();
+                    }
+                    st.cache
+                        .insert(cache_key, (translated.clone(), provider.clone()));
+                }
+                TranslateResult {
+                    ok: true,
+                    translated,
+                    provider,
+                    error: String::new(),
+                    elapsed_ms,
+                }
+            }
+            Err(err) => TranslateResult {
+                ok: false,
+                translated: String::new(),
+                provider: String::new(),
+                error: err,
+                elapsed_ms,
+            },
+        }
+    }
+
     pub fn translate(&self, text: &str, target_lang: &str, cfg: &AppConfig) -> TranslateResult {
         let cleaned = text.trim();
         if cleaned.is_empty() {
@@ -342,6 +412,121 @@ impl Translator {
             Err("Empty Google translation".to_string())
         } else {
             Ok(trimmed)
+        }
+    }
+
+    fn translate_google_dict(&self, text: &str, target_lang: &str) -> Result<String, String> {
+        let tl = google_lang_code(target_lang);
+        let path = format!(
+            "/translate_a/single?client=gtx&sl=auto&tl={}&dt=t&dt=bd&q={}",
+            tl,
+            url_encode(text)
+        );
+        let mut st = self.state.lock().map_err(|_| "lock poisoned".to_string())?;
+        let session = Self::ensure_session(&mut st)?;
+
+        if st.google_conn.is_null() {
+            let host = to_wide("translate.googleapis.com");
+            let conn = unsafe { WinHttpConnect(session, host.as_ptr(), 443, 0) };
+            if conn.is_null() {
+                return Err("WinHttpConnect google failed".to_string());
+            }
+            st.google_conn = conn;
+        }
+
+        let body = match winhttp_request(st.google_conn, "GET", &path, true, "", None) {
+            Ok(b) => b,
+            Err(_) => {
+                unsafe {
+                    if !st.google_conn.is_null() {
+                        WinHttpCloseHandle(st.google_conn);
+                        st.google_conn = null_mut();
+                    }
+                }
+                let host = to_wide("translate.googleapis.com");
+                let conn = unsafe { WinHttpConnect(session, host.as_ptr(), 443, 0) };
+                if conn.is_null() {
+                    return Err("WinHttpConnect retry failed".to_string());
+                }
+                st.google_conn = conn;
+                winhttp_request(st.google_conn, "GET", &path, true, "", None)?
+            }
+        };
+
+        let v: Value = serde_json::from_str(&body).map_err(|e| format!("JSON: {}", e))?;
+
+        let mut primary = String::new();
+        if let Some(arr) = v.get(0).and_then(|x| x.as_array()) {
+            for seg in arr {
+                if let Some(s) = seg.get(0).and_then(|x| x.as_str()) {
+                    primary.push_str(s);
+                }
+            }
+        }
+        let primary = primary.trim().to_string();
+
+        let mut dict_lines: Vec<String> = Vec::new();
+        let mut all_terms: Vec<String> = Vec::new();
+        if let Some(bd_arr) = v.get(1).and_then(|x| x.as_array()) {
+            for entry in bd_arr.iter().take(4) {
+                let raw_pos = entry.get(0).and_then(|x| x.as_str()).unwrap_or("").trim();
+                let pos_abbr = match raw_pos.to_ascii_lowercase().as_str() {
+                    "noun" => "n.",
+                    "verb" => "v.",
+                    "adjective" => "adj.",
+                    "adverb" => "adv.",
+                    "preposition" => "prep.",
+                    "conjunction" => "conj.",
+                    "pronoun" => "pron.",
+                    "interjection" => "int.",
+                    "abbreviation" => "abbr.",
+                    "article" => "art.",
+                    "auxiliary verb" => "aux.v.",
+                    "prefix" => "pref.",
+                    "suffix" => "suff.",
+                    _ => raw_pos,
+                };
+                let mut terms: Vec<String> = Vec::new();
+                if let Some(t_arr) = entry.get(1).and_then(|x| x.as_array()) {
+                    for t in t_arr {
+                        if let Some(s) = t.as_str() {
+                            let s = s.trim();
+                            if !s.is_empty() && !terms.iter().any(|x| x == s) {
+                                terms.push(s.to_string());
+                                all_terms.push(s.to_string());
+                                if terms.len() >= 5 {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+                if !terms.is_empty() {
+                    let sep = if tl.starts_with("zh") || tl == "ja" {
+                        "；"
+                    } else {
+                        "; "
+                    };
+                    if pos_abbr.is_empty() {
+                        dict_lines.push(terms.join(sep));
+                    } else {
+                        dict_lines.push(format!("{} {}", pos_abbr, terms.join(sep)));
+                    }
+                }
+            }
+        }
+
+        if !dict_lines.is_empty() {
+            if !primary.is_empty() && !all_terms.iter().any(|x| x.eq_ignore_ascii_case(&primary)) {
+                dict_lines.insert(0, primary);
+            }
+            return Ok(dict_lines.join("\n"));
+        }
+
+        if primary.is_empty() {
+            Err("Empty Google translation".to_string())
+        } else {
+            Ok(primary)
         }
     }
 

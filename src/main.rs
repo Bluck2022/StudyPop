@@ -472,11 +472,11 @@ unsafe extern "system" fn kb_hook_proc(code: i32, wparam: WPARAM, lparam: LPARAM
             return CallNextHookEx(hook, code, wparam, lparam);
         }
 
-        let mode = a
+        let (mode, base_delay) = a
             .config
             .lock()
-            .map(|c| c.auto_mode.clone())
-            .unwrap_or_else(|_| "bubble".to_string());
+            .map(|c| (c.auto_mode.clone(), c.auto_check_delay_ms.clamp(300, 10000)))
+            .unwrap_or_else(|_| ("bubble".to_string(), 1500));
 
         if mode != "off" {
             let vk = kb.vkCode as u16;
@@ -520,7 +520,7 @@ unsafe extern "system" fn kb_hook_proc(code: i32, wparam: WPARAM, lparam: LPARAM
                 if let Ok(mut p) = a.pending_sug.lock() {
                     *p = None;
                 }
-                post_ui(UiEvent::ScheduleTypingCheck(850));
+                post_ui(UiEvent::ScheduleTypingCheck(base_delay.saturating_add(200).min(10000)));
             } else if !matches!(vk, VK_SHIFT | VK_CAPITAL) {
                 if is_chinese_ime_active(fg) {
                     reset_typing_buffer(true);
@@ -541,11 +541,9 @@ unsafe extern "system" fn kb_hook_proc(code: i32, wparam: WPARAM, lparam: LPARAM
                         *p = None;
                     }
                     let delay = if matches!(ch, '.' | '!' | '?') {
-                        250
-                    } else if ch == ' ' && mode == "auto" {
-                        550
+                        (base_delay / 2).clamp(400, 1200)
                     } else {
-                        750
+                        base_delay
                     };
                     post_ui(UiEvent::ScheduleTypingCheck(delay));
                 }
@@ -967,9 +965,18 @@ fn perform_selection_lookup() {
     let has_cjk = selected
         .chars()
         .any(|c| ('\u{4E00}'..='\u{9FFF}').contains(&c));
-    let target_lang = if has_cjk { "en" } else { "zh-Hans" };
+    let target_lang = match cfg.lookup_target_lang.trim() {
+        "" | "auto" => {
+            if has_cjk {
+                "en"
+            } else {
+                "zh-Hans"
+            }
+        }
+        other => other,
+    };
 
-    let tr_res = a.translator.translate(&selected, target_lang, &cfg);
+    let tr_res = a.translator.lookup_translate(&selected, target_lang, &cfg);
     let (phonetic, pos_def) = if !has_cjk && guess_card_kind(&selected) == "word" {
         a.translator.lookup_english_dict(&selected)
     } else {
@@ -988,6 +995,252 @@ fn perform_selection_lookup() {
         ok: tr_res.ok,
         error: tr_res.error,
     });
+}
+
+struct LookupI18n {
+    title_prefix: &'static str,
+    word_phrase: &'static str,
+    sent_para: &'static str,
+    word: &'static str,
+    sentence: &'static str,
+    source: &'static str,
+    querying: &'static str,
+    translating: &'static str,
+    fail_prefix: &'static str,
+    def_deck: &'static str,
+    add_word: &'static str,
+    add_sent: &'static str,
+    copy: &'static str,
+    copied: &'static str,
+    open_study: &'static str,
+    added_word: &'static str,
+    updated_word: &'static str,
+    added_sent: &'static str,
+    updated_sent: &'static str,
+    toast_deck_title: &'static str,
+    toast_deck_body: &'static str,
+    toast_saved: &'static str,
+    toast_save_err: &'static str,
+}
+
+fn current_lookup_i18n() -> &'static LookupI18n {
+    let ui_lang = app()
+        .config
+        .lock()
+        .map(|c| c.ui_lang.clone())
+        .unwrap_or_else(|_| "auto".to_string());
+    match crate::config::effective_ui_lang(&ui_lang) {
+        "zh" => &LookupI18n {
+            title_prefix: "StudyPop 划词",
+            word_phrase: "单词 / 短语",
+            sent_para: "句子 / 段落",
+            word: "单词",
+            sentence: "句子",
+            source: "来源: ",
+            querying: "查询中…",
+            translating: "正在翻译与查词…",
+            fail_prefix: "翻译失败：",
+            def_deck: "默认卡片组",
+            add_word: "+ 加入单词本",
+            add_sent: "+ 加入句子本",
+            copy: "复制译文",
+            copied: "✓ 已复制",
+            open_study: "打开单词本 ↗",
+            added_word: "✓ 已加单词",
+            updated_word: "✓ 已更新单词",
+            added_sent: "✓ 已加句子",
+            updated_sent: "✓ 已更新句子",
+            toast_deck_title: "默认收藏卡片组已更新",
+            toast_deck_body: "后续划词将默认存入",
+            toast_saved: "已收藏到",
+            toast_save_err: "保存失败",
+        },
+        "fi" => &LookupI18n {
+            title_prefix: "StudyPop Haku",
+            word_phrase: "Sana / Lauseke",
+            sent_para: "Lause",
+            word: "Sana",
+            sentence: "Lause",
+            source: "Lähde: ",
+            querying: "Haetaan…",
+            translating: "Käännetään ja haetaan…",
+            fail_prefix: "Käännös epäonnistui: ",
+            def_deck: "Oletuspakka",
+            add_word: "+ Tallenna sana",
+            add_sent: "+ Tallenna lause",
+            copy: "Kopioi",
+            copied: "✓ Kopioitu",
+            open_study: "Avaa sanasto ↗",
+            added_word: "✓ Tallennettu",
+            updated_word: "✓ Päivitetty",
+            added_sent: "✓ Tallennettu",
+            updated_sent: "✓ Päivitetty",
+            toast_deck_title: "Oletuspakka päivitetty",
+            toast_deck_body: "Tulevat haut tallennetaan pakkaan",
+            toast_saved: "Tallennettu pakkaan",
+            toast_save_err: "Tallennus epäonnistui",
+        },
+        "sv" => &LookupI18n {
+            title_prefix: "StudyPop Slå upp",
+            word_phrase: "Ord / Fras",
+            sent_para: "Mening",
+            word: "Ord",
+            sentence: "Mening",
+            source: "Källa: ",
+            querying: "Söker…",
+            translating: "Översätter…",
+            fail_prefix: "Översättning misslyckades: ",
+            def_deck: "Standardlek",
+            add_word: "+ Spara ord",
+            add_sent: "+ Spara mening",
+            copy: "Kopiera",
+            copied: "✓ Kopierad",
+            open_study: "Öppna ordlista ↗",
+            added_word: "✓ Sparat",
+            updated_word: "✓ Uppdaterat",
+            added_sent: "✓ Sparad",
+            updated_sent: "✓ Uppdaterad",
+            toast_deck_title: "Standardlek uppdaterad",
+            toast_deck_body: "Kommande uppslag sparas i",
+            toast_saved: "Sparat i",
+            toast_save_err: "Kunde inte spara",
+        },
+        "de" => &LookupI18n {
+            title_prefix: "StudyPop Nachschlagen",
+            word_phrase: "Wort / Phrase",
+            sent_para: "Satz",
+            word: "Wort",
+            sentence: "Satz",
+            source: "Quelle: ",
+            querying: "Suche…",
+            translating: "Übersetze…",
+            fail_prefix: "Übersetzung fehlgeschlagen: ",
+            def_deck: "Standardstapel",
+            add_word: "+ Wort sichern",
+            add_sent: "+ Satz sichern",
+            copy: "Kopieren",
+            copied: "✓ Kopiert",
+            open_study: "Vokabeln ↗",
+            added_word: "✓ Gespeichert",
+            updated_word: "✓ Aktualisiert",
+            added_sent: "✓ Gespeichert",
+            updated_sent: "✓ Aktualisiert",
+            toast_deck_title: "Standardstapel aktualisiert",
+            toast_deck_body: "Künftige Einträge werden gespeichert in",
+            toast_saved: "Gespeichert in",
+            toast_save_err: "Speichern fehlgeschlagen",
+        },
+        "fr" => &LookupI18n {
+            title_prefix: "StudyPop Recherche",
+            word_phrase: "Mot / Expression",
+            sent_para: "Phrase",
+            word: "Mot",
+            sentence: "Phrase",
+            source: "Source : ",
+            querying: "Recherche…",
+            translating: "Traduction en cours…",
+            fail_prefix: "Échec de la traduction : ",
+            def_deck: "Paquet par défaut",
+            add_word: "+ Ajouter mot",
+            add_sent: "+ Ajouter phrase",
+            copy: "Copier",
+            copied: "✓ Copié",
+            open_study: "Vocabulaire ↗",
+            added_word: "✓ Ajouté",
+            updated_word: "✓ Mis à jour",
+            added_sent: "✓ Ajoutée",
+            updated_sent: "✓ Mise à jour",
+            toast_deck_title: "Paquet par défaut mis à jour",
+            toast_deck_body: "Les prochains mots iront dans",
+            toast_saved: "Enregistré dans",
+            toast_save_err: "Échec de l'enregistrement",
+        },
+        "es" => &LookupI18n {
+            title_prefix: "StudyPop Búsqueda",
+            word_phrase: "Palabra / Frase",
+            sent_para: "Oración",
+            word: "Palabra",
+            sentence: "Oración",
+            source: "Fuente: ",
+            querying: "Buscando…",
+            translating: "Traduciendo…",
+            fail_prefix: "Error de traducción: ",
+            def_deck: "Mazo por defecto",
+            add_word: "+ Guardar",
+            add_sent: "+ Guardar frase",
+            copy: "Copiar",
+            copied: "✓ Copiado",
+            open_study: "Vocabulario ↗",
+            added_word: "✓ Guardado",
+            updated_word: "✓ Actualizado",
+            added_sent: "✓ Guardada",
+            updated_sent: "✓ Actualizada",
+            toast_deck_title: "Mazo predeterminado actualizado",
+            toast_deck_body: "Las próximas capturas se guardarán en",
+            toast_saved: "Guardado en",
+            toast_save_err: "Error al guardar",
+        },
+        "ja" => &LookupI18n {
+            title_prefix: "StudyPop 検索",
+            word_phrase: "単語・フレーズ",
+            sent_para: "例文・段落",
+            word: "単語",
+            sentence: "例文",
+            source: "出典: ",
+            querying: "検索中…",
+            translating: "翻訳・検索中…",
+            fail_prefix: "翻訳失敗：",
+            def_deck: "デフォルトデッキ",
+            add_word: "+ 単語に追加",
+            add_sent: "+ 例文に追加",
+            copy: "コピー",
+            copied: "✓ コピー済",
+            open_study: "単語帳を開く ↗",
+            added_word: "✓ 単語追加済",
+            updated_word: "✓ 更新済",
+            added_sent: "✓ 例文追加済",
+            updated_sent: "✓ 更新済",
+            toast_deck_title: "既定デッキを更新しました",
+            toast_deck_body: "今後の保存先：",
+            toast_saved: "保存しました：",
+            toast_save_err: "保存失敗",
+        },
+        _ => &LookupI18n {
+            title_prefix: "StudyPop Lookup",
+            word_phrase: "Word / Phrase",
+            sent_para: "Sentence",
+            word: "Word",
+            sentence: "Sentence",
+            source: "Source: ",
+            querying: "Looking up…",
+            translating: "Translating & looking up…",
+            fail_prefix: "Translation failed: ",
+            def_deck: "Default Deck",
+            add_word: "+ Save Word",
+            add_sent: "+ Save Sentence",
+            copy: "Copy",
+            copied: "✓ Copied",
+            open_study: "Open Vocab ↗",
+            added_word: "✓ Word Saved",
+            updated_word: "✓ Updated",
+            added_sent: "✓ Saved",
+            updated_sent: "✓ Updated",
+            toast_deck_title: "Default Deck Updated",
+            toast_deck_body: "Future lookups will save to",
+            toast_saved: "Saved to",
+            toast_save_err: "Save failed",
+        },
+    }
+}
+
+fn display_deck_localized(deck: &str, l: &LookupI18n) -> String {
+    if deck == DEFAULT_DECK {
+        l.def_deck.to_string()
+    } else if let Some(rest) = deck.strip_prefix("默认卡片组::") {
+        format!("{}::{}", l.def_deck, rest)
+    } else {
+        deck.to_string()
+    }
 }
 
 unsafe extern "system" fn lookup_wndproc(
@@ -1046,6 +1299,7 @@ unsafe extern "system" fn lookup_wndproc(
             match id {
                 ID_LK_DECK => {
                     // Show nested deck menu; picking a deck remembers it as the new default_save_deck!
+                    let l = current_lookup_i18n();
                     let store = load_store();
                     let decks = list_all_decks(&store);
                     let cur = a
@@ -1055,12 +1309,13 @@ unsafe extern "system" fn lookup_wndproc(
                         .unwrap_or_else(|_| DEFAULT_DECK.to_string());
                     let menu = CreatePopupMenu();
                     for (i, d) in decks.iter().enumerate() {
-                        let depth = d.matches("::").count();
+                        let loc = display_deck_localized(d, l);
+                        let depth = loc.matches("::").count();
                         let display = if depth > 0 {
-                            let leaf = d.rsplit("::").next().unwrap_or(d);
+                            let leaf = loc.rsplit("::").next().unwrap_or(&loc);
                             format!("{}└ {}", "   ".repeat(depth), leaf)
                         } else {
-                            d.clone()
+                            loc
                         };
                         let w = to_wide(&display);
                         let flags = MF_STRING | if *d == cur { MF_CHECKED } else { 0 };
@@ -1084,14 +1339,16 @@ unsafe extern "system" fn lookup_wndproc(
                                 cfg.default_save_deck = chosen.clone();
                                 save_config(&cfg);
                             }
-                            let short = chosen.rsplit("::").next().unwrap_or(chosen);
+                            let loc = display_deck_localized(chosen, l);
+                            let short = loc.rsplit("::").next().unwrap_or(&loc);
                             set_window_text(GetDlgItem(hwnd, ID_LK_DECK), &format!("📂 {} ▾", short));
                             InvalidateRect(GetDlgItem(hwnd, ID_LK_DECK), null(), 1);
-                            show_toast("默认收藏卡片组已更新", &format!("后续划词将默认存入「{}」", chosen), 2200);
+                            show_toast(l.toast_deck_title, &format!("{} {}", l.toast_deck_body, loc), 2200);
                         }
                     }
                 }
                 ID_LK_ADD_WORD | ID_LK_ADD_SENT => {
+                    let l = current_lookup_i18n();
                     let kind = if id == ID_LK_ADD_SENT { "sentence" } else { "word" };
                     let data = a.lookup_data.lock().map(|d| d.clone()).unwrap_or_default();
                     let target_deck = a
@@ -1099,6 +1356,7 @@ unsafe extern "system" fn lookup_wndproc(
                         .lock()
                         .map(|c| normalize_deck(&c.default_save_deck))
                         .unwrap_or_else(|_| DEFAULT_DECK.to_string());
+                    let loc_deck = display_deck_localized(&target_deck, l);
                     match upsert_card_in_deck(
                         kind,
                         &data.text,
@@ -1111,25 +1369,26 @@ unsafe extern "system" fn lookup_wndproc(
                     ) {
                         Ok((_, is_new)) => {
                             let label = if kind == "sentence" {
-                                if is_new { "✓ 已加句子" } else { "✓ 已更新句子" }
+                                if is_new { l.added_sent } else { l.updated_sent }
                             } else if is_new {
-                                "✓ 已加单词"
+                                l.added_word
                             } else {
-                                "✓ 已更新单词"
+                                l.updated_word
                             };
                             set_window_text(GetDlgItem(hwnd, id), label);
                             show_toast(
-                                &format!("已收藏到「{}」", target_deck),
+                                &format!("{} {}", l.toast_saved, loc_deck),
                                 &format!("{} → {}", data.text, data.translation),
                                 2400,
                             );
                         }
                         Err(e) => {
-                            show_toast("保存失败", &e, 2600);
+                            show_toast(l.toast_save_err, &e, 2600);
                         }
                     }
                 }
                 ID_LK_COPY => {
+                    let l = current_lookup_i18n();
                     let trans = a
                         .lookup_data
                         .lock()
@@ -1137,7 +1396,7 @@ unsafe extern "system" fn lookup_wndproc(
                         .unwrap_or_default();
                     if !trans.is_empty() {
                         set_clipboard_text(&trans);
-                        set_window_text(GetDlgItem(hwnd, ID_LK_COPY), "✓ 已复制");
+                        set_window_text(GetDlgItem(hwnd, ID_LK_COPY), l.copied);
                     }
                 }
                 ID_LK_OPEN_STUDY => {
@@ -1174,7 +1433,7 @@ unsafe fn create_lookup_popup(hinst: HINSTANCE) -> HWND {
 
     let s = dpi_scale();
     let w = sc(520, s);
-    let h = sc(248, s);
+    let h = sc(296, s);
     let hwnd = CreateWindowExW(
         WS_EX_TOPMOST | WS_EX_TOOLWINDOW,
         cls.as_ptr(),
@@ -1223,7 +1482,7 @@ unsafe fn create_lookup_popup(hinst: HINSTANCE) -> HWND {
     let orig = CreateWindowExW(
         0, to_wide("STATIC").as_ptr(), to_wide("").as_ptr(),
         WS_CHILD | WS_VISIBLE | SS_LEFT,
-        sc(16, s), sc(38, s), sc(488, s), sc(56, s),
+        sc(16, s), sc(38, s), sc(488, s), sc(42, s),
         hwnd, ID_LK_ORIG as HMENU, hinst, null(),
     );
     set_font(orig, f_bold);
@@ -1231,7 +1490,7 @@ unsafe fn create_lookup_popup(hinst: HINSTANCE) -> HWND {
     let trans = CreateWindowExW(
         0, to_wide("STATIC").as_ptr(), to_wide("翻译中…").as_ptr(),
         WS_CHILD | WS_VISIBLE | SS_LEFT,
-        sc(16, s), sc(100, s), sc(488, s), sc(92, s),
+        sc(16, s), sc(84, s), sc(488, s), sc(154, s),
         hwnd, ID_LK_TRANS as HMENU, hinst, null(),
     );
     set_font(trans, f_out);
@@ -1240,7 +1499,7 @@ unsafe fn create_lookup_popup(hinst: HINSTANCE) -> HWND {
         let b = CreateWindowExW(
             0, to_wide("BUTTON").as_ptr(), to_wide(text).as_ptr(),
             WS_CHILD | WS_VISIBLE | BS_OWNERDRAW as u32,
-            sc(x, s), sc(202, s), sc(bw, s), sc(32, s),
+            sc(x, s), sc(248, s), sc(bw, s), sc(32, s),
             hwnd, id as HMENU, hinst, null(),
         );
         set_font(b, if bold { f_bold } else { f_ui });
@@ -4028,34 +4287,40 @@ unsafe fn process_ui_events(tray_hwnd: HWND) {
             UiEvent::ShowLookupLoading { text, source, x, y } => {
                 let lh = a.lookup_hwnd.load(Ordering::Relaxed) as HWND;
                 if !lh.is_null() {
+                    let l = current_lookup_i18n();
                     let kind_label = if guess_card_kind(&text) == "word" {
-                        "单词 / 短语"
+                        l.word_phrase
                     } else {
-                        "句子 / 段落"
+                        l.sent_para
                     };
                     let hdr = if source.is_empty() {
-                        format!("StudyPop 划词 · {} · 查询中…", kind_label)
+                        format!("{} · {} · {}", l.title_prefix, kind_label, l.querying)
                     } else {
-                        format!("StudyPop 划词 · {} · 来源: {} · 查询中…", kind_label, source)
+                        format!(
+                            "{} · {} · {}{} · {}",
+                            l.title_prefix, kind_label, l.source, source, l.querying
+                        )
                     };
                     set_window_text(GetDlgItem(lh, ID_LK_HEADER), &hdr);
                     let orig_preview: String = text.chars().take(120).collect();
                     set_window_text(GetDlgItem(lh, ID_LK_ORIG), &orig_preview);
-                    set_window_text(GetDlgItem(lh, ID_LK_TRANS), "正在翻译与查词…");
-                    set_window_text(GetDlgItem(lh, ID_LK_ADD_WORD), "+ 加入单词本");
-                    set_window_text(GetDlgItem(lh, ID_LK_ADD_SENT), "+ 加入句子本");
-                    set_window_text(GetDlgItem(lh, ID_LK_COPY), "复制译文");
+                    set_window_text(GetDlgItem(lh, ID_LK_TRANS), l.translating);
+                    set_window_text(GetDlgItem(lh, ID_LK_ADD_WORD), l.add_word);
+                    set_window_text(GetDlgItem(lh, ID_LK_ADD_SENT), l.add_sent);
+                    set_window_text(GetDlgItem(lh, ID_LK_COPY), l.copy);
+                    set_window_text(GetDlgItem(lh, ID_LK_OPEN_STUDY), l.open_study);
                     let cur_deck = a
                         .config
                         .lock()
                         .map(|c| normalize_deck(&c.default_save_deck))
                         .unwrap_or_else(|_| DEFAULT_DECK.to_string());
-                    let short_deck = cur_deck.rsplit("::").next().unwrap_or(&cur_deck);
+                    let loc_deck = display_deck_localized(&cur_deck, l);
+                    let short_deck = loc_deck.rsplit("::").next().unwrap_or(&loc_deck);
                     set_window_text(GetDlgItem(lh, ID_LK_DECK), &format!("📂 {} ▾", short_deck));
 
                     let s = dpi_scale();
                     let w = sc(520, s);
-                    let h = sc(248, s);
+                    let h = sc(296, s);
                     let sw = GetSystemMetrics(SM_CXSCREEN);
                     let sh = GetSystemMetrics(SM_CYSCREEN);
                     let px = (x + sc(12, s)).clamp(16, (sw - w - 16).max(16));
@@ -4080,17 +4345,18 @@ unsafe fn process_ui_events(tray_hwnd: HWND) {
                     *d = data.clone();
                 }
                 if !lh.is_null() {
+                    let l = current_lookup_i18n();
                     let kind_label = if guess_card_kind(&data.text) == "word" {
-                        "单词"
+                        l.word
                     } else {
-                        "句子"
+                        l.sentence
                     };
                     let hdr = if data.source.is_empty() {
-                        format!("StudyPop 划词 · {} · {:.0}ms", kind_label, elapsed_ms)
+                        format!("{} · {} · {:.0}ms", l.title_prefix, kind_label, elapsed_ms)
                     } else {
                         format!(
-                            "StudyPop 划词 · {} · 来源: {} · {:.0}ms",
-                            kind_label, data.source, elapsed_ms
+                            "{} · {} · {}{} · {:.0}ms",
+                            l.title_prefix, kind_label, l.source, data.source, elapsed_ms
                         )
                     };
                     set_window_text(GetDlgItem(lh, ID_LK_HEADER), &hdr);
@@ -4103,16 +4369,17 @@ unsafe fn process_ui_events(tray_hwnd: HWND) {
                     set_window_text(GetDlgItem(lh, ID_LK_ORIG), &orig_line);
 
                     if ok {
+                        let tr_display = data.translation.replace('\n', "\r\n");
                         let body = if data.pos_def.is_empty() {
-                            data.translation.clone()
+                            tr_display
                         } else {
-                            format!("{}\r\n{}", data.translation, data.pos_def)
+                            format!("{}\r\n{}", tr_display, data.pos_def)
                         };
                         set_window_text(GetDlgItem(lh, ID_LK_TRANS), &body);
                     } else {
                         set_window_text(
                             GetDlgItem(lh, ID_LK_TRANS),
-                            &format!("翻译失败：{}", error.chars().take(90).collect::<String>()),
+                            &format!("{}{}", l.fail_prefix, error.chars().take(90).collect::<String>()),
                         );
                     }
                     InvalidateRect(lh, null(), 1);

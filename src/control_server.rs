@@ -276,7 +276,7 @@ pub fn open_control_center_port(port: u16) {
                     "--disable-signin-promo",
                     "--disable-features=msEdgeFRE,msImplicitSignIn,msEdgeImplicitSignIn,msAccountConsistency,msEdgeMiniMenu,msEdgeSidebarV2,msUndersideButton",
                     "--force-dark-mode",
-                    "--window-size=900,660",
+                    "--window-size=980,680",
                     "--proxy-bypass-list=127.0.0.1;localhost",
                 ])
                 .spawn()
@@ -547,6 +547,9 @@ fn handle_client(mut stream: TcpStream) {
                         cfg.auto_mode = m.to_string();
                     }
                 }
+                if let Some(ms) = v.get("auto_check_delay_ms").and_then(|x| x.as_u64()) {
+                    cfg.auto_check_delay_ms = (ms as u32).clamp(300, 10000);
+                }
                 if let Some(d) = v.get("dialect").and_then(|x| x.as_str()) {
                     if matches!(d, "American" | "British" | "Canadian" | "Australian") {
                         cfg.dialect = d.to_string();
@@ -556,6 +559,11 @@ fn handle_client(mut stream: TcpStream) {
                 if let Some(gl) = v.get("grammar_lang").and_then(|x| x.as_str()) {
                     if gl == "auto" || crate::win_spell::COMMON_LANG_CODES.contains(&gl) {
                         cfg.grammar_lang = gl.to_string();
+                    }
+                }
+                if let Some(lt) = v.get("lookup_target_lang").and_then(|x| x.as_str()) {
+                    if lt == "auto" || crate::win_spell::COMMON_LANG_CODES.contains(&lt) {
+                        cfg.lookup_target_lang = lt.to_string();
                     }
                 }
                 if let Some(b) = v.get("auto_select_all").and_then(|x| x.as_bool()) {
