@@ -382,6 +382,7 @@ fn build_state_json() -> Value {
         "installed_spell_langs": installed_tags,
         "lang_pack_ready": Value::Object(ready_map),
         "lang_install_status": Value::Object(install_map_json),
+        "remote_status": crate::remote_mgr::get_status_json(),
     })
 }
 
@@ -529,6 +530,28 @@ fn handle_client(mut stream: TcpStream) {
             ensure_settings_window_icon();
             send_json(&mut stream, &build_state_json());
         }
+        ("POST", "/api/remote/check") => {
+            let res = crate::remote_mgr::sync_remote_config(true);
+            let st = crate::remote_mgr::get_status_json();
+            match res {
+                Ok(()) => send_json(&mut stream, &json!({ "ok": true, "remote_status": st })),
+                Err(e) => send_json(&mut stream, &json!({ "ok": false, "error": e, "remote_status": st })),
+            }
+        }
+        ("POST", "/api/remote/skip") => {
+            let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+            if let Some(ver) = v.get("version").and_then(|x| x.as_str()) {
+                crate::remote_mgr::skip_version(ver);
+            }
+            send_json(&mut stream, &json!({ "ok": true, "remote_status": crate::remote_mgr::get_status_json() }));
+        }
+        ("POST", "/api/remote/dismiss-announcement") => {
+            let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
+            if let Some(id) = v.get("id").and_then(|x| x.as_str()) {
+                crate::remote_mgr::dismiss_announcement(id);
+            }
+            send_json(&mut stream, &json!({ "ok": true, "remote_status": crate::remote_mgr::get_status_json() }));
+        }
         ("POST", "/api/config") => {
             let v: Value = serde_json::from_str(&body_str).unwrap_or(json!({}));
             let a = app();
@@ -568,6 +591,9 @@ fn handle_client(mut stream: TcpStream) {
                 }
                 if let Some(b) = v.get("auto_select_all").and_then(|x| x.as_bool()) {
                     cfg.auto_select_all = b;
+                }
+                if let Some(b) = v.get("analytics_consent").and_then(|x| x.as_bool()) {
+                    cfg.analytics_consent = b;
                 }
                 if let Some(b) = v.get("popup_enabled").and_then(|x| x.as_bool()) {
                     cfg.popup_enabled = b;

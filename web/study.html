@@ -1150,9 +1150,9 @@
   <!-- Per-Language Voice Settings Modal -->
   <div id="voice-modal-bg" class="modal-bg" onclick="if(event.target===this) closeVoiceModal()">
     <div class="modal" style="max-width:600px;">
-      <h3 data-i18n="voiceTitle">🎙 多语种自然发音设置（Edge 神经语音）</h3>
+      <h3 data-i18n="voiceTitle">🎙 多语种自然发音设置</h3>
       <div style="font-size:12px;color:var(--muted);margin:-6px 0 12px;line-height:1.5;" data-i18n="voiceDesc">
-        默认自动为每种语言优选 Microsoft Edge Online (Natural) 自然语音，告别机械音；你也可以按语言分别指定喜欢的发音人并即时试听。
+        默认自动为每种语言优选自然发音人；你也可以按语言分别指定喜欢的发音人并即时试听。
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:10px;background:var(--surface-low);border:1px solid var(--card-border);margin-bottom:12px;">
         <span style="font-size:13px;font-weight:600;" data-i18n="voiceRateLbl">朗读语速</span>
@@ -1296,8 +1296,8 @@ const HS_EXTRA = {
     deckModalTitle: '管理多级卡片组（支持 :: 嵌套子组）', newDeckPh: '输入新组名，例如 英语::Unit 1',
     btnNew: '+ 新建', done: '完成', cancel: '取消', saveCard: '保存卡片',
     bellOn: '🔔 弹窗', bellOff: '🔕 不弹', btnSubDeck: '+ 子组', btnRename: '重命名',
-    voiceTitle: '🎙 多语种自然发音设置（Edge 神经语音）',
-    voiceDesc: '默认自动为每种语言优选 Microsoft Edge Online (Natural) 自然语音，告别机械音；你也可以按语言分别指定喜欢的发音人并即时试听。',
+    voiceTitle: '🎙 多语种自然发音设置',
+    voiceDesc: '默认自动为每种语言优选自然发音人；你也可以按语言分别指定喜欢的发音人并即时试听。',
     voiceRateLbl: '朗读语速', voiceReset: '恢复全部自动推荐', voiceAuto: '✨ 自动推荐', voiceOffline: '离线 · ', voiceSysDef: '系统默认', voicePreview: '▶ 试听',
     mCreateTitle: '创建学习卡片', mEditTitle: '编辑学习卡片',
     mTypeLbl: '卡片题型（全系列 Anki 题型原生内置）', mDeckLbl: '所属卡片组（支持多级嵌套，如 英语::Unit 1）',
@@ -1359,8 +1359,8 @@ const HS_EXTRA = {
     deckModalTitle: 'Manage Nested Decks (supports :: sub-decks)', newDeckPh: 'New deck name, e.g. English::Unit 1',
     btnNew: '+ New', done: 'Done', cancel: 'Cancel', saveCard: 'Save Card',
     bellOn: '🔔 Popup', bellOff: '🔕 Muted', btnSubDeck: '+ Sub', btnRename: 'Rename',
-    voiceTitle: '🎙 Multi-Language Natural Voices (Edge Neural)',
-    voiceDesc: 'Automatically picks Microsoft Edge Online (Natural) voices per language. Customize and test any language voice below.',
+    voiceTitle: '🎙 Multi-Language Natural Voices',
+    voiceDesc: 'Automatically picks natural pronunciation voices per language. Customize and test any language voice below.',
     voiceRateLbl: 'Speech Rate', voiceReset: 'Reset All to Auto', voiceAuto: '✨ Auto Best', voiceOffline: 'Offline · ', voiceSysDef: 'System Default', voicePreview: '▶ Test',
     mCreateTitle: 'Create Study Card', mEditTitle: 'Edit Study Card',
     mTypeLbl: 'Card Type (All Anki-Class Types Built-In)', mDeckLbl: 'Deck (supports nested decks like English::Unit 1)',
@@ -1368,7 +1368,7 @@ const HS_EXTRA = {
     pasteFrontTip: 'Ctrl+V will now paste into Front Image', pasteBackTip: 'Ctrl+V will now paste into Back Image',
     glanceLbl: '⏱ Front Glance Auto-Flip Timer (optional)', glanceManual: 'Manual flip (Recommended)',
     occDrawHint: 'Drag on image to draw occlusion boxes; click a box to delete', clearOcc: 'Clear All Boxes',
-    audioLbl: '🎧 Audio File (MP3 / WAV / OGG / M4A; optional — falls back to Edge TTS)', chooseAudio: '📂 Choose Audio', audioNone: 'No audio (uses Edge Neural TTS automatically)',
+    audioLbl: '🎧 Audio File (MP3 / WAV / OGG / M4A; optional — falls back to built-in pronunciation)', chooseAudio: '📂 Choose Audio', audioNone: 'No audio (uses built-in pronunciation automatically)',
     videoLbl: '🎬 Video File (MP4 / WebM, ≤ 55 MB)', chooseVideo: '📂 Choose Video', videoNone: 'No video uploaded (MP4 / WebM)',
     scenCtxLbl: '🎬 Scenario Context (background / constraints)', scenCtxPh: 'Describe the real-world scenario…',
     mathToolLbl: 'LaTeX ($...$ inline / $$...$$ block):', clozeToolLbl: 'Select text below to wrap blank (c1/c2 auto-splits):',

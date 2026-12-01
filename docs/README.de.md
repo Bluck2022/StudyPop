@@ -7,7 +7,7 @@
 **Leichtgewichtige Pure-Rust Windows-Suite für mehrsprachige Offline-Korrektur, Live-Übersetzung, natürliche neuronale Stimmen & lokales Karteikarten-Lernen**
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-0078D4?style=flat-square&logo=windows)
-![Version](https://img.shields.io/badge/Release-v3.0.0-10B981?style=flat-square)
+![Version](https://img.shields.io/badge/Release-v3.6.0-10B981?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-3B82F6?style=flat-square)
 
 **🌐 Sprache:**
@@ -74,4 +74,4 @@ Englisch funktioniert sofort dank der integrierten **Harper**-Engine. Für 21 we
 | `F2` | Korrekturvorschlag übernehmen |
 | `Ctrl + Alt + H` | **StudyPop Einstellungen** öffnen |
 
-Laden Sie **`StudyPop-v3.0.0-win-x64.zip`** unter **[Releases](https://github.com/Bluck2022/StudyPop/releases)** herunter, entpacken Sie beide `.exe`-Dateien in denselben Ordner und starten Sie `StudyPop.exe`. ([MIT-Lizenz](../LICENSE))
+Laden Sie **`StudyPop-v3.6.0-win-x64.zip`** unter **[Releases](https://github.com/Bluck2022/StudyPop/releases)** herunter, entpacken Sie beide `.exe`-Dateien in denselben Ordner und starten Sie `StudyPop.exe`. ([MIT-Lizenz](../LICENSE))

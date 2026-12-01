@@ -3,6 +3,7 @@
 mod config;
 mod control_server;
 mod grammar;
+mod remote_mgr;
 mod review_popup;
 mod translator;
 mod vocab;
@@ -4891,6 +4892,8 @@ fn main() {
 
         // Start lightweight embedded Control Center HTTP server (0 extra RAM when window is closed)
         let _ctrl_port = control_server::start_control_server();
+        // Start decoupled background static remote version check + optional UTC daily heartbeat
+        remote_mgr::start_background_sync();
 
         if !args.iter().any(|a| a == "--silent") {
             control_server::open_control_center_window();

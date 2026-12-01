@@ -1458,6 +1458,14 @@ body.dark .pane-topbar {
     </header>
 
     <main class="pane-scroll">
+      <div id="remoteBanner" style="display:none;max-width:760px;margin-bottom:14px;padding:12px 15px;border-radius:12px;border:1px solid var(--primary-border);background:var(--primary-soft);align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+        <div style="display:flex;flex-direction:column;gap:2px;min-width:0;flex:1;">
+          <strong id="remoteBannerTitle" style="font-size:13.5px;color:var(--text);"></strong>
+          <span id="remoteBannerDesc" style="font-size:12px;color:var(--text-sec);"></span>
+        </div>
+        <div class="btn-group" id="remoteBannerActions"></div>
+      </div>
+
       <!-- Pane 1: 定时弹窗提醒 -->
       <section class="settings-pane active" id="pane-popup">
         <div class="card">
@@ -1673,12 +1681,12 @@ body.dark .pane-topbar {
           <div class="card-head">
             <div class="card-title-wrap">
               <span class="card-accent"></span>
-              <span class="card-title" data-i18n="voiceTitle">🎙 多语种自然发音设置（Edge 神经语音）</span>
+              <span class="card-title" data-i18n="voiceTitle">🎙 多语种自然发音设置</span>
             </div>
             <button class="btn btn-ghost" type="button" id="btnResetVoices" style="padding:5px 10px;font-size:12px;" data-i18n="voiceReset">恢复全部自动推荐</button>
           </div>
           <div style="font-size:12.5px;color:var(--text-muted);line-height:1.55;" data-i18n="voiceDesc">
-            默认自动为每种语言优选 Microsoft Edge Online (Natural) 自然语音，并实时同步到 StudyPop 单词本；你也可以按语言分别挑选喜欢的发音人并点击试听。
+            默认自动为每种语言优选自然发音人，并实时同步到 StudyPop 单词本；你也可以按语言分别挑选喜欢的发音人并点击试听。
           </div>
           <div class="setting-row">
             <span style="font-size:13px;font-weight:600;" data-i18n="voiceRateLbl">朗读语速</span>
@@ -1859,6 +1867,27 @@ body.dark .pane-topbar {
               <button type="button" class="dialect-btn active" data-theme="dark" data-i18n="themeDark">🌙 深色</button>
               <button type="button" class="dialect-btn" data-theme="light" data-i18n="themeLight">☀️ 浅色</button>
             </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-row-info">
+              <span class="setting-row-title" data-i18n="updateLbl">版本与远程更新</span>
+              <span class="setting-row-desc" id="remoteVerLabel">v3.6.0</span>
+            </div>
+            <button type="button" class="btn btn-soft" id="btnCheckUpdate" data-i18n="btnCheckUpdate">检查更新</button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-row-info">
+              <span class="setting-row-title" data-i18n="analyticsConsentLbl">匿名活跃统计</span>
+              <span class="setting-row-desc" data-i18n="analyticsConsentDesc">每日最多上报一次随机 UUID 与版本号，不收集 IP、硬件指纹或个人数据</span>
+            </div>
+            <label class="toggle-label">
+              <span class="switch">
+                <input type="checkbox" id="chkAnalyticsConsent" checked />
+                <span class="slider"></span>
+              </span>
+            </label>
           </div>
         </div>
 
@@ -2050,7 +2079,7 @@ const EXTRA_I18N = {
     navPopup: "定时弹窗提醒", navSizes: "弹窗尺寸", navVoice: "语音与发音", navGrammar: "纠错与热键", navTranslate: "翻译与大模型", navGeneral: "通用与外观",
     subPopup: "配置闪卡弹出频率、学习卡片组、复习策略与自动朗读",
     subSizes: "按卡片题型或单个卡片组自定义右下角弹窗宽高",
-    subVoice: "优选 Microsoft Edge Online (Natural) 多语种神经语音并实时同步到单词本",
+    subVoice: "按语言自定义自然发音人与朗读语速，实时同步到单词本",
     subGrammar: "离线多语种拼写语法纠错、划词热键录制与自定义白名单词典",
     subTranslate: "配置免费极速翻译或自定义 OpenAI / DeepSeek / Ollama 大模型接口",
     subGeneral: "切换 8 种界面语言、明暗主题、开机静默自启与全局快捷键一览",
@@ -2060,6 +2089,8 @@ const EXTRA_I18N = {
     autoStartDesc: "登录 Windows 时静默启动到系统托盘（无需管理员权限）",
     themeLbl: "界面主题", themeDesc: "在深色与浅色外观之间自由切换", themeDark: "🌙 深色", themeLight: "☀️ 浅色",
     hkOverviewTitle: "全局快捷键一览", autoDelayLbl: "停顿纠错延迟：", customLbl: "自定义", secUnit: "秒", lookupTargetLbl: "划词译为：", lookupAutoOpt: "自动（外语↔中文）",
+    updateLbl: "版本与远程更新", btnCheckUpdate: "检查更新", checkingUpd: "检查中…", upToDate: "已是最新版本", updateAvail: "发现新版本", forceUpdateReq: "需要强制升级", btnDownloadUpd: "前往下载", btnSkipVer: "忽略此版本",
+    analyticsConsentLbl: "匿名活跃统计", analyticsConsentDesc: "每日最多上报一次随机 UUID 与版本号，不收集 IP、硬件指纹或个人数据",
     defDeck: "默认卡片组", popModeLbl: "复习策略：", popPosLbl: "弹出位置：", posBr: "↘ 始终右下角（推荐）", posCenter: "◎ 始终居中", popAutoSpeakLbl: "弹出自动朗读",
     btnStartRemind: "开始弹窗提醒", btnRemindRunning: "✓ 提醒已启用",
     selectAllDecks: "☐ 全选全部卡片组", deselectAllDecks: "☑ 全不选", noneDeckSelected: "未选择卡片组",
@@ -2080,8 +2111,8 @@ const EXTRA_I18N = {
     apiModelLbl: "模型名称（如 deepseek-chat / gpt-4o-mini / qwen2.5）", apiSave: "保存翻译设置",
     wordsTitle: "添加自定义白名单单词", wordsLbl: "输入专有名词或技术缩写（空格或换行分隔，加入后不再误报拼写错误）",
     wordsPh: "例如：StudyPop Obsidian DeepSeek Rustacean", wordsSave: "保存到词典",
-    voiceTitle: "🎙 多语种自然发音设置（Edge 神经语音）",
-    voiceDesc: "默认自动为每种语言优选 Microsoft Edge Online (Natural) 自然语音，并实时同步到 StudyPop 单词本；你也可以按语言分别挑选喜欢的发音人并试听。",
+    voiceTitle: "🎙 多语种自然发音设置",
+    voiceDesc: "默认自动为每种语言优选自然发音人，并实时同步到 StudyPop 单词本；你也可以按语言分别挑选喜欢的发音人并试听。",
     voiceRateLbl: "朗读语速", voiceReset: "恢复全部自动推荐", voiceAuto: "✨ 自动推荐", voiceOffline: "离线 · ", voiceSysDef: "系统默认", voicePreview: "▶ 试听",
     cancel: "取消", done: "完成", savedOk: "已保存", hkWait: "等待按键…", hkPrompt: "请按下组合键 (Esc取消)", hkNeedMod: "需带 Ctrl/Alt/Shift 或 F1-F12",
     promptNewDeck: "新建卡片组（支持 :: 嵌套子组，如 英语::Unit 1）：", toastPopupNow: "已弹出一轮复习卡片", toastApiSaved: "翻译引擎配置已保存", toastVoiceReset: "已恢复全部自动推荐发音"
@@ -2091,7 +2122,7 @@ const EXTRA_I18N = {
     navPopup: "Timed Popups", navSizes: "Popup Sizes", navVoice: "Voices & TTS", navGrammar: "Proofread & Hotkeys", navTranslate: "Translate & LLM", navGeneral: "General & Appearance",
     subPopup: "Configure flashcard popup interval, study decks, review mode, and auto-speak",
     subSizes: "Customize bottom-right popup dimensions per card category or individual deck",
-    subVoice: "Select Microsoft Edge Online (Natural) neural voices per language, synced with StudyPop Vocab",
+    subVoice: "Customize natural pronunciation voices and speech speed per language, synced with StudyPop Vocab",
     subGrammar: "Offline multi-language proofreading, lookup hotkey recorder, and custom whitelist dictionary",
     subTranslate: "Configure free fast translation or a custom OpenAI / DeepSeek / Ollama API endpoint",
     subGeneral: "Switch 8 interface languages, dark/light theme, Windows startup, and view global hotkeys",
@@ -2101,6 +2132,8 @@ const EXTRA_I18N = {
     autoStartDesc: "Start quietly in the system tray when signing in to Windows (no admin needed)",
     themeLbl: "Appearance Theme", themeDesc: "Switch between dark and light interface themes", themeDark: "🌙 Dark", themeLight: "☀️ Light",
     hkOverviewTitle: "Global Shortcuts Reference", autoDelayLbl: "Pause before check:", customLbl: "Custom", secUnit: "s", lookupTargetLbl: "Translate to:", lookupAutoOpt: "Auto (Foreign ↔ ZH)",
+    updateLbl: "Version & Remote Updates", btnCheckUpdate: "Check for Updates", checkingUpd: "Checking…", upToDate: "Up to date", updateAvail: "Update available", forceUpdateReq: "Required update", btnDownloadUpd: "Download", btnSkipVer: "Skip",
+    analyticsConsentLbl: "Anonymous Usage Stats", analyticsConsentDesc: "Sends at most 1 daily UTC ping with a random UUID and app version (no IP or hardware ID)",
     defDeck: "Default Deck", popModeLbl: "Mode:", popPosLbl: "Position:", posBr: "↘ Bottom-Right (Recommended)", posCenter: "◎ Centered", popAutoSpeakLbl: "Auto-Speak on Popup",
     btnStartRemind: "Start Reminders", btnRemindRunning: "✓ Reminders Active",
     selectAllDecks: "☐ Select All", deselectAllDecks: "☑ Deselect All", noneDeckSelected: "No decks selected",
@@ -2121,8 +2154,8 @@ const EXTRA_I18N = {
     apiModelLbl: "Model Name (e.g. deepseek-chat / gpt-4o-mini / qwen2.5)", apiSave: "Save API Settings",
     wordsTitle: "Custom Whitelist Dictionary", wordsLbl: "Enter proper nouns or abbreviations (separated by spaces or new lines) to ignore during spell-check:",
     wordsPh: "e.g. StudyPop Obsidian DeepSeek Rustacean", wordsSave: "Save to Dictionary",
-    voiceTitle: "🎙 Multi-Language Natural Voices (Edge Neural)",
-    voiceDesc: "Automatically selects Microsoft Edge Online (Natural) voices per language and syncs with StudyPop Vocab. You can pick any preferred voice and preview it below.",
+    voiceTitle: "🎙 Multi-Language Natural Voices",
+    voiceDesc: "Automatically selects clear, natural pronunciation voices per language and syncs with StudyPop Vocab. Pick any preferred voice and preview it below.",
     voiceRateLbl: "Speech Rate", voiceReset: "Reset All to Auto", voiceAuto: "✨ Auto Best", voiceOffline: "Offline · ", voiceSysDef: "System Default", voicePreview: "▶ Test",
     cancel: "Cancel", done: "Done", savedOk: "Saved", hkWait: "Listening…", hkPrompt: "Press shortcut (Esc cancels)", hkNeedMod: "Use Ctrl/Alt/Shift or F1-F12",
     promptNewDeck: "New deck name (supports :: nested decks, e.g. English::Unit 1):", toastPopupNow: "Review popup launched", toastApiSaved: "Translation API settings saved", toastVoiceReset: "Reset all voices to Auto"
@@ -2132,7 +2165,7 @@ const EXTRA_I18N = {
     navPopup: "Ajastetut kortit", navSizes: "Ikkunakoot", navVoice: "Puheäänet", navGrammar: "Oikoluku & Pikanäppäimet", navTranslate: "Käännös & LLM", navGeneral: "Yleiset & Ulkoasu",
     subPopup: "Aseta ponnahdusväli, korttipakat, kertaustila ja automaattinen ääneenluku",
     subSizes: "Mukauta kortti-ikkunoiden kokoja korttityypin tai pakan mukaan",
-    subVoice: "Valitse Microsoft Edge Online (Natural) -puheäänet kullekin kielelle",
+    subVoice: "Valitse luonnolliset puheäänet kullekin kielelle",
     subGrammar: "Paikallinen monikielinen oikoluku, hakupikanäppäin ja oma sanakirja",
     subTranslate: "Määritä ilmainen pikakäännös tai oma OpenAI / Ollama LLM API",
     subGeneral: "Käyttöliittymän kieli, tumma/vaalea teema, käynnistys ja pikanäppäimet",
@@ -2142,6 +2175,8 @@ const EXTRA_I18N = {
     autoStartDesc: "Käynnistä hiljaisesti ilmoitusalueelle Windowsiin kirjautuessa",
     themeLbl: "Teema", themeDesc: "Vaihda tumman ja vaalean teeman välillä", themeDark: "🌙 Tumma", themeLight: "☀️ Vaalea",
     hkOverviewTitle: "Pikanäppäimet", autoDelayLbl: "Tarkistusviive:", customLbl: "Oma", secUnit: "s", lookupTargetLbl: "Käännä kielelle:", lookupAutoOpt: "Automaattinen (↔ Kiina)",
+    updateLbl: "Versio & päivitykset", btnCheckUpdate: "Tarkista päivitykset", checkingUpd: "Tarkistetaan…", upToDate: "Ajan tasalla", updateAvail: "Päivitys saatavilla", forceUpdateReq: "Pakollinen päivitys", btnDownloadUpd: "Lataa", btnSkipVer: "Ohita",
+    analyticsConsentLbl: "Nimetön käyttötilasto", analyticsConsentDesc: "Enintään 1 nimetön UTC-ilmoitus päivässä (ei IP-osoitetta tai henkilötietoja)",
     defDeck: "Oletuspakka", popModeLbl: "Tila:", popPosLbl: "Sijainti:", posBr: "↘ Oikea alakulma", posCenter: "◎ Keskitetty", popAutoSpeakLbl: "Automaattinen ääneenluku",
     btnStartRemind: "Käynnistä muistutukset", btnRemindRunning: "✓ Muistutukset päällä",
     selectAllDecks: "☐ Valitse kaikki", deselectAllDecks: "☑ Poista valinnat", noneDeckSelected: "Ei pakkoja valittuna",
@@ -2149,7 +2184,7 @@ const EXTRA_I18N = {
     apiTitle: "Käännösmoottori & LLM API", apiFree: "Ilmainen pikakäännös", apiLlm: "Oma LLM API",
     apiUrlLbl: "API Base URL", apiKeyLbl: "API Key", apiModelLbl: "Mallin nimi", apiSave: "Tallenna",
     wordsTitle: "Oma sanakirja", wordsLbl: "Syötä sanat välilyönnillä tai rivinvaihdolla eroteltuna:", wordsPh: "StudyPop Obsidian", wordsSave: "Tallenna",
-    voiceTitle: "🎙 Luonnolliset puheäänet", voiceDesc: "Valitsee automaattisesti Microsoft Edge Online (Natural) -äänet jokaiselle kielelle.",
+    voiceTitle: "🎙 Luonnolliset puheäänet", voiceDesc: "Valitsee automaattisesti luonnolliset puheäänet jokaiselle kielelle.",
     voiceRateLbl: "Puhenopeus", voiceReset: "Palauta oletukset", voiceAuto: "✨ Automaattinen", voiceOffline: "Paikallinen · ", voiceSysDef: "Järjestelmä", voicePreview: "▶ Kuuntele",
     cancel: "Peruuta", done: "Valmis", savedOk: "Tallennettu", hkWait: "Odotetaan…", hkPrompt: "Paina näppäinyhdistelmää (Esc)", hkNeedMod: "Käytä Ctrl/Alt/Shift tai F1-F12",
     promptNewDeck: "Uuden pakan nimi (esim. Suomi::Osa 1):", toastPopupNow: "Kertausikkuna avattu", toastApiSaved: "API-asetukset tallennettu", toastVoiceReset: "Äänet palautettu automaattisiksi"
@@ -2159,7 +2194,7 @@ const EXTRA_I18N = {
     navPopup: "Schemalagda kort", navSizes: "Popup-storlek", navVoice: "Röster & TTS", navGrammar: "Rättstavning & Genvägar", navTranslate: "Översättning & LLM", navGeneral: "Allmänt & Utseende",
     subPopup: "Ställ in intervall, kortlekar, repetitionsläge och automatisk uppläsning",
     subSizes: "Anpassa popup-storlekar efter korttyp eller enskild kortlek",
-    subVoice: "Välj Microsoft Edge Online (Natural)-röster per språk",
+    subVoice: "Välj naturliga röster per språk",
     subGrammar: "Offline-rättstavning, snabbknapp för uppslag och egen ordlista",
     subTranslate: "Konfigurera gratis snabböversättning eller eget LLM API",
     subGeneral: "Språk, mörkt/ljust tema, autostart och snabbkommandon",
@@ -2169,6 +2204,8 @@ const EXTRA_I18N = {
     autoStartDesc: "Starta tyst i systemfältet när Windows startar",
     themeLbl: "Tema", themeDesc: "Växla mellan mörkt och ljust utseende", themeDark: "🌙 Mörkt", themeLight: "☀️ Ljust",
     hkOverviewTitle: "Globala genvägar", autoDelayLbl: "Paus före kontroll:", customLbl: "Anpassad", secUnit: "s", lookupTargetLbl: "Översätt till:", lookupAutoOpt: "Auto (↔ Kinesiska)",
+    updateLbl: "Version & uppdateringar", btnCheckUpdate: "Sök efter uppdateringar", checkingUpd: "Söker…", upToDate: "Uppdaterad", updateAvail: "Ny version tillgänglig", forceUpdateReq: "Obligatorisk uppdatering", btnDownloadUpd: "Ladda ner", btnSkipVer: "Hoppa över",
+    analyticsConsentLbl: "Anonym statistik", analyticsConsentDesc: "Skickar högst 1 anonym UTC-ping per dag (ingen IP eller persondata)",
     defDeck: "Standardlek", popModeLbl: "Läge:", popPosLbl: "Position:", posBr: "↘ Nedre högra", posCenter: "◎ Centrerad", popAutoSpeakLbl: "Läs upp automatiskt",
     btnStartRemind: "Starta påminnelser", btnRemindRunning: "✓ Påminnelser aktiva",
     selectAllDecks: "☐ Markera alla", deselectAllDecks: "☑ Avmarkera alla", noneDeckSelected: "Inga kortlekar valda",
@@ -2176,7 +2213,7 @@ const EXTRA_I18N = {
     apiTitle: "Översättningsmotor & LLM API", apiFree: "Gratis snabböversättning", apiLlm: "Anpassat LLM API",
     apiUrlLbl: "API Base URL", apiKeyLbl: "API Key", apiModelLbl: "Modellnamn", apiSave: "Spara",
     wordsTitle: "Egen ordlista", wordsLbl: "Ange egna ord separerade med mellanslag eller radbrytning:", wordsPh: "StudyPop Obsidian", wordsSave: "Spara",
-    voiceTitle: "🎙 Naturliga röster", voiceDesc: "Väljer automatiskt Microsoft Edge Online (Natural)-röster per språk.",
+    voiceTitle: "🎙 Naturliga röster", voiceDesc: "Väljer automatiskt naturliga röster per språk.",
     voiceRateLbl: "Talhastighet", voiceReset: "Återställ alla", voiceAuto: "✨ Auto", voiceOffline: "Offline · ", voiceSysDef: "Systemstandard", voicePreview: "▶ Testa",
     cancel: "Avbryt", done: "Klar", savedOk: "Sparat", hkWait: "Väntar…", hkPrompt: "Tryck genväg (Esc avbryter)", hkNeedMod: "Använd Ctrl/Alt/Shift eller F1-F12",
     promptNewDeck: "Nytt namn på kortlek (t.ex. Svenska::Del 1):", toastPopupNow: "Repetitionskort öppnade", toastApiSaved: "API-inställningar sparade", toastVoiceReset: "Alla röster återställda"
@@ -2186,7 +2223,7 @@ const EXTRA_I18N = {
     navPopup: "Zeitgesteuerte Popups", navSizes: "Popup-Größen", navVoice: "Stimmen & TTS", navGrammar: "Korrektur & Kürzel", navTranslate: "Übersetzung & LLM", navGeneral: "Allgemein & Design",
     subPopup: "Intervall, Lernstapel, Wiederholungsmodus und automatisches Vorlesen festlegen",
     subSizes: "Popup-Größen pro Kartentyp oder einzelnem Stapel anpassen",
-    subVoice: "Microsoft Edge Online (Natural)-Stimmen je Sprache auswählen",
+    subVoice: "Natürliche Stimmen je Sprache auswählen",
     subGrammar: "Offline-Rechtschreibprüfung, Suchkürzel und eigenes Wörterbuch",
     subTranslate: "Kostenlose Schnellübersetzung oder eigene LLM-API einrichten",
     subGeneral: "Sprache, dunkles/helles Design, Autostart und globale Tastenkürzel",
@@ -2196,6 +2233,8 @@ const EXTRA_I18N = {
     autoStartDesc: "Beim Windows-Start still im Infobereich starten",
     themeLbl: "Design", themeDesc: "Zwischen dunklem und hellem Design wechseln", themeDark: "🌙 Dunkel", themeLight: "☀️ Hell",
     hkOverviewTitle: "Globale Tastenkürzel", autoDelayLbl: "Prüfverzögerung:", customLbl: "Eigene", secUnit: "s", lookupTargetLbl: "Übersetzen in:", lookupAutoOpt: "Auto (↔ Chinesisch)",
+    updateLbl: "Version & Updates", btnCheckUpdate: "Nach Updates suchen", checkingUpd: "Prüfe…", upToDate: "Aktuell", updateAvail: "Update verfügbar", forceUpdateReq: "Pflicht-Update", btnDownloadUpd: "Herunterladen", btnSkipVer: "Überspringen",
+    analyticsConsentLbl: "Anonyme Nutzungsstatistik", analyticsConsentDesc: "Max. 1 anonymer UTC-Ping pro Tag (keine IP oder Hardware-ID)",
     defDeck: "Standardstapel", popModeLbl: "Modus:", popPosLbl: "Position:", posBr: "↘ Unten rechts", posCenter: "◎ Zentriert", popAutoSpeakLbl: "Automatisch vorlesen",
     btnStartRemind: "Erinnerungen starten", btnRemindRunning: "✓ Erinnerungen aktiv",
     selectAllDecks: "☐ Alle auswählen", deselectAllDecks: "☑ Alle abwählen", noneDeckSelected: "Keine Stapel gewählt",
@@ -2203,7 +2242,7 @@ const EXTRA_I18N = {
     apiTitle: "Übersetzung & LLM API", apiFree: "Kostenlose Schnellübersetzung", apiLlm: "Eigene LLM API",
     apiUrlLbl: "API Base URL", apiKeyLbl: "API Key", apiModelLbl: "Modellname", apiSave: "Speichern",
     wordsTitle: "Eigenes Wörterbuch", wordsLbl: "Wörter mit Leerzeichen oder Zeilenumbruch eingeben:", wordsPh: "StudyPop Obsidian", wordsSave: "Speichern",
-    voiceTitle: "🎙 Natürliche Stimmen", voiceDesc: "Wählt automatisch Microsoft Edge Online (Natural)-Stimmen pro Sprache.",
+    voiceTitle: "🎙 Natürliche Stimmen", voiceDesc: "Wählt automatisch natürliche Stimmen pro Sprache.",
     voiceRateLbl: "Sprechgeschwindigkeit", voiceReset: "Alle zurücksetzen", voiceAuto: "✨ Auto", voiceOffline: "Offline · ", voiceSysDef: "Systemstandard", voicePreview: "▶ Test",
     cancel: "Abbrechen", done: "Fertig", savedOk: "Gespeichert", hkWait: "Warte…", hkPrompt: "Tastenkombination drücken (Esc)", hkNeedMod: "Ctrl/Alt/Shift oder F1-F12",
     promptNewDeck: "Neuer Stapelname (z. B. Deutsch::Teil 1):", toastPopupNow: "Lernkarten geöffnet", toastApiSaved: "API-Einstellungen gespeichert", toastVoiceReset: "Stimmen zurückgesetzt"
@@ -2213,7 +2252,7 @@ const EXTRA_I18N = {
     navPopup: "Rappels programmés", navSizes: "Tailles popup", navVoice: "Voix & Audio", navGrammar: "Correction & Raccourcis", navTranslate: "Traduction & LLM", navGeneral: "Général & Apparence",
     subPopup: "Réglez l'intervalle, les paquets, le mode de révision et la lecture auto",
     subSizes: "Personnalisez la taille des fenêtres par type de carte ou par paquet",
-    subVoice: "Choisissez les voix neuronales Microsoft Edge Online (Natural) par langue",
+    subVoice: "Choisissez les voix naturelles par langue",
     subGrammar: "Correction hors ligne, raccourci de recherche et dictionnaire personnalisé",
     subTranslate: "Configurez la traduction gratuite rapide ou votre API LLM personnalisée",
     subGeneral: "Langue, thème sombre/clair, démarrage Windows et raccourcis globaux",
@@ -2223,6 +2262,8 @@ const EXTRA_I18N = {
     autoStartDesc: "Démarrer discrètement dans la zone de notification Windows",
     themeLbl: "Thème", themeDesc: "Basculer entre le thème sombre et clair", themeDark: "🌙 Sombre", themeLight: "☀️ Clair",
     hkOverviewTitle: "Raccourcis globaux", autoDelayLbl: "Délai avant correction :", customLbl: "Perso", secUnit: "s", lookupTargetLbl: "Traduire en :", lookupAutoOpt: "Auto (↔ Chinois)",
+    updateLbl: "Version & mises à jour", btnCheckUpdate: "Vérifier les mises à jour", checkingUpd: "Vérification…", upToDate: "À jour", updateAvail: "Mise à jour disponible", forceUpdateReq: "Mise à jour requise", btnDownloadUpd: "Télécharger", btnSkipVer: "Ignorer",
+    analyticsConsentLbl: "Statistiques anonymes", analyticsConsentDesc: "Au plus 1 ping UTC anonyme par jour (aucune IP ni donnée personnelle)",
     defDeck: "Paquet par défaut", popModeLbl: "Mode :", popPosLbl: "Position :", posBr: "↘ En bas à droite", posCenter: "◎ Centré", popAutoSpeakLbl: "Lecture audio auto",
     btnStartRemind: "Démarrer les rappels", btnRemindRunning: "✓ Rappels actifs",
     selectAllDecks: "☐ Tout sélectionner", deselectAllDecks: "☑ Tout désélectionner", noneDeckSelected: "Aucun paquet",
@@ -2230,7 +2271,7 @@ const EXTRA_I18N = {
     apiTitle: "Moteur de traduction & LLM API", apiFree: "Traduction gratuite rapide", apiLlm: "API LLM personnalisée",
     apiUrlLbl: "API Base URL", apiKeyLbl: "Clé API", apiModelLbl: "Nom du modèle", apiSave: "Enregistrer",
     wordsTitle: "Dictionnaire personnalisé", wordsLbl: "Saisissez des mots séparés par des espaces ou retours à la ligne :", wordsPh: "StudyPop Obsidian", wordsSave: "Enregistrer",
-    voiceTitle: "🎙 Voix naturelles (Edge)", voiceDesc: "Sélectionne automatiquement les voix Microsoft Edge Online (Natural) par langue.",
+    voiceTitle: "🎙 Voix naturelles", voiceDesc: "Sélectionne automatiquement des voix naturelles par langue.",
     voiceRateLbl: "Vitesse", voiceReset: "Tout réinitialiser", voiceAuto: "✨ Auto", voiceOffline: "Hors ligne · ", voiceSysDef: "Système", voicePreview: "▶ Tester",
     cancel: "Annuler", done: "Terminé", savedOk: "Enregistré", hkWait: "Écoute…", hkPrompt: "Appuyez sur le raccourci (Esc)", hkNeedMod: "Ctrl/Alt/Shift ou F1-F12",
     promptNewDeck: "Nouveau paquet (ex. Français::Unité 1) :", toastPopupNow: "Cartes ouvertes", toastApiSaved: "API enregistrée", toastVoiceReset: "Voix réinitialisées"
@@ -2240,7 +2281,7 @@ const EXTRA_I18N = {
     navPopup: "Avisos programados", navSizes: "Tamaños popup", navVoice: "Voces y Audio", navGrammar: "Corrección y Atajos", navTranslate: "Traducción y LLM", navGeneral: "General y Apariencia",
     subPopup: "Configura el intervalo, mazos, estrategia de repaso y lectura automática",
     subSizes: "Personaliza el tamaño de la ventana por tipo de tarjeta o mazo",
-    subVoice: "Elige voces neuronales Microsoft Edge Online (Natural) para cada idioma",
+    subVoice: "Elige voces naturales para cada idioma",
     subGrammar: "Corrección sin conexión, atajo de búsqueda y diccionario personalizado",
     subTranslate: "Configura la traducción gratuita o tu propia API LLM (OpenAI / Ollama)",
     subGeneral: "Idioma, tema oscuro/claro, inicio con Windows y atajos globales",
@@ -2250,6 +2291,8 @@ const EXTRA_I18N = {
     autoStartDesc: "Iniciar en segundo plano en la bandeja de Windows",
     themeLbl: "Tema", themeDesc: "Cambiar entre modo oscuro y claro", themeDark: "🌙 Oscuro", themeLight: "☀️ Claro",
     hkOverviewTitle: "Atajos globales", autoDelayLbl: "Pausa antes de corregir:", customLbl: "Personalizado", secUnit: "s", lookupTargetLbl: "Traducir a:", lookupAutoOpt: "Auto (↔ Chino)",
+    updateLbl: "Versión y actualizaciones", btnCheckUpdate: "Buscar actualizaciones", checkingUpd: "Comprobando…", upToDate: "Actualizado", updateAvail: "Actualización disponible", forceUpdateReq: "Actualización obligatoria", btnDownloadUpd: "Descargar", btnSkipVer: "Omitir",
+    analyticsConsentLbl: "Estadísticas anónimas", analyticsConsentDesc: "Máximo 1 ping UTC anónimo al día (sin IP ni datos personales)",
     defDeck: "Mazo por defecto", popModeLbl: "Modo:", popPosLbl: "Posición:", posBr: "↘ Abajo derecha", posCenter: "◎ Centrado", popAutoSpeakLbl: "Lectura automática",
     btnStartRemind: "Iniciar recordatorios", btnRemindRunning: "✓ Recordatorios activos",
     selectAllDecks: "☐ Seleccionar todo", deselectAllDecks: "☑ Deseleccionar todo", noneDeckSelected: "Sin mazos",
@@ -2257,7 +2300,7 @@ const EXTRA_I18N = {
     apiTitle: "Motor de traducción y LLM API", apiFree: "Traducción rápida gratuita", apiLlm: "API LLM personalizada",
     apiUrlLbl: "API Base URL", apiKeyLbl: "API Key", apiModelLbl: "Nombre del modelo", apiSave: "Guardar",
     wordsTitle: "Diccionario personalizado", wordsLbl: "Introduce palabras separadas por espacios o saltos de línea:", wordsPh: "StudyPop Obsidian", wordsSave: "Guardar",
-    voiceTitle: "🎙 Voces naturales (Edge)", voiceDesc: "Selecciona automáticamente voces Microsoft Edge Online (Natural) para cada idioma.",
+    voiceTitle: "🎙 Voces naturales", voiceDesc: "Selecciona automáticamente voces naturales para cada idioma.",
     voiceRateLbl: "Velocidad", voiceReset: "Restablecer todo", voiceAuto: "✨ Auto", voiceOffline: "Sin conexión · ", voiceSysDef: "Sistema", voicePreview: "▶ Probar",
     cancel: "Cancelar", done: "Listo", savedOk: "Guardado", hkWait: "Escuchando…", hkPrompt: "Pulsa el atajo (Esc cancela)", hkNeedMod: "Usa Ctrl/Alt/Shift o F1-F12",
     promptNewDeck: "Nuevo mazo (ej. Español::Unidad 1):", toastPopupNow: "Tarjetas abiertas", toastApiSaved: "Configuración API guardada", toastVoiceReset: "Voces restablecidas"
@@ -2267,7 +2310,7 @@ const EXTRA_I18N = {
     navPopup: "定時ポップアップ", navSizes: "ウィンドウサイズ", navVoice: "音声・読み上げ", navGrammar: "校正・ショートカット", navTranslate: "翻訳・LLM API", navGeneral: "一般・外観",
     subPopup: "表示間隔、学習デッキ、復習モード、自動読み上げを設定します",
     subSizes: "カード種別やデッキごとに右下ポップアップのサイズを調整します",
-    subVoice: "言語ごとに Microsoft Edge Online (Natural) 音声を選択・試聴できます",
+    subVoice: "言語ごとに自然な音声を選択・試聴できます",
     subGrammar: "オフライン多言語校正、選択検索ホットキー、ユーザー辞書を設定します",
     subTranslate: "無料高速翻訳またはカスタム OpenAI / DeepSeek / Ollama API を設定します",
     subGeneral: "表示言語、ダーク/ライトテーマ、スタートアップ起動、ショートカット一覧",
@@ -2277,6 +2320,8 @@ const EXTRA_I18N = {
     autoStartDesc: "Windows サインイン時にトレイへ静かに自動起動します",
     themeLbl: "外観テーマ", themeDesc: "ダークモードとライトモードを切り替えます", themeDark: "🌙 ダーク", themeLight: "☀️ ライト",
     hkOverviewTitle: "グローバルショートカット一覧", autoDelayLbl: "入力停止後の校正待機：", customLbl: "カスタム", secUnit: "秒", lookupTargetLbl: "翻訳先言語：", lookupAutoOpt: "自動（外国語↔中国語）",
+    updateLbl: "バージョン・アップデート", btnCheckUpdate: "更新を確認", checkingUpd: "確認中…", upToDate: "最新バージョンです", updateAvail: "新しいバージョンがあります", forceUpdateReq: "必須アップデート", btnDownloadUpd: "ダウンロード", btnSkipVer: "スキップ",
+    analyticsConsentLbl: "匿名利用統計", analyticsConsentDesc: "1日最大1回の匿名UUID・バージョンのみ送信（IP・個人情報は収集しません）",
     defDeck: "デフォルトデッキ", popModeLbl: "モード：", popPosLbl: "表示位置：", posBr: "↘ 常に右下（推奨）", posCenter: "◎ 常に中央", popAutoSpeakLbl: "ポップアップ自動読み上げ",
     btnStartRemind: "リマインダー開始", btnRemindRunning: "✓ リマインダー有効",
     selectAllDecks: "☐ すべて選択", deselectAllDecks: "☑ すべて解除", noneDeckSelected: "デッキ未選択",
@@ -2284,7 +2329,7 @@ const EXTRA_I18N = {
     apiTitle: "翻訳エンジン・LLM API 設定", apiFree: "無料高速翻訳 (Keep-Alive)", apiLlm: "カスタム LLM API",
     apiUrlLbl: "API Base URL", apiKeyLbl: "API Key（ローカル Ollama は空欄可）", apiModelLbl: "モデル名", apiSave: "保存",
     wordsTitle: "ユーザー辞書に追加", wordsLbl: "スペースまたは改行区切りで単語を入力：", wordsPh: "StudyPop Obsidian", wordsSave: "保存",
-    voiceTitle: "🎙 多言語ナチュラル音声設定（Edge）", voiceDesc: "言語ごとに Microsoft Edge Online (Natural) 音声を自動選択します。",
+    voiceTitle: "🎙 多言語ナチュラル音声設定", voiceDesc: "言語ごとに自然な音声を自動選択します。",
     voiceRateLbl: "読み上げ速度", voiceReset: "すべて自動に戻す", voiceAuto: "✨ 自動推奨", voiceOffline: "オフライン · ", voiceSysDef: "システム既定", voicePreview: "▶ 試聴",
     cancel: "キャンセル", done: "完了", savedOk: "保存しました", hkWait: "入力待ち…", hkPrompt: "キーを押してください (Esc取消)", hkNeedMod: "Ctrl/Alt/Shift または F1-F12",
     promptNewDeck: "新しいデッキ名（例：英語::Unit 1）：", toastPopupNow: "カードを表示しました", toastApiSaved: "API設定を保存しました", toastVoiceReset: "音声を自動設定に戻しました"
@@ -2547,6 +2592,9 @@ function renderState(data) {
   }
   renderLangPicker();
   document.getElementById("chkAutoSelect").checked = !!c.auto_select_all;
+  const chkAna = document.getElementById("chkAnalyticsConsent");
+  if (chkAna) chkAna.checked = c.analytics_consent !== false;
+  renderRemoteStatus(data.remote_status);
 
   state.selectedProvider = c.translate_provider === "openai" ? "openai" : "auto";
   document.querySelectorAll("#provSeg .seg-btn").forEach(b => {
@@ -2739,6 +2787,96 @@ document.getElementById("btnOpenStudy").addEventListener("click", async () => {
 
 document.getElementById("chkAutoStart").addEventListener("change", (e) => {
   saveConfigPatch({ auto_start: e.target.checked }, t("savedOk"));
+});
+
+document.getElementById("chkAnalyticsConsent").addEventListener("change", (e) => {
+  saveConfigPatch({ analytics_consent: e.target.checked }, t("savedOk"));
+});
+
+function renderRemoteStatus(rs) {
+  if (!rs) return;
+  const verEl = document.getElementById("remoteVerLabel");
+  if (verEl) {
+    const cur = rs.current_version || "3.6.0";
+    if (rs.status === "optional_update" || rs.status === "force_update") {
+      verEl.textContent = `v${cur} → v${rs.latest_version} · ${rs.status === "force_update" ? t("forceUpdateReq") : t("updateAvail")}`;
+    } else {
+      verEl.textContent = `v${cur} · ${t("upToDate")}`;
+    }
+  }
+  const banner = document.getElementById("remoteBanner");
+  const bTitle = document.getElementById("remoteBannerTitle");
+  const bDesc = document.getElementById("remoteBannerDesc");
+  const bActs = document.getElementById("remoteBannerActions");
+  if (!banner || !bTitle || !bDesc || !bActs) return;
+  bActs.innerHTML = "";
+
+  if (rs.status === "maintenance") {
+    banner.style.display = "flex";
+    bTitle.textContent = "Maintenance";
+    bDesc.textContent = rs.reason || "";
+  } else if (rs.status === "force_update" || rs.status === "optional_update") {
+    banner.style.display = "flex";
+    bTitle.textContent = `${rs.status === "force_update" ? t("forceUpdateReq") : t("updateAvail")}: v${rs.latest_version}`;
+    bDesc.textContent = rs.release_notes || "";
+    if (rs.download_url) {
+      const a = document.createElement("a");
+      a.className = "btn btn-primary";
+      a.href = rs.download_url;
+      a.target = "_blank";
+      a.rel = "noreferrer";
+      a.textContent = t("btnDownloadUpd");
+      a.style.textDecoration = "none";
+      bActs.appendChild(a);
+    }
+    if (rs.status === "optional_update" && rs.allow_skip) {
+      const skip = document.createElement("button");
+      skip.type = "button";
+      skip.className = "btn btn-ghost";
+      skip.textContent = t("btnSkipVer");
+      skip.addEventListener("click", async () => {
+        const r = await api("/api/remote/skip", "POST", { version: rs.latest_version });
+        renderRemoteStatus(r.remote_status);
+      });
+      bActs.appendChild(skip);
+    }
+  } else if (rs.announcement && rs.announcement.title) {
+    banner.style.display = "flex";
+    bTitle.textContent = rs.announcement.title;
+    bDesc.textContent = rs.announcement.content || "";
+    const ok = document.createElement("button");
+    ok.type = "button";
+    ok.className = "btn btn-ghost";
+    ok.textContent = t("done");
+    ok.addEventListener("click", async () => {
+      const r = await api("/api/remote/dismiss-announcement", "POST", { id: rs.announcement.id || "ann" });
+      renderRemoteStatus(r.remote_status);
+    });
+    bActs.appendChild(ok);
+  } else {
+    banner.style.display = "none";
+  }
+}
+
+document.getElementById("btnCheckUpdate").addEventListener("click", async () => {
+  const btn = document.getElementById("btnCheckUpdate");
+  btn.disabled = true;
+  btn.textContent = t("checkingUpd");
+  try {
+    const r = await api("/api/remote/check", "POST", {});
+    renderRemoteStatus(r.remote_status);
+    if (r.ok) {
+      const st = r.remote_status;
+      showToast(st && (st.status === "optional_update" || st.status === "force_update")
+        ? `${t("updateAvail")}: v${st.latest_version}`
+        : t("upToDate"));
+    } else {
+      showToast(r.error || "Check failed");
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = t("btnCheckUpdate");
+  }
 });
 
 // Popup Sizes state & handlers

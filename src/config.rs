@@ -78,6 +78,8 @@ pub struct AppConfig {
     pub popup_sizes: PopupSizeConfig, // Per-category & per-deck popup dimensions
     pub tts_voices: BTreeMap<String, String>, // Per-language preferred voice name (empty = auto Edge Natural)
     pub tts_rate: f64,             // Speech rate (0.6 ~ 1.5, default 0.95)
+    pub analytics_consent: bool,   // Anonymous UTC daily active heartbeat consent (user toggleable)
+    pub remote_config_url: String, // Static remote version config URL (default: https://update.juhani.top/config/studypop/windows/x64/stable.json)
 }
 
 impl AppConfig {
@@ -192,6 +194,8 @@ impl Default for AppConfig {
             popup_sizes: PopupSizeConfig::default(),
             tts_voices: BTreeMap::new(),
             tts_rate: 0.95,
+            analytics_consent: true,
+            remote_config_url: "https://update.juhani.top/config/studypop/windows/x64/stable.json".to_string(),
         }
     }
 }

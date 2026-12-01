@@ -4,15 +4,15 @@
 
 # StudyPop
 
-**Lightweight Pure-Rust Windows Suite for Offline Multi-Language Proofreading, Live Input Translation,  Spaced-Repetition Flashcards**
+**Lightweight Pure-Rust Windows Suite for Offline Multi-Language Proofreading, Instant Word Lookup, Live Bi-Directional Input Translation & Spaced-Repetition Flashcards**
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-0078D4?style=flat-square&logo=windows)
 ![Language](https://img.shields.io/badge/Built%20with-Pure%20Rust-DEA584?style=flat-square&logo=rust)
 ![Offline](https://img.shields.io/badge/Proofreading-100%25%20Offline-10B981?style=flat-square)
-![Version](https://img.shields.io/badge/Release-v3.5.0-10B981?style=flat-square)
+![Version](https://img.shields.io/badge/Release-v3.6.0-10B981?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-3B82F6?style=flat-square)
 
-**🌐 Language:**
+**🌐 Documentation Language:**
 **English** ·
 [简体中文](docs/README.zh-CN.md) ·
 [Suomi](docs/README.fi.md) ·
@@ -22,7 +22,7 @@
 [Español](docs/README.es.md) ·
 [日本語](docs/README.ja.md)
 
-No subscription · No account login · 100% offline multi-language proofreading · Local SRS flashcards with Edge Natural neural voices
+No subscription · No account required · 100% offline proofreading · Natural multi-language pronunciation · Portable SRS flashcards
 
 </div>
 
@@ -30,103 +30,106 @@ No subscription · No account login · 100% offline multi-language proofreading 
 
 ## Table of Contents
 
-1. [How to Add Offline Language Packs (Example: Finnish)](#1-how-to-add-offline-language-packs-example-finnish)
-2. [Natural Neural Pronunciation & Per-Language Voices (New in v3.0.0)](#2-natural-neural-pronunciation--per-language-voices-new-in-v210)
-3. [Interface Preview](#3-interface-preview)
-4. [Core Features](#4-core-features)
+1. [Interface & Workflow Preview](#1-interface--workflow-preview)
+2. [Core Features](#2-core-features)
+3. [How to Add Offline Language Packs (Example: Finnish)](#3-how-to-add-offline-language-packs-example-finnish)
+4. [Multi-Language Pronunciation Settings](#4-multi-language-pronunciation-settings)
 5. [Global Hotkeys](#5-global-hotkeys)
 6. [Download & Quick Start](#6-download--quick-start)
 7. [Build from Source](#7-build-from-source)
 
 ---
 
-## 1. How to Add Offline Language Packs (Example: Finnish)
+## 1. Interface & Workflow Preview
 
-StudyPop ships with the built-in **Harper English grammar & spell engine** out of the box. For 21 additional languages (**Finnish, Swedish, German, Norwegian, Danish, French, Spanish, Italian, Portuguese, Dutch, Chinese, Japanese, Korean, Polish, Russian, etc.**).
-
-> **Tip:** The language dropdown is ordered for Nordic & European learners: **English → Finnish (`Suomi`) → Swedish (`Svenska`) → German (`Deutsch`) → Norwegian (`Norsk`) → ...**
-
-### Method 1: One-Click Install Inside StudyPop (Recommended — Finnish Example)
+### 1.1 Real-Time Offline English & Multi-Language Grammar Proofreading
+Catch grammar and spelling mistakes anywhere you type — with customizable pause delay (`0.8s / 1.5s / 2.5s / 4.0s` or custom), wavy-underlined error highlights, one-key `F2` fix acceptance, and direct `+ Add to Vocab`:
 
 <p align="center">
-  <img src="docs/screenshots/finnish-lang-pack.png" alt="Add Finnish Offline Language Pack" width="820" />
+  <img src="docs/screenshots/grammar-proofread.png" alt="StudyPop Grammar Proofreading" width="760" />
 </p>
 
-1. Open **StudyPop Settings** (double-click the StudyPop tray icon in the bottom-right taskbar or press `Ctrl+Alt+H`).
-2. In the bottom card (**Multi-Language Proofreading & Hotkeys**), open the **Proofread Lang** dropdown in the top-right corner.
-3. Find **Finnish (`芬兰语 Suomi`)** right below **English ✓**, and click the green **Add Pack (`添加语言包`)** button next to it:
-   - A green **`✓`** means the offline language pack is already installed and ready to use.
-   - Clicking **Add Pack** triggers a Windows administrator prompt (UAC) — click **Yes**.
-4. StudyPop silently installs the official Windows Basic Typing capability (`Language.Basic~~~fi-FI~0.0.1.0`) in the background (typically 15–60 seconds).
-5. Once complete, a green **`✓`** appears next to **Finnish (`Suomi`)**. Select it (or leave it on **Auto Detect**) to enjoy instant offline Finnish proofreading across any editor, browser, or chat app!
-
-### Method 2: Manual Install via Windows Settings (For Restricted/Enterprise PCs)
-
-1. Open **Windows Settings** (`Win + I`) → **Time & language** → **Language & region**.
-2. Click **Add a language**, search for **Suomi (Finnish)**, and click **Next**.
-3. Keep only **Basic typing** checked (no need for Speech or Windows display language) and click **Install**.
-4. Return to **StudyPop Settings** and reopen the language dropdown — **Finnish ✓** will light up automatically.
-
-### Method 3 (Optional): Custom LLM API for Deep Contextual Rewriting
-
-If you also want deep sentence-level grammar polishing in Finnish, German, English, etc., click **Translate / LLM API** in Settings and enter any OpenAI-compatible endpoint (**DeepSeek / OpenAI / local Ollama**).
-
----
-
-## 2. Natural Neural Pronunciation & Per-Language Voices (New in v3.0.0)
+### 1.2 Global Hotkey Word Lookup (`Ctrl+Q`)
+Highlight any word or sentence in any app to see phonetics, multiple meanings grouped by part of speech, English dictionary definitions, and save straight into your chosen study deck (supporting 22 target translation languages):
 
 <p align="center">
-  <img src="docs/screenshots/voice-settings.png" alt="Per-Language Edge Natural Voice Settings" width="820" />
+  <img src="docs/screenshots/word-lookup.png" alt="StudyPop Word Lookup Popup" width="760" />
 </p>
 
+### 1.3 Live Bi-Directional Input Translate HUD (`Ctrl+Alt+T`)
+Type naturally in a dark floating bar, watch the translation update live as you type across any language pair, and press `Enter` to insert directly into your active chat, email, or document:
 
-- **Per-Language Voice Selection & Instant Preview**: Click **🎙 Voices** in `StudyPop` or `StudyPop Settings` to choose your favorite voice independently for each of 11 languages, adjust playback speed (`0.70x ~ 1.30x`), and click **▶ Preview** to audition immediately. Settings sync automatically across both apps.
-- **Smart Card Language Detection**: Automatically detects each flashcard's language from its deck name (e.g., `Finnish::Daily`, `芬兰语::日常`, `German`) and text heuristics so every language speaks with its own native voice — including in the native bottom-right desktop flashcard popup.
+<p align="center">
+  <img src="docs/screenshots/live-translate-hud.png" alt="StudyPop Live Translate HUD" width="760" />
+</p>
 
----
+### 1.4 Bottom-Right Scheduled Flashcard Popups
+Reinforce vocabulary effortlessly throughout the day with unobtrusive bottom-right popups (with optional auto-pronunciation, adaptive sizing by card type, and SM-2 spaced repetition ratings):
 
-## 3. Interface Preview
+<p align="center">
+  <img src="docs/screenshots/popup-flashcard.png" alt="StudyPop Bottom-Right Flashcard Popup" width="480" />
+</p>
 
-### StudyPop Settings
-Minimalist dark UI (with light/dark toggle), 8-language auto-OS interface, launch at startup, scheduled flashcard engine, and multi-language proofreading:
+### 1.5 Vocabulary & Spaced-Repetition Workbench (`StudyPopVocab`)
+12-week review heatmap, SM-2 spaced repetition, 19 Anki-class card types, nested deck sidebar, and offline `.apkg` / `.csv` / `.md` import & export:
+
+<p align="center">
+  <img src="docs/screenshots/harperstudy-review.png" alt="StudyPop Vocabulary Flashcard Review" width="840" />
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/harperstudy-decks.png" alt="StudyPop Nested Deck Tree Manager" width="840" />
+</p>
+
+### 1.6 Redesigned Sidebar Settings & Multi-Select Study Decks
+Clean two-column desktop settings with instant tab switching, light/dark themes, 8-language interface localization, and nested deck selection for scheduled popups:
 
 <p align="center">
   <img src="docs/screenshots/harperwin-settings.png" alt="StudyPop Settings" width="820" />
 </p>
 
-### Multi-Select Popup Study Decks
-Anki-style nested sub-decks (`Parent::Child`). Click **📂 Select Decks ▾** to pick multiple decks for bottom-right timed review popups (selecting a parent automatically includes all nested sub-decks):
-
 <p align="center">
   <img src="docs/screenshots/popup-study-decks.png" alt="Multi-Select Popup Study Decks" width="820" />
 </p>
 
-### StudyPop Local Vocabulary & SRS Flashcards
-12-week review heatmap, SM-2 spaced repetition, flashcards, spelling & cloze active recall, and Markdown / CSV export:
+---
 
-<p align="center">
-  <img src="docs/screenshots/harperstudy-review.png" alt="StudyPop Flashcard Review" width="820" />
-</p>
+## 2. Core Features
 
-### Nested Deck Tree & Live Popup Bell Toggle
-Create, rename, or delete nested decks in **📂 Manage Decks** and toggle **`🔔 Popup` / `🔕 Off`** on any deck row with instant two-way sync to `StudyPop`:
-
-<p align="center">
-  <img src="docs/screenshots/harperstudy-decks.png" alt="StudyPop Deck Tree Manager" width="820" />
-</p>
+- **System-Wide Offline Multi-Language Proofreading**: Built-in English grammar & spell engine out of the box plus 21 Windows offline language packs (Finnish, Swedish, German, Norwegian, Danish, French, Spanish, Italian, Portuguese, Dutch, Chinese, Japanese, Korean, Polish, Russian, etc.). Supports customizable pause-before-check delay (`0.3s – 10.0s`) and custom whitelist dictionaries.
+- **Multi-Meaning Lookup & 22 Target Languages (`Ctrl+Q`, customizable)**: Instant phonetics, grouped part-of-speech translations, English dictionary definitions, and one-click saving to any nested deck.
+- **Live Bi-Directional Input Translate HUD (`Ctrl+Alt+T`)**: Translate sentences in real time as you type and commit straight into any active application with `Enter`. Supports free fast translation or any OpenAI-compatible LLM API (DeepSeek / OpenAI / Ollama).
+- **19 Built-In Anki-Class Card Types (100% Offline)**: Words, Sentences, Basic Q&A, Bidirectional Reverse, Multi-Cloze (`{{c1::...}}`), Dual-Sided Image Cards, Image Occlusion, Type Answer, True/False, Single & Multiple Choice, Offline LaTeX Math, 9-Language Syntax-Highlighted Coding Cards, Ordering, Matching, Audio Listening, Video Study, Error Log, and Scenario Cards.
+- **Adaptive Scheduled Popups**: Anchored to the bottom-right corner by default, dynamically sizing for text vs. rich-media cards, with **Smart Cycle** & **Due Only** modes, auto-pronunciation toggle, and live two-way deck bell sync (`🔔 Popup` / `🔕 Muted`).
+- **Full 8-Language Interface**: Seamless switching across English, Simplified Chinese, Finnish, Swedish, German, French, Spanish, and Japanese.
+- **Portable, Fast & Privacy-First**: Pure Rust native binaries (`StudyPop.exe` + `StudyPopVocab.exe`), 100% local `vocab.json` & `media/` storage, silent Windows startup option, and lightweight background update checks.
 
 ---
 
-## 4. Core Features
+## 3. How to Add Offline Language Packs (Example: Finnish)
 
-- **19 Built-In Anki-Class Card Types (New in v3.0.0 — 100% Offline)**: Words, Sentences, Basic Q&A, Bidirectional Reverse (auto-paired), Multi-Cloze (`{{c1::...}}` / `{{c2::...}}` auto-split), **Unified Front/Back Image Cards** (drag/drop or `Ctrl+V` paste front & back images with instant flip, compare-front toggle, zoom & optional glance timer), **Image Occlusion** (mouse drag-box editor + click-to-peek), Type Answer (char-by-char diff), True/False, **Single & Multiple Choice**, **Offline LaTeX Math Renderer** (fractions, roots, sums, integrals, matrices, live preview), **9-Language Syntax-Highlighted Coding Cards**, **Ordering** & **Matching** interactive cards, **Audio Listening** & **Video Study** (local `media/` with HTTP 206 Range seeking, 0.5x–1.5x speed & loop), **Error Log**, and **Scenario Cards**.
-- **Adaptive Rich-Media Scheduled Popups (New in v3.0.0)**: Compact bottom-right (`480×540`) for text cards, automatically expanding to wide centered view (`720×650`) for image/occlusion/video/code/math/interactive cards, plus one-click `⤢ Expand` (`880×740`) and configurable **Smart Auto / Bottom-Right / Centered** placement in Settings.
-- **Full 8-Language UI Parity (New in v3.0.0)**: Every window, modal, Translate HUD, deck manager, voice picker, card creator, and SRS interval badge switches seamlessly across English, Chinese, Finnish, Swedish, German, French, Spanish, and Japanese.
-- **System-Wide Offline Multi-Language Proofreading**: Stitch dark rounded proofreading card following your cursor (red wavy underline on error word, error type badge, full corrected sentence preview, `✓ Accept (F2)`, `+ Add to Vocab`, and `🔊` natural audio) for both real-time typing and `Ctrl+Alt+G`; built-in English engine + 21 Windows offline language packs with full European diacritics (`ä, ö, å, ü, ß, é, ñ`) support.
-- **Live Input Translate HUD (`Ctrl+Alt+T`)**: Rounded dark floating bar that translates as you type and commits straight into any active app on `Enter`.
-- **Global Lookup & Save (`Ctrl+Q`, customizable)**: Highlight any word or sentence anywhere to look it up and save directly to a chosen deck (automatically remembering your latest default deck).
-- **Scheduled Flashcard Engine**: Unlimited interval (`≥ 1` min, default `1` min) & batch size (`≥ 1` card), **🔁 Smart Cycle** & **📅 Due Only** modes, multi-deck tree selection, and natural multi-language audio playback.
-- **Ultra-Light & Privacy-First**: Pure Rust native binaries, 100% local `vocab.json` + `media/` storage, optional Windows Startup, isolated extension-free app window with zero sign-in popups.
+StudyPop includes English proofreading out of the box. For 21 additional languages, StudyPop uses Windows' built-in offline language packs — free, completely offline, and requiring no API key.
+
+<p align="center">
+  <img src="docs/screenshots/finnish-lang-pack.png" alt="Add Finnish Offline Language Pack" width="820" />
+</p>
+
+1. Open **StudyPop Settings** (double-click the system tray icon or press `Ctrl+Alt+H`) and go to **Proofread & Hotkeys**.
+2. Open the **Proofread Lang** dropdown in the top-right corner of the card.
+3. Click **Add Pack** next to **Suomi (Finnish)** (or any other language) and approve the Windows UAC prompt.
+4. Once installed, a green **`✓`** appears and offline proofreading works across any app immediately.
+
+---
+
+## 4. Multi-Language Pronunciation Settings
+
+<p align="center">
+  <img src="docs/screenshots/voice-settings.png" alt="Multi-Language Pronunciation Settings" width="820" />
+</p>
+
+- **Automatic Per-Language Voice Selection**: Automatically matches clear, natural pronunciation for each language across flashcards, popups, and lookup cards.
+- **Independent Voice & Speed Controls**: Open **Voices & TTS** in Settings (or **Voices** in `StudyPopVocab`) to pick your preferred voice per language, tune playback speed (`0.70x – 1.30x`), and preview immediately.
+- **Smart Language Detection**: Automatically detects card language from deck names (e.g. `Finnish::Daily`, `German::Phrases`) and card text.
 
 ---
 
@@ -135,16 +138,16 @@ Create, rename, or delete nested decks in **📂 Manage Decks** and toggle **`�
 | Hotkey | Action | Customizable |
 | :--- | :--- | :---: |
 | `Ctrl + Q` | Look up selected word/sentence & save to a study deck | ✅ Record in Settings |
-| `Ctrl + Alt + T` | Toggle Live Input Translate HUD (`Enter` to insert) | — |
+| `Ctrl + Alt + T` | Toggle Live Bi-Directional Input Translate HUD (`Enter` to insert) | — |
 | `Ctrl + Alt + G` | Manually proofread & fix selected text | — |
-| `F2` | Accept current proofreading bubble suggestion | — |
+| `F2` | Accept current proofreading card suggestion | — |
 | `Ctrl + Alt + H` | Open **StudyPop Settings** | — |
 
 ---
 
 ## 6. Download & Quick Start
 
-1. Go to the **[Releases](https://github.com/Bluck2022/StudyPop/releases)** page and download **`StudyPop-v3.0.0-win-x64.zip`** (or both `StudyPop.exe` and `StudyPopVocab.exe`).
+1. Go to the **[Releases](https://github.com/Bluck2022/StudyPop/releases)** page and download **`StudyPop-v3.6.0-win-x64.zip`** (or both `StudyPop.exe` and `StudyPopVocab.exe`).
 2. Extract both `.exe` files into the same folder.
 3. Double-click **`StudyPop.exe`** to launch (portable, no installer needed; Windows 10/11 x64).
 
