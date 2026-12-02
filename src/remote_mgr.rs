@@ -6,26 +6,52 @@
 //! - Idempotent UTC once-per-day `POST /v1/heartbeat` decoupled from core app functionality
 
 use crate::config::{app_dir, load_config};
+#[cfg(windows)]
 use crate::win_util::to_wide;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
+#[cfg(windows)]
 use std::ffi::c_void;
 use std::fs;
 use std::path::PathBuf;
+#[cfg(windows)]
 use std::ptr::{null, null_mut};
 use std::sync::{Mutex, OnceLock};
 use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
+#[cfg(windows)]
 use windows_sys::Win32::Networking::WinHttp::*;
 
 pub const APP_ID: &str = "studypop";
 pub const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
+
+#[cfg(windows)]
 pub const PLATFORM: &str = "windows";
+#[cfg(target_os = "macos")]
+pub const PLATFORM: &str = "macos";
+#[cfg(not(any(windows, target_os = "macos")))]
+pub const PLATFORM: &str = "linux";
+
+#[cfg(target_arch = "aarch64")]
+pub const ARCH: &str = "arm64";
+#[cfg(not(target_arch = "aarch64"))]
 pub const ARCH: &str = "x64";
+
 pub const CHANNEL: &str = "stable";
+
+#[cfg(windows)]
 pub const DEFAULT_STATIC_CONFIG_URL: &str =
     "https://update.juhani.top/config/studypop/windows/x64/stable.json";
+#[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+pub const DEFAULT_STATIC_CONFIG_URL: &str =
+    "https://update.juhani.top/config/studypop/macos/arm64/stable.json";
+#[cfg(all(target_os = "macos", target_arch = "x86_64"))]
+pub const DEFAULT_STATIC_CONFIG_URL: &str =
+    "https://update.juhani.top/config/studypop/macos/x64/stable.json";
+#[cfg(not(any(windows, target_os = "macos")))]
+pub const DEFAULT_STATIC_CONFIG_URL: &str =
+    "https://update.juhani.top/config/studypop/linux/x64/stable.json";
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(default)]
@@ -332,6 +358,7 @@ fn compare_semver(a: &str, b: &str) -> i32 {
     }
 }
 
+#[cfg(windows)]
 fn parse_https_url(url: &str) -> Option<(String, u16, String)> {
     let rest = url.strip_prefix("https://")?;
     let (host_port, path) = match rest.find('/') {
@@ -350,6 +377,7 @@ fn parse_https_url(url: &str) -> Option<(String, u16, String)> {
 }
 
 /// Lightweight WinHTTP HTTPS request returning `(status_code, etag, body)`.
+#[cfg(windows)]
 fn winhttp_https_call(
     method: &str,
     url: &str,
@@ -495,6 +523,76 @@ fn winhttp_https_call(
         WinHttpCloseHandle(session);
         Ok((status, etag, String::from_utf8_lossy(&out).into_owned()))
     }
+}
+
+/// Lightweight HTTPS request via built-in `/usr/bin/curl` on macOS/Unix returning `(status_code, etag, body)`.
+#[cfg(not(windows))]
+fn winhttp_https_call(
+    method: &str,
+    url: &str,
+    if_none_match: Option<&str>,
+    json_body: Option<&str>,
+) -> Result<(u32, Option<String>, String), String> {
+    if !url.starts_with("https://") {
+        return Err("Invalid HTTPS URL".to_string());
+    }
+    let mut cmd = std::process::Command::new("curl");
+    cmd.args([
+        "-sS",
+        "-i",
+        "--max-time",
+        "6",
+        "-A",
+        "StudyPop-RMC/1.0",
+        "-X",
+        method,
+    ]);
+    if let Some(etag) = if_none_match {
+        if !etag.is_empty() {
+            cmd.args(["-H", &format!("If-None-Match: {}", etag)]);
+        }
+    }
+    if let Some(body) = json_body {
+        cmd.args(["-H", "Content-Type: application/json", "--data-raw", body]);
+    }
+    cmd.arg(url);
+
+    let out = cmd.output().map_err(|e| format!("curl spawn failed: {}", e))?;
+    if !out.status.success() {
+        return Err(format!(
+            "curl failed: {}",
+            String::from_utf8_lossy(&out.stderr).trim()
+        ));
+    }
+    let raw = String::from_utf8_lossy(&out.stdout).into_owned();
+    let (hdr_block, body) = if let Some(idx) = raw.find("\r\n\r\n") {
+        (&raw[..idx], raw[idx + 4..].to_string())
+    } else if let Some(idx) = raw.find("\n\n") {
+        (&raw[..idx], raw[idx + 2..].to_string())
+    } else {
+        (raw.as_str(), String::new())
+    };
+    let mut status: u32 = 0;
+    let mut etag: Option<String> = None;
+    for (i, line) in hdr_block.lines().enumerate() {
+        let l = line.trim();
+        if i == 0 && l.starts_with("HTTP/") {
+            if let Some(code_str) = l.split_whitespace().nth(1) {
+                status = code_str.parse::<u32>().unwrap_or(0);
+            }
+        } else if let Some((k, v)) = l.split_once(':') {
+            if k.trim().eq_ignore_ascii_case("etag") {
+                let val = v.trim();
+                if !val.is_empty() {
+                    etag = Some(val.to_string());
+                }
+            }
+        }
+    }
+    if status == 0 {
+        return Err("Failed to parse HTTP status".to_string());
+    }
+    Ok((status, etag, body))
 }
 
 /// Start background remote config check + optional UTC daily heartbeat on app startup.

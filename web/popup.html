@@ -196,7 +196,7 @@ html, body {
     <div class="top-right">
       <span class="cnt-pill mono" id="popCounter">1 / 1</span>
       <button class="ico-btn" id="btnExpand" onclick="toggleExpand()" title="放大并居中显示">⤢ 放大</button>
-      <button class="ico-btn" onclick="window.close()" title="关闭 (Esc)">✕</button>
+      <button class="ico-btn" onclick="closePopupWindow()" title="关闭 (Esc)">✕</button>
     </div>
   </div>
 
@@ -273,11 +273,17 @@ function clearGlance() {
   if (glanceTimer) { clearTimeout(glanceTimer); glanceTimer = null; }
 }
 
+function closePopupWindow() {
+  stopPopupAudio();
+  fetch('/api/popup/close', { method: 'POST' }).catch(() => {});
+  window.close();
+}
+
 async function loadSession() {
   try {
     const data = await fetch('/api/popup/session').then(r => r.json());
     if (!data || !data.cards || data.cards.length === 0) {
-      window.close();
+      closePopupWindow();
       return;
     }
     SESSION = Object.assign(SESSION, data);
@@ -287,14 +293,14 @@ async function loadSession() {
     CARD_STATE = resetCardState();
     renderCurrent();
   } catch {
-    window.close();
+    closePopupWindow();
   }
 }
 
 function renderCurrent() {
   clearGlance();
   if (IDX >= SESSION.cards.length) {
-    window.close();
+    closePopupWindow();
     return;
   }
   const c = SESSION.cards[IDX];
@@ -456,7 +462,7 @@ async function grade(rating) {
   clearGlance();
   stopPopupAudio();
   const c = SESSION.cards[IDX];
-  if (!c) { window.close(); return; }
+  if (!c) { closePopupWindow(); return; }
   if (!SESSION.preview_mode) {
     await fetch('/api/popup/grade', {
       method: 'POST', headers: {'Content-Type': 'application/json'},
@@ -587,7 +593,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     const lb = document.getElementById('sp-lightbox');
     if (lb && lb.style.display === 'flex') { lb.style.display = 'none'; return; }
-    window.close();
+    closePopupWindow();
     return;
   }
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;

@@ -1,4 +1,4 @@
-#![windows_subsystem = "windows"]
+#![cfg_attr(windows, windows_subsystem = "windows")]
 
 mod apkg;
 mod config;
@@ -16,18 +16,25 @@ use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
+#[cfg(windows)]
 use std::path::Path;
+#[cfg(windows)]
 use std::process::Command;
+#[cfg(windows)]
 use std::ptr::null;
 use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU16, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::thread;
 use std::time::Duration;
+#[cfg(windows)]
 use windows_sys::Win32::Foundation::{BOOL, HWND, LPARAM};
+#[cfg(windows)]
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+#[cfg(windows)]
 use windows_sys::Win32::UI::HiDpi::{
     SetProcessDpiAwarenessContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2,
 };
+#[cfg(windows)]
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     EnumWindows, GetClassNameW, GetSystemMetrics, GetWindowTextLengthW, GetWindowTextW, IsIconic,
     IsWindowVisible, LoadImageW, SendMessageTimeoutW, SetForegroundWindow, ShowWindow, HICON,
@@ -35,12 +42,16 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     SM_CXICON, SM_CXSMICON, SW_RESTORE, SW_SHOW, WM_GETICON, WM_SETICON,
 };
 
+#[cfg(target_os = "macos")]
+static MACOS_FOCUS_PROXY: OnceLock<tao::event_loop::EventLoopProxy<()>> = OnceLock::new();
+
 const STUDY_HTML: &str = include_str!("../web/study.html");
 const CARD_RENDERER_JS: &str = include_str!("../web/card_renderer.js");
 const STUDY_FAVICON: &[u8] = include_bytes!("../assets/harper_study.ico");
 const DEFAULT_PORT: u16 = 18765;
 static BOUND_PORT: AtomicU16 = AtomicU16::new(DEFAULT_PORT);
 
+#[cfg(windows)]
 const STUDY_WIN_TITLES: &[&str] = &[
     "StudyPop 单词本",
     "StudyPop Vocabulary",
@@ -52,6 +63,7 @@ const STUDY_WIN_TITLES: &[&str] = &[
     "StudyPop 単語帳",
 ];
 
+#[cfg(windows)]
 fn snap_icon_px(px: i32, min_px: i32) -> i32 {
     let target = px.max(min_px);
     for &sz in &[16, 24, 32, 48, 64, 128, 256] {
@@ -62,6 +74,7 @@ fn snap_icon_px(px: i32, min_px: i32) -> i32 {
     256
 }
 
+#[cfg(windows)]
 fn load_study_icon(big: bool) -> HICON {
     unsafe {
         let hinst = GetModuleHandleW(null());
@@ -85,6 +98,7 @@ fn load_study_icon(big: bool) -> HICON {
     }
 }
 
+#[cfg(windows)]
 unsafe fn apply_study_window_icon(hwnd: HWND) {
     if hwnd.is_null() {
         return;
@@ -144,6 +158,7 @@ unsafe fn apply_study_window_icon(hwnd: HWND) {
     }
 }
 
+#[cfg(windows)]
 fn get_win_title(hwnd: HWND) -> String {
     unsafe {
         let len = GetWindowTextLengthW(hwnd);
@@ -156,6 +171,7 @@ fn get_win_title(hwnd: HWND) -> String {
     }
 }
 
+#[cfg(windows)]
 fn is_study_app_title(title: &str) -> bool {
     let t = title.trim();
     if t.is_empty() {
@@ -166,6 +182,7 @@ fn is_study_app_title(title: &str) -> bool {
         .any(|&p| t.starts_with(p) || t.contains(p))
 }
 
+#[cfg(windows)]
 unsafe extern "system" fn enum_find_study_proc(hwnd: HWND, lparam: LPARAM) -> BOOL {
     if IsWindowVisible(hwnd) != 0 || IsIconic(hwnd) != 0 {
         let mut cls = [0u16; 64];
@@ -181,6 +198,7 @@ unsafe extern "system" fn enum_find_study_proc(hwnd: HWND, lparam: LPARAM) -> BO
     1
 }
 
+#[cfg(windows)]
 fn find_study_window_hwnd() -> Option<HWND> {
     let mut found: usize = 0;
     unsafe {
@@ -196,6 +214,7 @@ fn find_study_window_hwnd() -> Option<HWND> {
     }
 }
 
+#[cfg(windows)]
 fn ensure_study_window_icon() {
     if let Some(hwnd) = find_study_window_hwnd() {
         unsafe {
@@ -204,6 +223,10 @@ fn ensure_study_window_icon() {
     }
 }
 
+#[cfg(not(windows))]
+fn ensure_study_window_icon() {}
+
+#[cfg(windows)]
 fn focus_existing_study_window() -> bool {
     if let Some(hwnd) = find_study_window_hwnd() {
         unsafe {
@@ -220,6 +243,21 @@ fn focus_existing_study_window() -> bool {
     false
 }
 
+#[cfg(target_os = "macos")]
+fn focus_existing_study_window() -> bool {
+    if let Some(proxy) = MACOS_FOCUS_PROXY.get() {
+        let _ = proxy.send_event(());
+        return true;
+    }
+    false
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
+fn focus_existing_study_window() -> bool {
+    false
+}
+
+#[cfg(windows)]
 fn spawn_study_icon_enforcer() {
     thread::spawn(|| {
         for _ in 0..120 {
@@ -274,6 +312,7 @@ fn extract_ico_png(ico: &'static [u8], target_size: u16) -> Option<&'static [u8]
 }
 
 fn main() {
+    #[cfg(windows)]
     unsafe {
         SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
     }
@@ -376,12 +415,28 @@ fn main() {
 
     let shutdown = Arc::new(AtomicBool::new(false));
     let last_ping = Arc::new(AtomicI64::new(now_unix()));
+    let no_browser = args.iter().any(|a| a == "--no-browser");
+
+    #[cfg(target_os = "macos")]
+    if !no_browser {
+        let sd_bg = shutdown.clone();
+        let lp_bg = last_ping.clone();
+        thread::spawn(move || {
+            run_http_loop(listener, sd_bg, lp_bg);
+        });
+        run_macos_study_window(port, shutdown);
+        return;
+    }
 
     // Launch standalone modern desktop app window via Edge --app= (fallback Chrome / default browser)
-    if !args.iter().any(|a| a == "--no-browser") {
+    if !no_browser {
         open_app_window(port);
     }
 
+    run_http_loop(listener, shutdown, last_ping);
+}
+
+fn run_http_loop(listener: TcpListener, shutdown: Arc<AtomicBool>, last_ping: Arc<AtomicI64>) {
     let start_ts = now_unix();
     let mut ever_connected = false;
 
@@ -398,7 +453,7 @@ fn main() {
                 thread::sleep(Duration::from_millis(25));
                 let now = now_unix();
                 // Rely on /api/shutdown beacon when window closes; keep a generous 1-hour fallback
-                // so opening native Windows file pickers or minimizing the app never kills the server.
+                // so opening native file pickers or minimizing the app never kills the server.
                 if ever_connected && now - last_ping.load(Ordering::Relaxed) > 3600 {
                     break;
                 }
@@ -413,6 +468,51 @@ fn main() {
     }
 }
 
+#[cfg(target_os = "macos")]
+fn run_macos_study_window(port: u16, shutdown: Arc<AtomicBool>) {
+    use tao::dpi::LogicalSize;
+    use tao::event::{Event, WindowEvent};
+    use tao::event_loop::{ControlFlow, EventLoopBuilder};
+    use tao::window::WindowBuilder;
+    use wry::WebViewBuilder;
+
+    let url = format!("http://127.0.0.1:{}/", port);
+    let event_loop = EventLoopBuilder::<()>::with_user_event().build();
+    let _ = MACOS_FOCUS_PROXY.set(event_loop.create_proxy());
+
+    let window = WindowBuilder::new()
+        .with_title("StudyPop Vocabulary")
+        .with_inner_size(LogicalSize::new(1220.0, 780.0))
+        .with_min_inner_size(LogicalSize::new(900.0, 600.0))
+        .build(&event_loop)
+        .expect("Failed to create StudyPopVocab window");
+
+    let _webview = WebViewBuilder::new()
+        .with_url(&url)
+        .build(&window)
+        .expect("Failed to create StudyPopVocab WebView");
+
+    event_loop.run(move |event, _, control_flow| {
+        *control_flow = ControlFlow::Wait;
+        match event {
+            Event::UserEvent(()) => {
+                window.set_minimized(false);
+                window.set_visible(true);
+                window.set_focus();
+            }
+            Event::WindowEvent {
+                event: WindowEvent::CloseRequested,
+                ..
+            } => {
+                shutdown.store(true, Ordering::Relaxed);
+                *control_flow = ControlFlow::Exit;
+            }
+            _ => {}
+        }
+    });
+}
+
+#[cfg(windows)]
 fn prepare_clean_profile(profile_dir: &Path) {
     let def_dir = profile_dir.join("Default");
     let _ = std::fs::create_dir_all(&def_dir);
@@ -427,6 +527,7 @@ fn prepare_clean_profile(profile_dir: &Path) {
     }
 }
 
+#[cfg(windows)]
 fn open_app_window(port: u16) {
     let url = format!("http://127.0.0.1:{}", port);
     let app_arg = format!("--app={}", url);
@@ -472,6 +573,15 @@ fn open_app_window(port: u16) {
 
     // Fallback to Windows default browser
     let _ = Command::new("cmd").args(["/C", "start", "", &url]).spawn();
+}
+
+#[cfg(not(windows))]
+fn open_app_window(port: u16) {
+    let url = format!("http://127.0.0.1:{}", port);
+    #[cfg(target_os = "macos")]
+    let _ = std::process::Command::new("open").arg(&url).spawn();
+    #[cfg(not(target_os = "macos"))]
+    let _ = std::process::Command::new("xdg-open").arg(&url).spawn();
 }
 
 fn handle_client(mut stream: TcpStream, shutdown: Arc<AtomicBool>, last_ping: Arc<AtomicI64>) {

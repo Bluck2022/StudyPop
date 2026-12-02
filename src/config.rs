@@ -195,8 +195,27 @@ impl Default for AppConfig {
             tts_voices: BTreeMap::new(),
             tts_rate: 0.95,
             analytics_consent: true,
-            remote_config_url: "https://update.juhani.top/config/studypop/windows/x64/stable.json".to_string(),
+            remote_config_url: default_remote_config_url().to_string(),
         }
+    }
+}
+
+pub fn default_remote_config_url() -> &'static str {
+    #[cfg(windows)]
+    {
+        "https://update.juhani.top/config/studypop/windows/x64/stable.json"
+    }
+    #[cfg(all(target_os = "macos", target_arch = "aarch64"))]
+    {
+        "https://update.juhani.top/config/studypop/macos/arm64/stable.json"
+    }
+    #[cfg(all(target_os = "macos", target_arch = "x86_64"))]
+    {
+        "https://update.juhani.top/config/studypop/macos/x64/stable.json"
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        "https://update.juhani.top/config/studypop/linux/x64/stable.json"
     }
 }
 
@@ -286,10 +305,35 @@ pub fn parse_lookup_hotkey(name: &str) -> (u32, u32) {
 }
 
 pub fn app_dir() -> PathBuf {
-    std::env::current_exe()
-        .ok()
-        .and_then(|p| p.parent().map(|d| d.to_path_buf()))
-        .unwrap_or_else(|| PathBuf::from("."))
+    #[cfg(windows)]
+    {
+        std::env::current_exe()
+            .ok()
+            .and_then(|p| p.parent().map(|d| d.to_path_buf()))
+            .unwrap_or_else(|| PathBuf::from("."))
+    }
+    #[cfg(target_os = "macos")]
+    {
+        let base = std::env::var_os("HOME")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from("."))
+            .join("Library")
+            .join("Application Support")
+            .join("StudyPop");
+        let _ = fs::create_dir_all(&base);
+        base
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
+    {
+        let base = std::env::var_os("HOME")
+            .map(PathBuf::from)
+            .unwrap_or_else(|| PathBuf::from("."))
+            .join(".local")
+            .join("share")
+            .join("studypop");
+        let _ = fs::create_dir_all(&base);
+        base
+    }
 }
 
 pub fn config_path() -> PathBuf {
@@ -356,8 +400,8 @@ pub fn mode_label(mode: &str) -> &'static str {
     }
 }
 
-/// Detect Windows OS display language via `kernel32!GetUserDefaultUILanguage`.
-/// Maps primary LANGID to one of our 8 supported UI languages (fallback: "en").
+/// Detect OS display language and map to one of our 8 supported UI languages (fallback: "en").
+#[cfg(windows)]
 pub fn detect_os_ui_lang() -> &'static str {
     use windows_sys::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
     unsafe {
@@ -386,6 +430,32 @@ pub fn detect_os_ui_lang() -> &'static str {
     }
 }
 
+#[cfg(not(windows))]
+pub fn detect_os_ui_lang() -> &'static str {
+    let mut raw = std::env::var("LC_ALL")
+        .or_else(|_| std::env::var("LANG"))
+        .unwrap_or_default();
+    #[cfg(target_os = "macos")]
+    if raw.is_empty() || raw.eq_ignore_ascii_case("C") || raw.eq_ignore_ascii_case("POSIX") {
+        if let Ok(out) = std::process::Command::new("defaults")
+            .args(["read", "-g", "AppleLanguages"])
+            .output()
+        {
+            raw = String::from_utf8_lossy(&out.stdout).into_owned();
+        }
+    }
+    let low = raw.to_ascii_lowercase();
+    for code in ["zh", "fi", "sv", "de", "fr", "es", "ja", "en"] {
+        if low.starts_with(code)
+            || low.contains(&format!("\"{}", code))
+            || low.contains(&format!(" {}", code))
+        {
+            return code;
+        }
+    }
+    "en"
+}
+
 pub fn effective_ui_lang(ui_lang: &str) -> &'static str {
     match ui_lang {
         "zh" => "zh",
@@ -401,20 +471,27 @@ pub fn effective_ui_lang(ui_lang: &str) -> &'static str {
 }
 
 // ---------------------------------------------------------------------------
-// Windows Auto-Start via HKCU\Software\Microsoft\Windows\CurrentVersion\Run
-// (Zero UAC elevation required; starts quietly into tray with --silent)
+// Auto-Start (Windows HKCU Run Registry / macOS LaunchAgent plist)
 // ---------------------------------------------------------------------------
+#[cfg(windows)]
 fn to_wide_z(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(std::iter::once(0)).collect()
 }
 
+#[cfg(windows)]
 const HKEY_CURRENT_USER: isize = -2147483647i32 as isize; // 0x80000001
+#[cfg(windows)]
 const KEY_READ: u32 = 0x20019;
+#[cfg(windows)]
 const KEY_SET_VALUE: u32 = 0x0002;
+#[cfg(windows)]
 const REG_SZ: u32 = 1;
+#[cfg(windows)]
 const RUN_SUBKEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
+#[cfg(windows)]
 const RUN_VALUE_NAME: &str = "StudyPop";
 
+#[cfg(windows)]
 pub fn is_auto_start_enabled() -> bool {
     use std::ffi::c_void;
     use std::ptr::{null, null_mut};
@@ -452,6 +529,7 @@ pub fn is_auto_start_enabled() -> bool {
     }
 }
 
+#[cfg(windows)]
 pub fn set_auto_start(enable: bool) -> Result<(), String> {
     use std::ptr::null_mut;
     use windows_sys::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
@@ -511,4 +589,69 @@ pub fn set_auto_start(enable: bool) -> Result<(), String> {
         reg_close(hkey);
         res
     }
+}
+
+#[cfg(target_os = "macos")]
+fn launch_agent_plist_path() -> PathBuf {
+    std::env::var_os("HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("."))
+        .join("Library")
+        .join("LaunchAgents")
+        .join("com.studypop.app.plist")
+}
+
+#[cfg(target_os = "macos")]
+pub fn is_auto_start_enabled() -> bool {
+    launch_agent_plist_path().exists()
+}
+
+#[cfg(target_os = "macos")]
+pub fn set_auto_start(enable: bool) -> Result<(), String> {
+    let path = launch_agent_plist_path();
+    if enable {
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        }
+        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+        let exe_escaped = exe
+            .to_string_lossy()
+            .replace('&', "&amp;")
+            .replace('<', "&lt;")
+            .replace('>', "&gt;");
+        let plist = format!(
+            r#"<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.studypop.app</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>{}</string>
+    <string>--silent</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+</dict>
+</plist>
+"#,
+            exe_escaped
+        );
+        fs::write(&path, plist).map_err(|e| e.to_string())
+    } else if path.exists() {
+        fs::remove_file(&path).map_err(|e| e.to_string())
+    } else {
+        Ok(())
+    }
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
+pub fn is_auto_start_enabled() -> bool {
+    false
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
+pub fn set_auto_start(_enable: bool) -> Result<(), String> {
+    Ok(())
 }
