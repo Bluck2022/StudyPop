@@ -84,8 +84,7 @@ fn grammar_engine() -> &'static Mutex<GrammarEngine> {
     static G: OnceLock<Mutex<GrammarEngine>> = OnceLock::new();
     G.get_or_init(|| {
         let cfg = load_config();
-        let mut eng = GrammarEngine::new(&cfg.dialect);
-        eng.load_user_words(&crate::config::load_user_words());
+        let eng = GrammarEngine::new(&cfg.dialect, crate::config::load_user_words());
         Mutex::new(eng)
     })
 }
@@ -280,8 +279,8 @@ fn build_popup_session_json() -> Value {
     for c in &s.cards {
         let mut arr = Vec::with_capacity(4);
         for rating in 1u8..=4u8 {
-            let (days, _) = compute_next_schedule(c, rating);
-            arr.push(Value::String(format_duration_lang(days, eff_lang)));
+            let (secs, _, _, _, _, _) = compute_next_schedule(c, rating);
+            arr.push(Value::String(format_duration_lang(secs, eff_lang)));
         }
         previews.insert(c.id.clone(), Value::Array(arr));
     }
@@ -580,7 +579,7 @@ fn handle_client(mut stream: TcpStream) {
             let practice = v.get("practice_cycle").and_then(|x| x.as_bool()).unwrap_or(false);
             if !id.is_empty() {
                 if practice {
-                    let _ = record_practice_review();
+                    let _ = record_practice_review(id);
                 } else {
                     let _ = apply_review(id, rating);
                 }
@@ -642,7 +641,7 @@ fn handle_client(mut stream: TcpStream) {
             if !list.is_empty() {
                 save_user_words(&list);
                 if let Ok(mut eng) = grammar_engine().lock() {
-                    eng.load_user_words(&list);
+                    eng.add_words(&list);
                 }
             }
             send_json(&mut stream, &json!({ "ok": true, "added": list.len() }));
@@ -657,8 +656,8 @@ fn handle_client(mut stream: TcpStream) {
                     .iter()
                     .map(|c| {
                         json!({
-                            "original": c.original,
-                            "replacement": c.replacement,
+                            "from": c.from,
+                            "to": c.to,
                             "kind": c.kind,
                             "message": c.message,
                         })
