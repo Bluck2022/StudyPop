@@ -228,11 +228,7 @@ pub fn unix_to_ymd(ts: i64) -> String {
 }
 
 pub fn vocab_path() -> PathBuf {
-    std::env::current_exe()
-        .ok()
-        .and_then(|p| p.parent().map(|d| d.to_path_buf()))
-        .unwrap_or_else(|| PathBuf::from("."))
-        .join("vocab.json")
+    crate::config::app_dir().join("vocab.json")
 }
 
 pub fn load_store() -> VocabStore {
