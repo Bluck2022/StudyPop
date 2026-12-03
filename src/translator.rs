@@ -1,12 +1,20 @@
 use crate::config::AppConfig;
 use crate::grammar::{FixResult, GrammarChange, GrammarEngine};
+#[cfg(target_os = "macos")]
+use crate::macos_spell as sys_spell;
+#[cfg(windows)]
+use crate::win_spell as sys_spell;
+#[cfg(windows)]
 use crate::win_util::to_wide;
 use serde_json::Value;
 use std::collections::HashMap;
+#[cfg(windows)]
 use std::ffi::c_void;
+#[cfg(windows)]
 use std::ptr::{null, null_mut};
 use std::sync::Mutex;
 use std::time::Instant;
+#[cfg(windows)]
 use windows_sys::Win32::Networking::WinHttp::*;
 
 pub const LANGUAGES: &[(&str, &str)] = &[
@@ -79,14 +87,18 @@ pub struct TranslateResult {
 }
 
 struct WinHttpState {
+    #[cfg(windows)]
     session: *mut c_void,
+    #[cfg(windows)]
     google_conn: *mut c_void,
     cache: HashMap<(String, String, String), (String, String)>,
 }
 
 // WinHTTP handles are thread-safe when serialized via Mutex
+#[cfg(windows)]
 unsafe impl Send for WinHttpState {}
 
+#[cfg(windows)]
 impl Drop for WinHttpState {
     fn drop(&mut self) {
         unsafe {
@@ -108,10 +120,79 @@ impl Translator {
     pub fn new() -> Self {
         Self {
             state: Mutex::new(WinHttpState {
+                #[cfg(windows)]
                 session: null_mut(),
+                #[cfg(windows)]
                 google_conn: null_mut(),
                 cache: HashMap::new(),
             }),
+        }
+    }
+
+    fn do_http(
+        &self,
+        host: &str,
+        port: u16,
+        path: &str,
+        is_https: bool,
+        method: &str,
+        headers: &str,
+        body: Option<&[u8]>,
+    ) -> Result<String, String> {
+        #[cfg(windows)]
+        {
+            let mut st = self.state.lock().map_err(|_| "lock poisoned".to_string())?;
+            let session = Self::ensure_session(&mut st)?;
+            let host_w = to_wide(host);
+            let conn = unsafe { WinHttpConnect(session, host_w.as_ptr(), port, 0) };
+            if conn.is_null() {
+                return Err(format!("WinHttpConnect {} failed", host));
+            }
+            let res = winhttp_request(conn, method, path, is_https, headers, body);
+            unsafe { WinHttpCloseHandle(conn) };
+            res
+        }
+        #[cfg(not(windows))]
+        {
+            curl_http_request(host, port, path, is_https, method, headers, body)
+        }
+    }
+
+    fn do_google_get(&self, path: &str) -> Result<String, String> {
+        #[cfg(windows)]
+        {
+            let mut st = self.state.lock().map_err(|_| "lock poisoned".to_string())?;
+            let session = Self::ensure_session(&mut st)?;
+            if st.google_conn.is_null() {
+                let host = to_wide("translate.googleapis.com");
+                let conn = unsafe { WinHttpConnect(session, host.as_ptr(), 443, 0) };
+                if conn.is_null() {
+                    return Err("WinHttpConnect google failed".to_string());
+                }
+                st.google_conn = conn;
+            }
+            match winhttp_request(st.google_conn, "GET", path, true, "", None) {
+                Ok(b) => Ok(b),
+                Err(_) => {
+                    unsafe {
+                        if !st.google_conn.is_null() {
+                            WinHttpCloseHandle(st.google_conn);
+                            st.google_conn = null_mut();
+                        }
+                    }
+                    let host = to_wide("translate.googleapis.com");
+                    let conn = unsafe { WinHttpConnect(session, host.as_ptr(), 443, 0) };
+                    if conn.is_null() {
+                        return Err("WinHttpConnect retry failed".to_string());
+                    }
+                    st.google_conn = conn;
+                    winhttp_request(st.google_conn, "GET", path, true, "", None)
+                }
+            }
+        }
+        #[cfg(not(windows))]
+        {
+            curl_http_request("translate.googleapis.com", 443, path, true, "GET", "", None)
         }
     }
 
@@ -132,20 +213,7 @@ impl Translator {
             return (String::new(), String::new());
         }
         let path = format!("/api/v2/entries/en/{}", url_encode(&clean.to_lowercase()));
-        let Ok(mut st) = self.state.lock() else {
-            return (String::new(), String::new());
-        };
-        let Ok(session) = Self::ensure_session(&mut st) else {
-            return (String::new(), String::new());
-        };
-        let host = to_wide("api.dictionaryapi.dev");
-        let conn = unsafe { WinHttpConnect(session, host.as_ptr(), 443, 0) };
-        if conn.is_null() {
-            return (String::new(), String::new());
-        }
-        let body = winhttp_request(conn, "GET", &path, true, "", None);
-        unsafe { WinHttpCloseHandle(conn) };
-        let Ok(body) = body else {
+        let Ok(body) = self.do_http("api.dictionaryapi.dev", 443, &path, true, "GET", "", None) else {
             return (String::new(), String::new());
         };
         let Ok(v) = serde_json::from_str::<Value>(&body) else {
@@ -336,6 +404,7 @@ impl Translator {
         }
     }
 
+    #[cfg(windows)]
     fn ensure_session(st: &mut WinHttpState) -> Result<*mut c_void, String> {
         if st.session.is_null() {
             let ua = to_wide("Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
@@ -366,37 +435,7 @@ impl Translator {
             tl,
             url_encode(text)
         );
-        let mut st = self.state.lock().map_err(|_| "lock poisoned".to_string())?;
-        let session = Self::ensure_session(&mut st)?;
-
-        if st.google_conn.is_null() {
-            let host = to_wide("translate.googleapis.com");
-            let conn = unsafe { WinHttpConnect(session, host.as_ptr(), 443, 0) };
-            if conn.is_null() {
-                return Err("WinHttpConnect google failed".to_string());
-            }
-            st.google_conn = conn;
-        }
-
-        let body = match winhttp_request(st.google_conn, "GET", &path, true, "", None) {
-            Ok(b) => b,
-            Err(_) => {
-                // Reconnect once if keep-alive socket closed
-                unsafe {
-                    if !st.google_conn.is_null() {
-                        WinHttpCloseHandle(st.google_conn);
-                        st.google_conn = null_mut();
-                    }
-                }
-                let host = to_wide("translate.googleapis.com");
-                let conn = unsafe { WinHttpConnect(session, host.as_ptr(), 443, 0) };
-                if conn.is_null() {
-                    return Err("WinHttpConnect retry failed".to_string());
-                }
-                st.google_conn = conn;
-                winhttp_request(st.google_conn, "GET", &path, true, "", None)?
-            }
-        };
+        let body = self.do_google_get(&path)?;
 
         let v: Value = serde_json::from_str(&body).map_err(|e| format!("JSON: {}", e))?;
         let mut out = String::new();
@@ -422,36 +461,7 @@ impl Translator {
             tl,
             url_encode(text)
         );
-        let mut st = self.state.lock().map_err(|_| "lock poisoned".to_string())?;
-        let session = Self::ensure_session(&mut st)?;
-
-        if st.google_conn.is_null() {
-            let host = to_wide("translate.googleapis.com");
-            let conn = unsafe { WinHttpConnect(session, host.as_ptr(), 443, 0) };
-            if conn.is_null() {
-                return Err("WinHttpConnect google failed".to_string());
-            }
-            st.google_conn = conn;
-        }
-
-        let body = match winhttp_request(st.google_conn, "GET", &path, true, "", None) {
-            Ok(b) => b,
-            Err(_) => {
-                unsafe {
-                    if !st.google_conn.is_null() {
-                        WinHttpCloseHandle(st.google_conn);
-                        st.google_conn = null_mut();
-                    }
-                }
-                let host = to_wide("translate.googleapis.com");
-                let conn = unsafe { WinHttpConnect(session, host.as_ptr(), 443, 0) };
-                if conn.is_null() {
-                    return Err("WinHttpConnect retry failed".to_string());
-                }
-                st.google_conn = conn;
-                winhttp_request(st.google_conn, "GET", &path, true, "", None)?
-            }
-        };
+        let body = self.do_google_get(&path)?;
 
         let v: Value = serde_json::from_str(&body).map_err(|e| format!("JSON: {}", e))?;
 
@@ -535,16 +545,7 @@ impl Translator {
         let sl = if tl.starts_with("zh") { "en" } else { "zh-CN" };
         let path = format!("/get?q={}&langpair={}%7C{}", url_encode(text), sl, tl);
 
-        let mut st = self.state.lock().map_err(|_| "lock poisoned".to_string())?;
-        let session = Self::ensure_session(&mut st)?;
-        let host = to_wide("api.mymemory.translated.net");
-        let conn = unsafe { WinHttpConnect(session, host.as_ptr(), 443, 0) };
-        if conn.is_null() {
-            return Err("WinHttpConnect mymemory failed".to_string());
-        }
-        let res = winhttp_request(conn, "GET", &path, true, "", None);
-        unsafe { WinHttpCloseHandle(conn) };
-        let body = res?;
+        let body = self.do_http("api.mymemory.translated.net", 443, &path, true, "GET", "", None)?;
         let v: Value = serde_json::from_str(&body).map_err(|e| format!("JSON: {}", e))?;
         let translated = v
             .get("responseData")
@@ -607,16 +608,7 @@ impl Translator {
             headers.push_str(&format!("Authorization: Bearer {}\r\n", cfg.llm_api_key.trim()));
         }
 
-        let mut st = self.state.lock().map_err(|_| "lock poisoned".to_string())?;
-        let session = Self::ensure_session(&mut st)?;
-        let host_w = to_wide(&host);
-        let conn = unsafe { WinHttpConnect(session, host_w.as_ptr(), port, 0) };
-        if conn.is_null() {
-            return Err(format!("连接 {} 失败", host));
-        }
-        let res = winhttp_request(conn, "POST", &path, is_https, &headers, Some(payload.as_bytes()));
-        unsafe { WinHttpCloseHandle(conn) };
-        let body = res?;
+        let body = self.do_http(&host, port, &path, is_https, "POST", &headers, Some(payload.as_bytes()))?;
         let v: Value = serde_json::from_str(&body).map_err(|e| format!("JSON: {}", e))?;
         let content = v
             .get("choices")
@@ -668,7 +660,7 @@ impl Translator {
         }
 
         let eff_lang: &str = if lang == "auto" {
-            if let Some(guessed) = crate::win_spell::guess_non_english_lang(trimmed) {
+            if let Some(guessed) = sys_spell::guess_non_english_lang(trimmed) {
                 guessed
             } else if looks_like_english(trimmed) {
                 "en"
@@ -705,11 +697,11 @@ impl Translator {
                 }
                 Err(llm_err) => {
                     // Graceful fallback to Windows offline spellchecker if language pack is installed
-                    if let Some(tag) = crate::win_spell::resolve_installed_tag(eff_lang) {
-                        if let Ok(fix) = crate::win_spell::check_with_windows_spellchecker(text, &tag) {
+                    if let Some(tag) = sys_spell::resolve_installed_tag(eff_lang) {
+                        if let Ok(fix) = sys_spell::check_with_windows_spellchecker(text, &tag) {
                             return MultiCheckResult {
                                 fix,
-                                engine: format!("Windows 离线拼写 ({}) · LLM回退", tag),
+                                engine: format!("Offline Spell ({}) · Fallback", tag),
                                 note: String::new(),
                                 missing_lang_code: String::new(),
                                 missing_lang_name: String::new(),
@@ -734,11 +726,11 @@ impl Translator {
         }
 
         // Default Scheme B: Windows 10/11 built-in native offline ISpellChecker (zero API, zero network!)
-        if let Some(tag) = crate::win_spell::resolve_installed_tag(eff_lang) {
-            match crate::win_spell::check_with_windows_spellchecker(text, &tag) {
+        if let Some(tag) = sys_spell::resolve_installed_tag(eff_lang) {
+            match sys_spell::check_with_windows_spellchecker(text, &tag) {
                 Ok(fix) => MultiCheckResult {
                     fix,
-                    engine: format!("Windows 系统离线拼写 ({})", tag),
+                    engine: format!("System Offline Spell ({})", tag),
                     note: String::new(),
                     missing_lang_code: String::new(),
                     missing_lang_name: String::new(),
@@ -751,14 +743,14 @@ impl Translator {
                         changes: Vec::new(),
                         elapsed_ms: start.elapsed().as_secs_f64() * 1000.0,
                     },
-                    engine: format!("Windows 离线引擎 ({})", tag),
-                    note: format!("调用 Windows 系统拼写引擎失败：{}", e),
+                    engine: format!("System Offline ({})", tag),
+                    note: format!("System spell check failed: {}", e),
                     missing_lang_code: String::new(),
                     missing_lang_name: String::new(),
                 },
             }
         } else {
-            let disp = crate::win_spell::lang_display_zh(eff_lang);
+            let disp = sys_spell::lang_display_zh(eff_lang);
             MultiCheckResult {
                 fix: FixResult {
                     original: text.to_string(),
@@ -795,16 +787,15 @@ impl Translator {
         let form = format!("text={}&language={}", url_encode(text), url_encode(lt_lang));
         let headers = "Content-Type: application/x-www-form-urlencoded\r\nAccept: application/json\r\n";
 
-        let mut st = self.state.lock().map_err(|_| "lock poisoned".to_string())?;
-        let session = Self::ensure_session(&mut st)?;
-        let host_w = to_wide("api.languagetool.org");
-        let conn = unsafe { WinHttpConnect(session, host_w.as_ptr(), 443, 0) };
-        if conn.is_null() {
-            return Err("无法连接 api.languagetool.org".to_string());
-        }
-        let res = winhttp_request(conn, "POST", "/v2/check", true, headers, Some(form.as_bytes()));
-        unsafe { WinHttpCloseHandle(conn) };
-        let body = res?;
+        let body = self.do_http(
+            "api.languagetool.org",
+            443,
+            "/v2/check",
+            true,
+            "POST",
+            headers,
+            Some(form.as_bytes()),
+        )?;
         let v: Value = serde_json::from_str(&body).map_err(|e| format!("JSON 解析失败: {}", e))?;
 
         let detected = v
@@ -947,16 +938,7 @@ impl Translator {
             headers.push_str(&format!("Authorization: Bearer {}\r\n", cfg.llm_api_key.trim()));
         }
 
-        let mut st = self.state.lock().map_err(|_| "lock poisoned".to_string())?;
-        let session = Self::ensure_session(&mut st)?;
-        let host_w = to_wide(&host);
-        let conn = unsafe { WinHttpConnect(session, host_w.as_ptr(), port, 0) };
-        if conn.is_null() {
-            return Err(format!("连接 {} 失败", host));
-        }
-        let res = winhttp_request(conn, "POST", &path, is_https, &headers, Some(payload.as_bytes()));
-        unsafe { WinHttpCloseHandle(conn) };
-        let body = res?;
+        let body = self.do_http(&host, port, &path, is_https, "POST", &headers, Some(payload.as_bytes()))?;
         let v: Value = serde_json::from_str(&body).map_err(|e| format!("JSON: {}", e))?;
         let raw_content = v
             .get("choices")
@@ -1080,6 +1062,7 @@ fn looks_like_english(text: &str) -> bool {
     true
 }
 
+#[cfg(windows)]
 fn winhttp_request(
     conn: *mut c_void,
     method: &str,
@@ -1172,6 +1155,55 @@ fn winhttp_request(
 
     unsafe { WinHttpCloseHandle(req) };
     result
+}
+
+#[cfg(not(windows))]
+fn curl_http_request(
+    host: &str,
+    port: u16,
+    path: &str,
+    is_https: bool,
+    method: &str,
+    headers: &str,
+    body: Option<&[u8]>,
+) -> Result<String, String> {
+    let scheme = if is_https { "https" } else { "http" };
+    let default_port = if is_https { 443 } else { 80 };
+    let url = if port == default_port {
+        format!("{}://{}{}", scheme, host, path)
+    } else {
+        format!("{}://{}:{}{}", scheme, host, port, path)
+    };
+    let mut cmd = std::process::Command::new("curl");
+    cmd.args([
+        "-sS",
+        "--fail-with-body",
+        "--max-time",
+        "8",
+        "-A",
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)",
+        "-X",
+        method,
+    ]);
+    for line in headers.lines() {
+        let l = line.trim();
+        if !l.is_empty() && l.contains(':') {
+            cmd.args(["-H", l]);
+        }
+    }
+    if let Some(bytes) = body {
+        let s = String::from_utf8_lossy(bytes);
+        cmd.args(["--data-raw", &s]);
+    }
+    cmd.arg(&url);
+    let out = cmd.output().map_err(|e| format!("curl error: {}", e))?;
+    if !out.status.success() {
+        return Err(format!(
+            "HTTP/curl error: {}",
+            String::from_utf8_lossy(&out.stderr).trim()
+        ));
+    }
+    Ok(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
 fn parse_url(url: &str) -> Result<(bool, String, u16, String), String> {

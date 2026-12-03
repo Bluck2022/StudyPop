@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>StudyPop Lookup</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: transparent; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif; color: #f8fafc; overflow: hidden; user-select: none; }
+  .shell { padding: 8px; height: 100vh; display: flex; }
+  .card {
+    flex: 1; display: flex; flex-direction: column;
+    background: #111827; border: 1px solid rgba(148,163,184,0.24);
+    border-radius: 14px; padding: 14px 16px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.52);
+  }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #94a3b8; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meta img { width: 18px; height: 18px; border-radius: 4px; flex-shrink: 0; }
+  .right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  select.deck-sel {
+    background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.45); color: #34d399;
+    border-radius: 8px; padding: 4px 8px; font-size: 12px; font-weight: 600; max-width: 170px; outline: none;
+  }
+  select.deck-sel option { background: #0f172a; color: #f8fafc; }
+  .close-btn { width: 26px; height: 26px; border-radius: 7px; border: 1px solid rgba(148,163,184,0.2); background: #1e293b; color: #94a3b8; cursor: pointer; font-size: 14px; }
+  .close-btn:hover { background: #334155; color: #fff; }
+  .word-row { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; user-select: text; }
+  .word { font-size: 20px; font-weight: 700; color: #f8fafc; word-break: break-word; }
+  .phon { font-size: 14px; color: #cbd5e1; }
+  .body {
+    flex: 1; overflow-y: auto; padding-right: 4px; margin-bottom: 12px; user-select: text;
+    font-size: 14.5px; line-height: 1.55; color: #34d399; white-space: pre-line;
+  }
+  .pos-def { margin-top: 8px; font-size: 13px; color: #a7f3d0; line-height: 1.5; white-space: pre-line; }
+  .loading { color: #94a3b8; font-size: 13.5px; }
+  .actions { display: flex; align-items: center; gap: 7px; flex-wrap: nowrap; }
+  .btn {
+    border-radius: 9px; padding: 7px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+    border: 1px solid rgba(148,163,184,0.24); background: #1e293b; color: #e2e8f0; white-space: nowrap;
+  }
+  .btn:hover { background: #334155; }
+  .btn-primary { background: #10b981; border-color: #10b981; color: #042f2e; }
+  .btn-primary:hover { background: #34d399; }
+  .btn-green { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.45); color: #34d399; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="card">
+    <div class="head">
+      <div class="meta">
+        <img src="/icon-64.png" alt="" />
+        <span id="metaLbl">StudyPop Lookup</span>
+      </div>
+      <div class="right">
+        <select class="deck-sel" id="selDeck"></select>
+        <button class="close-btn" id="btnClose" title="Esc">×</button>
+      </div>
+    </div>
+    <div class="word-row">
+      <span class="word" id="wordTxt"></span>
+      <span class="phon" id="phonTxt"></span>
+    </div>
+    <div class="body">
+      <div id="transTxt" class="loading">Translating…</div>
+      <div id="posDefTxt" class="pos-def"></div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="btnAddWord">+ Add Word</button>
+      <button class="btn btn-green" id="btnAddSent">+ Add Sentence</button>
+      <button class="btn" id="btnCopy">Copy</button>
+      <button class="btn" id="btnSpeak">🔊</button>
+      <button class="btn" id="btnOpenVocab" style="margin-left:auto;">Open Vocab ↗</button>
+    </div>
+  </div>
+</div>
+<script>
+const I18N = {
+  zh: { title: "StudyPop 划词", word: "单词", sent: "句子", src: "来源: ", loading: "正在查询释义…", addW: "+ 加入单词本", addS: "+ 加入句子本", saved: "✓ 已收藏", copy: "复制译文", copied: "✓ 已复制", open: "打开单词本 ↗" },
+  en: { title: "StudyPop Lookup", word: "Word", sent: "Sentence", src: "Source: ", loading: "Looking up…", addW: "+ Add Word", addS: "+ Add Sentence", saved: "✓ Saved", copy: "Copy", copied: "✓ Copied", open: "Open Vocab ↗" },
+  fi: { title: "StudyPop Haku", word: "Sana", sent: "Lause", src: "Lähde: ", loading: "Haetaan…", addW: "+ Lisää sana", addS: "+ Lisää lause", saved: "✓ Tallennettu", copy: "Kopioi", copied: "✓ Kopioitu", open: "Avaa sanasto ↗" },
+  sv: { title: "StudyPop Uppslag", word: "Ord", sent: "Mening", src: "Källa: ", loading: "Söker…", addW: "+ Spara ord", addS: "+ Spara mening", saved: "✓ Sparad", copy: "Kopiera", copied: "✓ Kopierad", open: "Öppna ordlista ↗" },
+  de: { title: "StudyPop Suche", word: "Wort", sent: "Satz", src: "Quelle: ", loading: "Wird geladen…", addW: "+ Wort", addS: "+ Satz", saved: "✓ Gespeichert", copy: "Kopieren", copied: "✓ Kopiert", open: "Vokabeln ↗" },
+  fr: { title: "StudyPop Recherche", word: "Mot", sent: "Phrase", src: "Source : ", loading: "Recherche…", addW: "+ Mot", addS: "+ Phrase", saved: "✓ Enregistré", copy: "Copier", copied: "✓ Copié", open: "Vocabulaire ↗" },
+  es: { title: "StudyPop Búsqueda", word: "Palabra", sent: "Frase", src: "Fuente: ", loading: "Buscando…", addW: "+ Palabra", addS: "+ Frase", saved: "✓ Guardado", copy: "Copiar", copied: "✓ Copiado", open: "Vocabulario ↗" },
+  ja: { title: "StudyPop 辞書", word: "単語", sent: "例文", src: "出典: ", loading: "検索中…", addW: "+ 単語に追加", addS: "+ 例文に追加", saved: "✓ 保存済", copy: "コピー", copied: "✓ コピー済", open: "単語帳を開く ↗" }
+};
+let DATA = null;
+let decksInit = false;
+function closeHud() { fetch('/api/hud/close', { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ kind: 'lookup' }) }).catch(()=>{}); }
+function speakWord() {
+  if (!DATA || !DATA.text) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(DATA.text);
+    u.rate = Number(DATA.tts_rate) || 0.95;
+    window.speechSynthesis.speak(u);
+  } catch {}
+}
+async function saveAs(kind) {
+  if (!DATA || !DATA.text) return;
+  const dict = I18N[DATA.effective_ui_lang] || I18N.en;
+  const deck = document.getElementById('selDeck').value || DATA.default_deck || '默认卡片组';
+  const fullTrans = [DATA.translation, DATA.pos_def].filter(Boolean).join('\n');
+  await fetch('/api/hud/vocab-save', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      kind, text: DATA.text, translation: fullTrans,
+      phonetic: DATA.phonetic || '', pos_def: DATA.pos_def || '',
+      source: DATA.source || '', deck
+    })
+  });
+  document.getElementById(kind === 'word' ? 'btnAddWord' : 'btnAddSent').textContent = dict.saved;
+}
+async function copyTrans() {
+  if (!DATA) return;
+  const dict = I18N[DATA.effective_ui_lang] || I18N.en;
+  const txt = [DATA.translation, DATA.pos_def].filter(Boolean).join('\n');
+  await fetch('/api/hud/copy', { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ text: txt }) });
+  document.getElementById('btnCopy').textContent = dict.copied;
+}
+async function poll() {
+  const res = await fetch('/api/hud/lookup');
+  DATA = await res.json();
+  const dict = I18N[DATA.effective_ui_lang] || I18N.en;
+  const kindLbl = DATA.kind === 'sentence' ? dict.sent : dict.word;
+  const ms = Math.round(DATA.elapsed_ms || 0);
+  document.getElementById('metaLbl').textContent = `${dict.title} · ${kindLbl} · ${dict.src}${DATA.source || 'macOS'} · ${ms}ms`;
+  document.getElementById('wordTxt').textContent = DATA.text || '';
+  document.getElementById('phonTxt').textContent = DATA.phonetic || '';
+
+  if (!decksInit) {
+    decksInit = true;
+    const sel = document.getElementById('selDeck');
+    sel.innerHTML = '';
+    for (const d of (DATA.decks || ['默认卡片组'])) {
+      const o = document.createElement('option');
+      o.value = d; o.textContent = (d === '默认卡片组' && DATA.effective_ui_lang !== 'zh') ? 'Default Deck' : d;
+      if (d === DATA.default_deck) o.selected = true;
+      sel.appendChild(o);
+    }
+    document.getElementById('btnAddWord').textContent = dict.addW;
+    document.getElementById('btnAddSent').textContent = dict.addS;
+    document.getElementById('btnCopy').textContent = dict.copy;
+    document.getElementById('btnOpenVocab').textContent = dict.open;
+  }
+
+  const tEl = document.getElementById('transTxt');
+  if (DATA.loading) {
+    tEl.className = 'loading';
+    tEl.textContent = dict.loading;
+    setTimeout(poll, 90);
+  } else {
+    tEl.className = '';
+    tEl.textContent = DATA.translation || DATA.error || '';
+    document.getElementById('posDefTxt').textContent = DATA.pos_def || '';
+  }
+}
+document.getElementById('selDeck').onchange = (e) => {
+  fetch('/api/config', { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ default_save_deck: e.target.value }) }).catch(()=>{});
+};
+document.getElementById('btnClose').onclick = closeHud;
+document.getElementById('btnAddWord').onclick = () => saveAs('word');
+document.getElementById('btnAddSent').onclick = () => saveAs('sentence');
+document.getElementById('btnCopy').onclick = copyTrans;
+document.getElementById('btnSpeak').onclick = speakWord;
+document.getElementById('btnOpenVocab').onclick = () => fetch('/api/open-study', { method: 'POST' }).catch(()=>{});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeHud(); });
+poll();
+</script>
+</body>
+</html>

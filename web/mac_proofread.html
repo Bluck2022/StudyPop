@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>StudyPop Proofread</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: transparent; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif; color: #f8fafc; overflow: hidden; user-select: none; }
+  .shell { padding: 8px; height: 100vh; display: flex; }
+  .card {
+    flex: 1; display: flex; flex-direction: column;
+    background: #111827; border: 1px solid rgba(148,163,184,0.24);
+    border-radius: 14px; padding: 14px 16px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.52);
+  }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #94a3b8; font-weight: 600; min-width: 0; }
+  .meta img { width: 18px; height: 18px; border-radius: 4px; flex-shrink: 0; }
+  .badge { background: rgba(248,113,113,0.16); color: #fca5a5; border: 1px solid rgba(248,113,113,0.35); border-radius: 999px; padding: 2px 8px; font-size: 11px; white-space: nowrap; }
+  .close-btn { width: 26px; height: 26px; border-radius: 7px; border: 1px solid rgba(148,163,184,0.2); background: #1e293b; color: #94a3b8; cursor: pointer; font-size: 14px; }
+  .close-btn:hover { background: #334155; color: #fff; }
+  .box { border-radius: 10px; padding: 10px 12px; font-size: 14.5px; line-height: 1.5; margin-bottom: 8px; word-break: break-word; user-select: text; }
+  .orig { background: #0b1220; border: 1px solid rgba(148,163,184,0.14); color: #cbd5e1; }
+  .err { color: #fca5a5; text-decoration: underline wavy #f87171; text-underline-offset: 3px; font-weight: 600; }
+  .fix { background: rgba(16,185,129,0.09); border: 1px solid rgba(16,185,129,0.34); color: #ecfdf5; font-weight: 500; }
+  .hint { font-size: 12px; color: #94a3b8; margin-bottom: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .actions { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+  .btn {
+    border-radius: 9px; padding: 7px 13px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    border: 1px solid rgba(148,163,184,0.24); background: #1e293b; color: #e2e8f0;
+  }
+  .btn:hover { background: #334155; }
+  .btn-primary { background: #10b981; border-color: #10b981; color: #042f2e; }
+  .btn-primary:hover { background: #34d399; }
+  .btn-green { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.45); color: #34d399; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="card">
+    <div class="head">
+      <div class="meta">
+        <img src="/icon-64.png" alt="" />
+        <span id="metaLbl">StudyPop Proofread</span>
+        <span class="badge" id="kindBadge">Grammar</span>
+      </div>
+      <button class="close-btn" id="btnClose" title="Esc">×</button>
+    </div>
+    <div class="box orig" id="origBox"></div>
+    <div class="box fix" id="fixBox"></div>
+    <div class="hint" id="hintBox"></div>
+    <div class="actions">
+      <button class="btn btn-primary" id="btnAccept">✓ Accept (F2)</button>
+      <button class="btn btn-green" id="btnVocab">+ Add to Vocab</button>
+      <button class="btn" id="btnSpeak">🔊</button>
+      <button class="btn" id="btnIgnore" style="margin-left:auto;color:#94a3b8;">Esc</button>
+    </div>
+  </div>
+</div>
+<script>
+const I18N = {
+  zh: { title: "StudyPop 纠错", accept: "✓ 采纳纠错 (F2)", vocab: "+ 加入单词本", saved: "✓ 已加入", ignore: "忽略 (Esc)" },
+  en: { title: "StudyPop Proofread", accept: "✓ Accept (F2)", vocab: "+ Add to Vocab", saved: "✓ Added", ignore: "Ignore (Esc)" },
+  fi: { title: "StudyPop Oikoluku", accept: "✓ Hyväksy (F2)", vocab: "+ Lisää sanastoon", saved: "✓ Lisätty", ignore: "Ohita (Esc)" },
+  sv: { title: "StudyPop Rättstavning", accept: "✓ Acceptera (F2)", vocab: "+ Lägg till", saved: "✓ Tillagd", ignore: "Ignorera (Esc)" },
+  de: { title: "StudyPop Korrektur", accept: "✓ Übernehmen (F2)", vocab: "+ Zu Vokabeln", saved: "✓ Gespeichert", ignore: "Ignorieren (Esc)" },
+  fr: { title: "StudyPop Correction", accept: "✓ Accepter (F2)", vocab: "+ Vocabulaire", saved: "✓ Ajouté", ignore: "Ignorer (Esc)" },
+  es: { title: "StudyPop Corrección", accept: "✓ Aceptar (F2)", vocab: "+ Al vocabulario", saved: "✓ Guardado", ignore: "Ignorar (Esc)" },
+  ja: { title: "StudyPop 校正", accept: "✓ 適用 (F2)", vocab: "+ 単語帳に追加", saved: "✓ 追加済", ignore: "無視 (Esc)" }
+};
+let DATA = null;
+function esc(s) { return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+function closeHud() { fetch('/api/hud/close', { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ kind: 'proofread' }) }).catch(()=>{}); }
+function acceptFix() { fetch('/api/hud/proofread/accept', { method: 'POST' }).catch(()=>{}); }
+function speakFix() {
+  if (!DATA || !DATA.fixed) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(DATA.fixed);
+    u.rate = Number(DATA.tts_rate) || 0.95;
+    window.speechSynthesis.speak(u);
+  } catch {}
+}
+async function saveVocab() {
+  if (!DATA) return;
+  const btn = document.getElementById('btnVocab');
+  const dict = I18N[DATA.effective_ui_lang] || I18N.en;
+  await fetch('/api/hud/vocab-save', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      kind: 'sentence', text: DATA.fixed, translation: DATA.original,
+      note: (DATA.changes || []).map(c => `${c.from} -> ${c.to}`).join('; '),
+      source: 'StudyPop Proofread'
+    })
+  });
+  btn.textContent = dict.saved;
+}
+async function load() {
+  const res = await fetch('/api/hud/proofread');
+  DATA = await res.json();
+  const dict = I18N[DATA.effective_ui_lang] || I18N.en;
+  const ms = Math.round(DATA.elapsed_ms || 0);
+  document.getElementById('metaLbl').textContent = `${dict.title} · ${DATA.engine || 'Offline'} · ${ms}ms`;
+  const firstKind = (DATA.changes && DATA.changes[0] && DATA.changes[0].kind) || 'Spelling';
+  document.getElementById('kindBadge').textContent = firstKind;
+  document.getElementById('btnAccept').textContent = dict.accept;
+  document.getElementById('btnVocab').textContent = dict.vocab;
+  document.getElementById('btnIgnore').textContent = dict.ignore;
+
+  let origHtml = esc(DATA.original);
+  for (const ch of (DATA.changes || [])) {
+    if (ch.from) {
+      const target = esc(ch.from);
+      origHtml = origHtml.replace(target, `<span class="err">${target}</span>`);
+    }
+  }
+  document.getElementById('origBox').innerHTML = origHtml;
+  document.getElementById('fixBox').textContent = DATA.fixed || '';
+  document.getElementById('hintBox').textContent = (DATA.changes || []).map(c => `${c.from} → ${c.to}${c.message ? ' (' + c.message + ')' : ''}`).join('  ·  ');
+}
+document.getElementById('btnClose').onclick = closeHud;
+document.getElementById('btnIgnore').onclick = closeHud;
+document.getElementById('btnAccept').onclick = acceptFix;
+document.getElementById('btnVocab').onclick = saveVocab;
+document.getElementById('btnSpeak').onclick = speakFix;
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeHud();
+  else if (e.key === 'F2' || e.key === 'Enter') { e.preventDefault(); acceptFix(); }
+});
+load();
+</script>
+</body>
+</html>

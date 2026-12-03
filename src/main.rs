@@ -3,14 +3,13 @@
 mod config;
 mod grammar;
 mod remote_mgr;
+mod translator;
 mod vocab;
 
 #[cfg(windows)]
 mod control_server;
 #[cfg(windows)]
 mod review_popup;
-#[cfg(windows)]
-mod translator;
 #[cfg(windows)]
 mod win_main;
 #[cfg(windows)]
@@ -23,6 +22,10 @@ pub(crate) use win_main::{app, launch_study_app, post_ui, UiEvent};
 
 #[cfg(target_os = "macos")]
 mod macos_app;
+#[cfg(target_os = "macos")]
+mod macos_native;
+#[cfg(target_os = "macos")]
+mod macos_spell;
 
 fn main() {
     #[cfg(windows)]

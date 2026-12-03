@@ -2843,6 +2843,7 @@ dependencies = [
 name = "harper-win"
 version = "3.6.0"
 dependencies = [
+ "cc",
  "harper-core",
  "image",
  "ruzstd",

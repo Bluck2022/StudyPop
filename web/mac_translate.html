@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>StudyPop Translate HUD</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: transparent; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif; color: #f8fafc; overflow: hidden; user-select: none; }
+  .shell { padding: 8px; height: 100vh; display: flex; }
+  .card {
+    flex: 1; display: flex; flex-direction: column;
+    background: #111827; border: 1px solid rgba(148,163,184,0.24);
+    border-radius: 14px; padding: 14px 16px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.52);
+  }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #94a3b8; font-weight: 600; }
+  .meta img { width: 18px; height: 18px; border-radius: 4px; }
+  .right { display: flex; align-items: center; gap: 8px; }
+  select.lang-sel {
+    background: #1e293b; border: 1px solid rgba(148,163,184,0.28); color: #e2e8f0;
+    border-radius: 8px; padding: 4px 9px; font-size: 12px; font-weight: 600; outline: none;
+  }
+  label.keep { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #94a3b8; cursor: pointer; }
+  .close-btn { width: 26px; height: 26px; border-radius: 7px; border: 1px solid rgba(148,163,184,0.2); background: #1e293b; color: #94a3b8; cursor: pointer; font-size: 14px; }
+  .inp {
+    width: 100%; background: #0b1220; border: 1.5px solid #10b981; border-radius: 10px;
+    padding: 10px 12px; color: #f8fafc; font-size: 15px; outline: none; margin-bottom: 10px;
+  }
+  .out {
+    flex: 1; background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.3);
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; overflow-y: auto; user-select: text;
+  }
+  .out-meta { font-size: 11px; color: #34d399; font-weight: 700; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .out-txt { font-size: 15.5px; color: #ecfdf5; font-weight: 600; line-height: 1.45; word-break: break-word; }
+  .foot { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: #94a3b8; }
+  .btn-primary {
+    border-radius: 9px; padding: 7px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    border: 1px solid #10b981; background: #10b981; color: #042f2e;
+  }
+  .btn-primary:hover { background: #34d399; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="card">
+    <div class="head">
+      <div class="meta">
+        <img src="/icon-64.png" alt="" />
+        <span id="titleLbl">StudyPop Live Translate HUD</span>
+      </div>
+      <div class="right">
+        <select class="lang-sel" id="selLang"></select>
+        <label class="keep"><input type="checkbox" id="chkKeep" /> <span id="keepLbl">Keep Open</span></label>
+        <button class="close-btn" id="btnClose" title="Esc">×</button>
+      </div>
+    </div>
+    <input class="inp" id="inpText" type="text" placeholder="Type sentence to translate live…" autocomplete="off" />
+    <div class="out">
+      <div class="out-meta" id="statusLbl">LIVE TRANSLATION</div>
+      <div class="out-txt" id="outTxt"></div>
+    </div>
+    <div class="foot">
+      <span id="hintLbl">Enter to insert into active app · Esc to close</span>
+      <button class="btn-primary" id="btnCommit">↵ Insert (Enter)</button>
+    </div>
+  </div>
+</div>
+<script>
+const I18N = {
+  zh: { title: "StudyPop 实时输入翻译", keep: "保持打开", ph: "输入句子实时翻译，按 Enter 直接上屏…", hint: "Enter 一键上屏 · Esc 关闭", commit: "↵ 上屏 (Enter)", live: "实时译文" },
+  en: { title: "StudyPop Live Translate HUD", keep: "Keep Open", ph: "Type a sentence to translate live…", hint: "Enter to insert · Esc to close", commit: "↵ Insert (Enter)", live: "LIVE TRANSLATION" },
+  fi: { title: "StudyPop Pikakäännös", keep: "Pidä auki", ph: "Kirjoita lause käännettäväksi…", hint: "Enter lisää tekstin · Esc sulkee", commit: "↵ Lisää (Enter)", live: "KÄÄNNÖS" },
+  sv: { title: "StudyPop Direktöversättning", keep: "Håll öppen", ph: "Skriv en mening för att översätta…", hint: "Enter infogar · Esc stänger", commit: "↵ Infoga (Enter)", live: "ÖVERSÄTTNING" },
+  de: { title: "StudyPop Live-Übersetzung", keep: "Offen lassen", ph: "Satz zum Übersetzen eingeben…", hint: "Enter einfügen · Esc schließen", commit: "↵ Einfügen (Enter)", live: "ÜBERSETZUNG" },
+  fr: { title: "StudyPop Traduction Live", keep: "Garder ouvert", ph: "Saisissez une phrase à traduire…", hint: "Entrée pour insérer · Échap fermer", commit: "↵ Insérer (Entrée)", live: "TRADUCTION" },
+  es: { title: "StudyPop Traducción Live", keep: "Mantener abierta", ph: "Escribe una frase para traducir…", hint: "Enter insertar · Esc cerrar", commit: "↵ Insertar (Enter)", live: "TRADUCCIÓN" },
+  ja: { title: "StudyPop リアルタイム翻訳", keep: "開いたまま", ph: "翻訳する文章を入力…", hint: "Enter で挿入 · Esc で閉じる", commit: "↵ 挿入 (Enter)", live: "翻訳結果" }
+};
+let timer = null;
+let lastTranslated = "";
+let uiDict = I18N.en;
+
+function closeHud() { fetch('/api/hud/close', { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ kind: 'translate' }) }).catch(()=>{}); }
+
+async function runTranslate() {
+  const txt = document.getElementById('inpText').value.trim();
+  if (!txt) { lastTranslated = ""; document.getElementById('outTxt').textContent = ""; return; }
+  const target = document.getElementById('selLang').value || 'en';
+  document.getElementById('statusLbl').textContent = `${uiDict.live} · …`;
+  const res = await fetch('/api/hud/translate', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ text: txt, target_lang: target })
+  });
+  const d = await res.json();
+  if (d.ok) {
+    lastTranslated = d.translated || "";
+    document.getElementById('outTxt').textContent = lastTranslated;
+    document.getElementById('statusLbl').textContent = `${d.provider || 'Live'} · ${Math.round(d.elapsed_ms || 0)}ms`;
+  } else {
+    document.getElementById('statusLbl').textContent = d.error || 'Error';
+  }
+}
+
+async function commitText() {
+  const txt = lastTranslated || document.getElementById('inpText').value.trim();
+  if (!txt) { closeHud(); return; }
+  const keep = document.getElementById('chkKeep').checked;
+  await fetch('/api/hud/translate/commit', {
+    method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ text: txt, keep_open: keep })
+  });
+  if (keep) {
+    document.getElementById('inpText').value = '';
+    document.getElementById('outTxt').textContent = '';
+    lastTranslated = '';
+  }
+}
+
+async function init() {
+  const res = await fetch('/api/hud/translate/init');
+  const d = await res.json();
+  uiDict = I18N[d.effective_ui_lang] || I18N.en;
+  document.getElementById('titleLbl').textContent = uiDict.title;
+  document.getElementById('keepLbl').textContent = uiDict.keep;
+  document.getElementById('inpText').placeholder = uiDict.ph;
+  document.getElementById('hintLbl').textContent = uiDict.hint;
+  document.getElementById('btnCommit').textContent = uiDict.commit;
+  document.getElementById('statusLbl').textContent = uiDict.live;
+  document.getElementById('chkKeep').checked = !!d.keep_open;
+
+  const sel = document.getElementById('selLang');
+  sel.innerHTML = '';
+  for (const [code, label] of (d.languages || [])) {
+    const o = document.createElement('option');
+    o.value = code; o.textContent = label;
+    if (code === d.target_lang) o.selected = true;
+    sel.appendChild(o);
+  }
+  setTimeout(() => document.getElementById('inpText').focus(), 40);
+}
+
+document.getElementById('inpText').addEventListener('input', () => {
+  clearTimeout(timer);
+  timer = setTimeout(runTranslate, 220);
+});
+document.getElementById('selLang').addEventListener('change', (e) => {
+  fetch('/api/config', { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ translate_target: e.target.value }) }).catch(()=>{});
+  runTranslate();
+});
+document.getElementById('chkKeep').addEventListener('change', (e) => {
+  fetch('/api/config', { method: 'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ translate_keep_open: e.target.checked }) }).catch(()=>{});
+});
+document.getElementById('btnClose').onclick = closeHud;
+document.getElementById('btnCommit').onclick = commitText;
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeHud();
+  else if (e.key === 'Enter') { e.preventDefault(); commitText(); }
+});
+init();
+</script>
+</body>
+</html>

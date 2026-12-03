@@ -42,6 +42,9 @@ wry = "0.50"
 tray-icon = "0.20"
 image = { version = "0.25", default-features = false, features = ["png"] }
 
+[target.'cfg(target_os = "macos")'.build-dependencies]
+cc = "1"
+
 [profile.release]
 opt-level = "z"
 lto = "thin"
