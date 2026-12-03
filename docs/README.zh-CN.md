@@ -6,10 +6,10 @@
 
 **纯 Rust 打造的 Windows 轻量级多语种离线纠错、划词多释义查词、实时双向输入翻译与间隔重复单词本套件**
 
-![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-0078D4?style=flat-square&logo=windows)
+![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20macOS%20(arm64%2Fx64)-0078D4?style=flat-square)
 ![Language](https://img.shields.io/badge/Built%20with-Pure%20Rust-DEA584?style=flat-square&logo=rust)
 ![Offline](https://img.shields.io/badge/Proofreading-100%25%20Offline-10B981?style=flat-square)
-![Version](https://img.shields.io/badge/Release-v3.6.0-10B981?style=flat-square)
+![Version](https://img.shields.io/badge/Release-v3.7.0-10B981?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-3B82F6?style=flat-square)
 
 **🌐 选择文档语言：**
@@ -147,8 +147,14 @@ StudyPop 开箱即用支持英语离线纠错；其余 21 种语言可直接调�
 
 ## 6. 下载与快速开始
 
-1. 前往 **[Releases](https://github.com/Bluck2022/StudyPop/releases)** 页面下载 **`StudyPop-v3.6.0-win-x64.zip`** 并解压（或分别下载 `StudyPop.exe` 与 `StudyPopVocab.exe` 放至同一文件夹）。
-2. 双击运行 **`StudyPop.exe`** 即可使用（绿色免安装，Windows 10/11 64 位）。
+### Windows（10 / 11 64 位）
+1. 前往 **[Releases](https://github.com/Bluck2022/StudyPop/releases)** 页面下载 **`StudyPop-v3.7.0-win-x64.zip`** 并解压（或分别下载 `StudyPop.exe` 与 `StudyPopVocab.exe` 放至同一文件夹）。
+2. 双击运行 **`StudyPop.exe`** 即可使用（绿色免安装）。
+
+### macOS（Apple Silicon `arm64` 与 Intel `x64`，macOS 12+）
+1. 前往 **[Releases](https://github.com/Bluck2022/StudyPop/releases)** 下载 **`StudyPop-v3.7.0-macos-arm64.zip`**（M 系列芯片）或 **`StudyPop-v3.7.0-macos-x64.zip`**（Intel 芯片）。
+2. 解压后将 **`StudyPop.app`** 拖入「应用程序（`/Applications`）」。
+3. 首次打开请右键点击 `StudyPop.app` → **打开**（或在终端执行 `xattr -cr /Applications/StudyPop.app`），并在系统提示时授予 **辅助功能（Accessibility）** 权限，即可在所有应用中启用全局热键与实时离线纠错。
 
 ---
 

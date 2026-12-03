@@ -7,7 +7,7 @@
 **Lättviktig Windows-svit i ren Rust för offline-rättstavning på flera språk, direktöversättning, naturliga neurala röster och lokala flashcards**
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-0078D4?style=flat-square&logo=windows)
-![Version](https://img.shields.io/badge/Release-v3.6.0-10B981?style=flat-square)
+![Version](https://img.shields.io/badge/Release-v3.7.0-10B981?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-3B82F6?style=flat-square)
 
 **🌐 Språk:**
@@ -74,4 +74,4 @@ Engelska fungerar direkt via den inbyggda **Harper**-motorn. För 21 andra språ
 | `F2` | Godkänn rättstavningsförslag |
 | `Ctrl + Alt + H` | Öppna **StudyPop Inställningar** |
 
-Ladda ner **`StudyPop-v3.6.0-win-x64.zip`** från **[Releases](https://github.com/Bluck2022/StudyPop/releases)**, packa upp och kör `StudyPop.exe`. ([MIT-licens](../LICENSE))
+Ladda ner **`StudyPop-v3.7.0-win-x64.zip`** från **[Releases](https://github.com/Bluck2022/StudyPop/releases)**, packa upp och kör `StudyPop.exe`. ([MIT-licens](../LICENSE))

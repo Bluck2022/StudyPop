@@ -6,10 +6,10 @@
 
 **Lightweight Pure-Rust Windows Suite for Offline Multi-Language Proofreading, Instant Word Lookup, Live Bi-Directional Input Translation & Spaced-Repetition Flashcards**
 
-![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-0078D4?style=flat-square&logo=windows)
+![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20macOS%20(arm64%2Fx64)-0078D4?style=flat-square)
 ![Language](https://img.shields.io/badge/Built%20with-Pure%20Rust-DEA584?style=flat-square&logo=rust)
 ![Offline](https://img.shields.io/badge/Proofreading-100%25%20Offline-10B981?style=flat-square)
-![Version](https://img.shields.io/badge/Release-v3.6.0-10B981?style=flat-square)
+![Version](https://img.shields.io/badge/Release-v3.7.0-10B981?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-3B82F6?style=flat-square)
 
 **🌐 Documentation Language:**
@@ -147,9 +147,15 @@ StudyPop includes English proofreading out of the box. For 21 additional languag
 
 ## 6. Download & Quick Start
 
-1. Go to the **[Releases](https://github.com/Bluck2022/StudyPop/releases)** page and download **`StudyPop-v3.6.0-win-x64.zip`** (or both `StudyPop.exe` and `StudyPopVocab.exe`).
+### Windows (10 / 11 x64)
+1. Go to the **[Releases](https://github.com/Bluck2022/StudyPop/releases)** page and download **`StudyPop-v3.7.0-win-x64.zip`** (or both `StudyPop.exe` and `StudyPopVocab.exe`).
 2. Extract both `.exe` files into the same folder.
-3. Double-click **`StudyPop.exe`** to launch (portable, no installer needed; Windows 10/11 x64).
+3. Double-click **`StudyPop.exe`** to launch (portable, no installer needed).
+
+### macOS (Apple Silicon `arm64` & Intel `x64`, macOS 12+)
+1. Download **`StudyPop-v3.7.0-macos-arm64.zip`** (Apple Silicon M1/M2/M3/M4) or **`StudyPop-v3.7.0-macos-x64.zip`** (Intel) from **[Releases](https://github.com/Bluck2022/StudyPop/releases)**.
+2. Unzip and drag **`StudyPop.app`** to `/Applications`.
+3. On first launch (ad-hoc signed), right-click `StudyPop.app` → **Open** (or run `xattr -cr /Applications/StudyPop.app`), and grant **Accessibility** permission when prompted to enable global hotkeys (`Ctrl+Q`, `Ctrl+Option+T`, `Ctrl+Option+G`, `F2`) and real-time proofreading.
 
 ---
 

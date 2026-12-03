@@ -7,7 +7,7 @@
 **Kevyt puhtaasti Rustilla toteutettu Windows-työkalupaketti: offline-monikielinen oikoluku, reaaliaikainen syöttökäännös, luonnolliset neuroverkkopuheäänet ja paikallinen kertauskorttisovellus**
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-0078D4?style=flat-square&logo=windows)
-![Version](https://img.shields.io/badge/Release-v3.6.0-10B981?style=flat-square)
+![Version](https://img.shields.io/badge/Release-v3.7.0-10B981?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-3B82F6?style=flat-square)
 
 **🌐 Kieli:**
@@ -84,4 +84,4 @@ StudyPop sisältää valmiiksi sisäänrakennetun **Harper-englannin kielioppi- 
 | `F2` | Hyväksy oikolukuehdotus |
 | `Ctrl + Alt + H` | Avaa **StudyPop Asetukset** |
 
-Lataa uusin versio **[Releases](https://github.com/Bluck2022/StudyPop/releases)** -sivulta (`StudyPop-v3.6.0-win-x64.zip`), pura samaan kansioon ja käynnistä `StudyPop.exe`. ([MIT-lisenssi](../LICENSE))
+Lataa uusin versio **[Releases](https://github.com/Bluck2022/StudyPop/releases)** -sivulta (`StudyPop-v3.7.0-win-x64.zip`), pura samaan kansioon ja käynnistä `StudyPop.exe`. ([MIT-lisenssi](../LICENSE))
