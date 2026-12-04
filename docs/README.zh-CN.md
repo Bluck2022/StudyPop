@@ -6,10 +6,10 @@
 
 **纯 Rust 打造的 Windows 轻量级多语种离线纠错、划词多释义查词、实时双向输入翻译与间隔重复单词本套件**
 
-![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20macOS%20(arm64%2Fx64)-0078D4?style=flat-square)
+![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Ubuntu%20Linux-0078D4?style=flat-square)
 ![Language](https://img.shields.io/badge/Built%20with-Pure%20Rust-DEA584?style=flat-square&logo=rust)
 ![Offline](https://img.shields.io/badge/Proofreading-100%25%20Offline-10B981?style=flat-square)
-![Version](https://img.shields.io/badge/Release-v3.7.0-10B981?style=flat-square)
+![Version](https://img.shields.io/badge/Release-v3.8.0-10B981?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-3B82F6?style=flat-square)
 
 **🌐 选择文档语言：**
@@ -145,16 +145,37 @@ StudyPop 开箱即用支持英语离线纠错；其余 21 种语言可直接调�
 
 ---
 
-## 6. 下载与快速开始
+## 6. 下载与快速开始（怎么区分 `x86_64` 与 `arm64`？）
 
-### Windows（10 / 11 64 位）
-1. 前往 **[Releases](https://github.com/Bluck2022/StudyPop/releases)** 页面下载 **`StudyPop-v3.7.0-win-x64.zip`** 并解压（或分别下载 `StudyPop.exe` 与 `StudyPopVocab.exe` 放至同一文件夹）。
-2. 双击运行 **`StudyPop.exe`** 即可使用（绿色免安装）。
+前往 **[Releases](https://github.com/Bluck2022/StudyPop/releases)** 页面，根据你的操作系统和 CPU 架构选择对应安装包：
 
-### macOS（Apple Silicon `arm64` 与 Intel `x64`，macOS 12+）
-1. 前往 **[Releases](https://github.com/Bluck2022/StudyPop/releases)** 下载 **`StudyPop-v3.7.0-macos-arm64.zip`**（M 系列芯片）或 **`StudyPop-v3.7.0-macos-x64.zip`**（Intel 芯片）。
-2. 解压后将 **`StudyPop.app`** 拖入「应用程序（`/Applications`）」。
-3. 首次打开请右键点击 `StudyPop.app` → **打开**（或在终端执行 `xattr -cr /Applications/StudyPop.app`），并在系统提示时授予 **辅助功能（Accessibility）** 权限，即可在所有应用中启用全局热键与实时离线纠错。
+| 操作系统 | CPU 架构说明 | 推荐下载文件 | 绿色便携包（可选） |
+| :--- | :--- | :--- | :--- |
+| **Windows 10 / 11** | **`x86_64`**（常规 Intel / AMD 64位电脑） | **`StudyPop-v3.8.0-win-x64.zip`** | `StudyPop.exe` + `StudyPopVocab.exe` |
+| **macOS 12+（Apple 芯片）** | **`arm64`**（M1 / M2 / M3 / M4 系列 Mac） | **`StudyPop-v3.8.0-macos-arm64.zip`** | — |
+| **macOS 12+（Intel 芯片）** | **`x86_64`**（老款 Intel 处理器 Mac） | **`StudyPop-v3.8.0-macos-x64.zip`** | — |
+| **Ubuntu 桌面版 24.04+** | **`x86_64`**（即 **`amd64`**，常规 Intel / AMD 64位电脑） | **`studypop_3.8.0_amd64.deb`** | `StudyPop-v3.8.0-linux-amd64.tar.gz` |
+| **Ubuntu 桌面版 24.04+** | **`arm64`**（即 **`aarch64`**，ARM 电脑 / 树莓派 / Mac 虚拟机） | **`studypop_3.8.0_arm64.deb`** | `StudyPop-v3.8.0-linux-arm64.tar.gz` |
+
+> **小提示**：在 Ubuntu / Debian 系统中，**`amd64` 就是 `x86_64`（Intel 和 AMD 64 位电脑通用）**。如不确定自己的芯片架构，可在终端运行 `uname -m`：输出 `x86_64` 下载 **`amd64` / `x64`**，输出 `aarch64` 或 `arm64` 下载 **`arm64`**。
+
+### Windows 快速开始
+1. 解压 **`StudyPop-v3.8.0-win-x64.zip`** 到任意文件夹（确保 `StudyPop.exe` 与 `StudyPopVocab.exe` 在同一目录）。
+2. 双击 **`StudyPop.exe`** 即可使用（绿色免安装）。
+
+### macOS 快速开始
+1. 解压 **`StudyPop-v3.8.0-macos-arm64.zip`**（M 系列芯片）或 **`StudyPop-v3.8.0-macos-x64.zip`**（Intel 芯片），将 **`StudyPop.app`** 拖入 `/Applications`。
+2. 首次打开请右键点击 `StudyPop.app` → **打开**（或终端执行 `xattr -cr /Applications/StudyPop.app`），并在系统弹窗时授予 **辅助功能（Accessibility）** 权限，即可启用全局热键与实时离线纠错。
+
+### Ubuntu 桌面版快速开始
+1. 按 CPU 架构安装 `.deb` 安装包（普通 64 位电脑选 `amd64`，ARM 设备选 `arm64`）：
+   ```bash
+   sudo apt install ./studypop_3.8.0_amd64.deb   # x86_64 电脑
+   # 或：
+   sudo apt install ./studypop_3.8.0_arm64.deb   # arm64 / aarch64 设备
+   ```
+2. 在应用菜单中启动 **StudyPop**，点击顶部托盘菜单中的 **Setup Ubuntu Global Shortcuts**（或运行 `StudyPop --install-shortcuts`），即可在 Wayland 与 X11 下同时生效 `Ctrl+Q`、`Ctrl+Alt+T`、`Ctrl+Alt+G` 与 `Ctrl+Alt+H` 全局快捷键。
+3. 可选：英语离线纠错开箱即用；如需其他语种离线拼写词典，可直接运行 `sudo apt install hunspell-fi hunspell-de-de hunspell-sv` 等安装。
 
 ---
 

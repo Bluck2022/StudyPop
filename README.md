@@ -6,10 +6,10 @@
 
 **Lightweight Pure-Rust Windows Suite for Offline Multi-Language Proofreading, Instant Word Lookup, Live Bi-Directional Input Translation & Spaced-Repetition Flashcards**
 
-![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11%20%7C%20macOS%20(arm64%2Fx64)-0078D4?style=flat-square)
+![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Ubuntu%20Linux-0078D4?style=flat-square)
 ![Language](https://img.shields.io/badge/Built%20with-Pure%20Rust-DEA584?style=flat-square&logo=rust)
 ![Offline](https://img.shields.io/badge/Proofreading-100%25%20Offline-10B981?style=flat-square)
-![Version](https://img.shields.io/badge/Release-v3.7.0-10B981?style=flat-square)
+![Version](https://img.shields.io/badge/Release-v3.8.0-10B981?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-3B82F6?style=flat-square)
 
 **🌐 Documentation Language:**
@@ -145,17 +145,37 @@ StudyPop includes English proofreading out of the box. For 21 additional languag
 
 ---
 
-## 6. Download & Quick Start
+## 6. Download & Quick Start (Which Version Should I Download?)
 
-### Windows (10 / 11 x64)
-1. Go to the **[Releases](https://github.com/Bluck2022/StudyPop/releases)** page and download **`StudyPop-v3.7.0-win-x64.zip`** (or both `StudyPop.exe` and `StudyPopVocab.exe`).
-2. Extract both `.exe` files into the same folder.
-3. Double-click **`StudyPop.exe`** to launch (portable, no installer needed).
+Go to the **[Releases](https://github.com/Bluck2022/StudyPop/releases)** page and pick the package matching your OS and CPU architecture (`x86_64` vs `arm64`):
 
-### macOS (Apple Silicon `arm64` & Intel `x64`, macOS 12+)
-1. Download **`StudyPop-v3.7.0-macos-arm64.zip`** (Apple Silicon M1/M2/M3/M4) or **`StudyPop-v3.7.0-macos-x64.zip`** (Intel) from **[Releases](https://github.com/Bluck2022/StudyPop/releases)**.
-2. Unzip and drag **`StudyPop.app`** to `/Applications`.
-3. On first launch (ad-hoc signed), right-click `StudyPop.app` → **Open** (or run `xattr -cr /Applications/StudyPop.app`), and grant **Accessibility** permission when prompted to enable global hotkeys (`Ctrl+Q`, `Ctrl+Option+T`, `Ctrl+Option+G`, `F2`) and real-time proofreading.
+| OS | CPU Architecture | Recommended File | Portable / Standalone Alternative |
+| :--- | :--- | :--- | :--- |
+| **Windows 10 / 11** | **`x86_64`** (64-bit Intel / AMD PC) | **`StudyPop-v3.8.0-win-x64.zip`** | `StudyPop.exe` + `StudyPopVocab.exe` |
+| **macOS 12+ (Apple Silicon)** | **`arm64`** (M1 / M2 / M3 / M4 Mac) | **`StudyPop-v3.8.0-macos-arm64.zip`** | — |
+| **macOS 12+ (Intel Mac)** | **`x86_64`** (Intel-based Mac) | **`StudyPop-v3.8.0-macos-x64.zip`** | — |
+| **Ubuntu Desktop 24.04+** | **`x86_64`** (`amd64` — standard 64-bit Intel / AMD PC) | **`studypop_3.8.0_amd64.deb`** | `StudyPop-v3.8.0-linux-amd64.tar.gz` |
+| **Ubuntu Desktop 24.04+** | **`arm64`** (`aarch64` — ARM PC / Raspberry Pi / Apple Silicon VM) | **`studypop_3.8.0_arm64.deb`** | `StudyPop-v3.8.0-linux-arm64.tar.gz` |
+
+> **Note:** On Ubuntu/Debian, **`amd64` means `x86_64`** (standard 64-bit Intel and AMD CPUs). You can check your CPU architecture anytime by running `uname -m` (`x86_64` → choose `amd64` / `x64`; `aarch64` or `arm64` → choose `arm64`).
+
+### Windows Quick Start
+1. Extract **`StudyPop-v3.8.0-win-x64.zip`** into any folder (both `StudyPop.exe` and `StudyPopVocab.exe` together).
+2. Double-click **`StudyPop.exe`** to launch (portable, no installer required).
+
+### macOS Quick Start
+1. Unzip **`StudyPop-v3.8.0-macos-arm64.zip`** (Apple Silicon) or **`StudyPop-v3.8.0-macos-x64.zip`** (Intel) and drag **`StudyPop.app`** to `/Applications`.
+2. On first launch (ad-hoc signed), right-click `StudyPop.app` → **Open** (or run `xattr -cr /Applications/StudyPop.app`), and grant **Accessibility** permission when prompted to enable global hotkeys (`Ctrl+Q`, `Ctrl+Option+T`, `Ctrl+Option+G`, `F2`) and real-time proofreading.
+
+### Ubuntu Desktop Quick Start
+1. Install the `.deb` package matching your CPU (`amd64` for `x86_64`, or `arm64` for ARM):
+   ```bash
+   sudo apt install ./studypop_3.8.0_amd64.deb   # for x86_64 PCs
+   # or:
+   sudo apt install ./studypop_3.8.0_arm64.deb   # for arm64 / aarch64 devices
+   ```
+2. Launch **StudyPop** from the Ubuntu app launcher, and click **Setup Ubuntu Global Shortcuts** in the top-bar tray menu (or run `StudyPop --install-shortcuts`) to bind `Ctrl+Q`, `Ctrl+Alt+T`, `Ctrl+Alt+G`, and `Ctrl+Alt+H` on both Wayland and X11.
+3. Optional: install additional offline spellcheck dictionaries via `sudo apt install hunspell-fi hunspell-de-de hunspell-sv` (English is built in).
 
 ---
 

@@ -1872,7 +1872,7 @@ body.dark .pane-topbar {
           <div class="setting-row">
             <div class="setting-row-info">
               <span class="setting-row-title" data-i18n="updateLbl">版本与远程更新</span>
-              <span class="setting-row-desc" id="remoteVerLabel">v3.7.0</span>
+              <span class="setting-row-desc" id="remoteVerLabel">v3.8.0</span>
             </div>
             <button type="button" class="btn btn-soft" id="btnCheckUpdate" data-i18n="btnCheckUpdate">检查更新</button>
           </div>
@@ -2797,7 +2797,7 @@ function renderRemoteStatus(rs) {
   if (!rs) return;
   const verEl = document.getElementById("remoteVerLabel");
   if (verEl) {
-    const cur = rs.current_version || "3.7.0";
+    const cur = rs.current_version || "3.8.0";
     if (rs.status === "optional_update" || rs.status === "force_update") {
       verEl.textContent = `v${cur} → v${rs.latest_version} · ${rs.status === "force_update" ? t("forceUpdateReq") : t("updateAvail")}`;
     } else {

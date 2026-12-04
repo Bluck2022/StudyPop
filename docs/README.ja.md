@@ -7,7 +7,7 @@
 **純 Rust 製 Windows 向け軽量ツール：多言語オフライン校正・リアルタイム入力翻訳・自然なニューラル音声・ローカル単語帳スイート**
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-0078D4?style=flat-square&logo=windows)
-![Version](https://img.shields.io/badge/Release-v3.7.0-10B981?style=flat-square)
+![Version](https://img.shields.io/badge/Release-v3.8.0-10B981?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-3B82F6?style=flat-square)
 
 **🌐 言語：**
@@ -74,4 +74,4 @@
 | `F2` | 吹き出しの修正案を適用 |
 | `Ctrl + Alt + H` | **StudyPop 設定**を開く |
 
-**[Releases](https://github.com/Bluck2022/StudyPop/releases)** から **`StudyPop-v3.7.0-win-x64.zip`** をダウンロードして解凍し、`StudyPop.exe` を起動してください。（[MIT ライセンス](../LICENSE)）
+**[Releases](https://github.com/Bluck2022/StudyPop/releases)** から **`StudyPop-v3.8.0-win-x64.zip`** をダウンロードして解凍し、`StudyPop.exe` を起動してください。（[MIT ライセンス](../LICENSE)）

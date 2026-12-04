@@ -7,7 +7,7 @@
 **Suite Windows légère en Rust pur : correction multilingue hors ligne, traduction en direct, voix neuronales naturelles et cartes mémoire SRS locales**
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011%20(x64)-0078D4?style=flat-square&logo=windows)
-![Version](https://img.shields.io/badge/Release-v3.7.0-10B981?style=flat-square)
+![Version](https://img.shields.io/badge/Release-v3.8.0-10B981?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-3B82F6?style=flat-square)
 
 **🌐 Langue :**
@@ -74,4 +74,4 @@ Ouvrez **Paramètres** (`Win + I`) → **Heure et langue** → **Langue et régi
 | `F2` | Accepter la suggestion de correction |
 | `Ctrl + Alt + H` | Ouvrir **StudyPop Paramètres** |
 
-Téléchargez **`StudyPop-v3.7.0-win-x64.zip`** sur **[Releases](https://github.com/Bluck2022/StudyPop/releases)**, extrayez les fichiers et lancez `StudyPop.exe`. ([Licence MIT](../LICENSE))
+Téléchargez **`StudyPop-v3.8.0-win-x64.zip`** sur **[Releases](https://github.com/Bluck2022/StudyPop/releases)**, extrayez les fichiers et lancez `StudyPop.exe`. ([Licence MIT](../LICENSE))
