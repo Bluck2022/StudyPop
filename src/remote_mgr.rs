@@ -49,7 +49,10 @@ pub const DEFAULT_STATIC_CONFIG_URL: &str =
 #[cfg(all(target_os = "macos", target_arch = "x86_64"))]
 pub const DEFAULT_STATIC_CONFIG_URL: &str =
     "https://update.juhani.top/config/studypop/macos/x64/stable.json";
-#[cfg(not(any(windows, target_os = "macos")))]
+#[cfg(all(target_os = "linux", target_arch = "aarch64"))]
+pub const DEFAULT_STATIC_CONFIG_URL: &str =
+    "https://update.juhani.top/config/studypop/linux/arm64/stable.json";
+#[cfg(not(any(windows, target_os = "macos", all(target_os = "linux", target_arch = "aarch64"))))]
 pub const DEFAULT_STATIC_CONFIG_URL: &str =
     "https://update.juhani.top/config/studypop/linux/x64/stable.json";
 

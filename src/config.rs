@@ -213,7 +213,11 @@ pub fn default_remote_config_url() -> &'static str {
     {
         "https://update.juhani.top/config/studypop/macos/x64/stable.json"
     }
-    #[cfg(not(any(windows, target_os = "macos")))]
+    #[cfg(all(target_os = "linux", target_arch = "aarch64"))]
+    {
+        "https://update.juhani.top/config/studypop/linux/arm64/stable.json"
+    }
+    #[cfg(not(any(windows, target_os = "macos", all(target_os = "linux", target_arch = "aarch64"))))]
     {
         "https://update.juhani.top/config/studypop/linux/x64/stable.json"
     }
@@ -646,12 +650,50 @@ pub fn set_auto_start(enable: bool) -> Result<(), String> {
     }
 }
 
-#[cfg(not(any(windows, target_os = "macos")))]
+#[cfg(target_os = "linux")]
+fn linux_autostart_desktop_path() -> PathBuf {
+    let base = std::env::var_os("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| {
+            std::env::var_os("HOME")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from("."))
+                .join(".config")
+        });
+    base.join("autostart").join("studypop.desktop")
+}
+
+#[cfg(target_os = "linux")]
+pub fn is_auto_start_enabled() -> bool {
+    linux_autostart_desktop_path().exists()
+}
+
+#[cfg(target_os = "linux")]
+pub fn set_auto_start(enable: bool) -> Result<(), String> {
+    let path = linux_autostart_desktop_path();
+    if enable {
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        }
+        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+        let desktop = format!(
+            "[Desktop Entry]\nType=Application\nName=StudyPop\nComment=Offline proofreading, translation & SRS flashcards\nExec=\"{}\" --silent\nIcon=studypop\nTerminal=false\nX-GNOME-Autostart-enabled=true\n",
+            exe.display()
+        );
+        fs::write(&path, desktop).map_err(|e| e.to_string())
+    } else if path.exists() {
+        fs::remove_file(&path).map_err(|e| e.to_string())
+    } else {
+        Ok(())
+    }
+}
+
+#[cfg(not(any(windows, target_os = "macos", target_os = "linux")))]
 pub fn is_auto_start_enabled() -> bool {
     false
 }
 
-#[cfg(not(any(windows, target_os = "macos")))]
+#[cfg(not(any(windows, target_os = "macos", target_os = "linux")))]
 pub fn set_auto_start(_enable: bool) -> Result<(), String> {
     Ok(())
 }

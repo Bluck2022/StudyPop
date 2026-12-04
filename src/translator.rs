@@ -1,5 +1,7 @@
 use crate::config::AppConfig;
 use crate::grammar::{FixResult, GrammarChange, GrammarEngine};
+#[cfg(target_os = "linux")]
+use crate::linux_spell as sys_spell;
 #[cfg(target_os = "macos")]
 use crate::macos_spell as sys_spell;
 #[cfg(windows)]

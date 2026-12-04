@@ -27,9 +27,16 @@ mod macos_native;
 #[cfg(target_os = "macos")]
 mod macos_spell;
 
+#[cfg(target_os = "linux")]
+mod linux_app;
+#[cfg(target_os = "linux")]
+mod linux_spell;
+
 fn main() {
     #[cfg(windows)]
     win_main::run();
     #[cfg(target_os = "macos")]
     macos_app::run();
+    #[cfg(target_os = "linux")]
+    linux_app::run();
 }

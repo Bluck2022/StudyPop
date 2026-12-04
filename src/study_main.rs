@@ -42,8 +42,8 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     SM_CXICON, SM_CXSMICON, SW_RESTORE, SW_SHOW, WM_GETICON, WM_SETICON,
 };
 
-#[cfg(target_os = "macos")]
-static MACOS_FOCUS_PROXY: OnceLock<tao::event_loop::EventLoopProxy<()>> = OnceLock::new();
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+static UNIX_FOCUS_PROXY: OnceLock<tao::event_loop::EventLoopProxy<()>> = OnceLock::new();
 
 const STUDY_HTML: &str = include_str!("../web/study.html");
 const CARD_RENDERER_JS: &str = include_str!("../web/card_renderer.js");
@@ -243,16 +243,16 @@ fn focus_existing_study_window() -> bool {
     false
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", target_os = "linux"))]
 fn focus_existing_study_window() -> bool {
-    if let Some(proxy) = MACOS_FOCUS_PROXY.get() {
+    if let Some(proxy) = UNIX_FOCUS_PROXY.get() {
         let _ = proxy.send_event(());
         return true;
     }
     false
 }
 
-#[cfg(not(any(windows, target_os = "macos")))]
+#[cfg(not(any(windows, target_os = "macos", target_os = "linux")))]
 fn focus_existing_study_window() -> bool {
     false
 }
@@ -417,14 +417,14 @@ fn main() {
     let last_ping = Arc::new(AtomicI64::new(now_unix()));
     let no_browser = args.iter().any(|a| a == "--no-browser");
 
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", target_os = "linux"))]
     if !no_browser {
         let sd_bg = shutdown.clone();
         let lp_bg = last_ping.clone();
         thread::spawn(move || {
             run_http_loop(listener, sd_bg, lp_bg);
         });
-        run_macos_study_window(port, shutdown);
+        run_unix_study_window(port, shutdown);
         return;
     }
 
@@ -468,8 +468,8 @@ fn run_http_loop(listener: TcpListener, shutdown: Arc<AtomicBool>, last_ping: Ar
     }
 }
 
-#[cfg(target_os = "macos")]
-fn run_macos_study_window(port: u16, shutdown: Arc<AtomicBool>) {
+#[cfg(any(target_os = "macos", target_os = "linux"))]
+fn run_unix_study_window(port: u16, shutdown: Arc<AtomicBool>) {
     use tao::dpi::LogicalSize;
     use tao::event::{Event, WindowEvent};
     use tao::event_loop::{ControlFlow, EventLoopBuilder};
@@ -478,7 +478,7 @@ fn run_macos_study_window(port: u16, shutdown: Arc<AtomicBool>) {
 
     let url = format!("http://127.0.0.1:{}/", port);
     let event_loop = EventLoopBuilder::<()>::with_user_event().build();
-    let _ = MACOS_FOCUS_PROXY.set(event_loop.create_proxy());
+    let _ = UNIX_FOCUS_PROXY.set(event_loop.create_proxy());
 
     let window = WindowBuilder::new()
         .with_title("StudyPop Vocabulary")
@@ -487,10 +487,22 @@ fn run_macos_study_window(port: u16, shutdown: Arc<AtomicBool>) {
         .build(&event_loop)
         .expect("Failed to create StudyPopVocab window");
 
+    #[cfg(target_os = "macos")]
     let _webview = WebViewBuilder::new()
         .with_url(&url)
         .build(&window)
         .expect("Failed to create StudyPopVocab WebView");
+
+    #[cfg(target_os = "linux")]
+    let _webview = {
+        use tao::platform::unix::WindowExtUnix;
+        use wry::WebViewBuilderExtUnix;
+        let vbox = window.default_vbox().expect("Failed to get GTK default_vbox");
+        WebViewBuilder::new()
+            .with_url(&url)
+            .build_gtk(vbox)
+            .expect("Failed to create StudyPopVocab WebKitGTK WebView")
+    };
 
     event_loop.run(move |event, _, control_flow| {
         *control_flow = ControlFlow::Wait;
